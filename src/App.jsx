@@ -566,7 +566,8 @@ export default function App() {
   };
   const handleNavClick = (id) => {
     if (navSwallowClick.current) return;
-    hapticTap();
+    if (id === section) return;
+    hapticTap(8);
     navigateSection(id);
   };
   useEffect(() => {
@@ -1665,7 +1666,7 @@ export default function App() {
           data-liquid-glass="false"
           aria-label="Primary"
           data-holding={navHolding ? 'true' : 'false'}
-          style={{ '--nav-index': navHoldIndex ?? Math.max(0, NAV_VISIBLE.indexOf(section === 'watch-together' ? 'watch' : section)), '--nav-count': NAV_VISIBLE.length, '--nav-dur': navHolding ? '150ms' : '.58s' }}
+          style={{ '--nav-index': navHoldIndex ?? Math.max(0, NAV_VISIBLE.indexOf(section === 'watch-together' ? 'watch' : section)), '--nav-count': NAV_VISIBLE.length, '--nav-dur': navHolding ? '120ms' : '.32s' }}
           onPointerDown={handleNavPointerDown}
           onPointerMove={handleNavPointerMove}
           onPointerUp={handleNavPointerUp}
