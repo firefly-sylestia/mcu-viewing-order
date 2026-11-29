@@ -7068,3 +7068,28 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
     padding-inline: 5px !important;
   }
 }
+
+
+/* ── Navigation motion tune: one quick, synchronized glide ─────────────── */
+:root .movie-site .bottom-nav .nav-blob {
+  transition: transform 320ms cubic-bezier(.2, .78, .22, 1), background-color 180ms ease !important;
+  will-change: transform;
+}
+:root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+  transition-duration: 120ms !important;
+  transition-timing-function: cubic-bezier(.2, .8, .2, 1) !important;
+}
+.nav-page-transition {
+  animation: navPageSlideIn 240ms cubic-bezier(.2, .78, .22, 1) both !important;
+  will-change: opacity, transform;
+}
+.nav-page-transition[data-direction="-1"] { --nav-page-enter-x: -12px; }
+.nav-page-transition:not([data-direction="-1"]) { --nav-page-enter-x: 12px; }
+@keyframes navPageSlideIn {
+  from { opacity: .86; transform: translate3d(var(--nav-page-enter-x), 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .movie-site .bottom-nav .nav-blob { transition: none !important; }
+  .nav-page-transition { animation: none !important; }
+}
