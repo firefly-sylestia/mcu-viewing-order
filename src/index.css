@@ -7533,48 +7533,60 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
 }
 
 
-/* Marvel Studios Special Presentation-inspired format capsule */
-.special-presentation-capsule {
+/* Distinctive, jewel-toned format capsule for specials */
+.special-capsule {
+  position: relative;
   display: inline-flex;
   flex: 0 0 auto;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 27px;
-  padding: 4px 7px 3px;
-  border: 1px solid rgba(202, 170, 104, .62);
-  border-radius: 4px;
-  background: linear-gradient(145deg, #100f0d 0%, #211b11 54%, #100f0d 100%);
-  color: #d9bd82;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.035), 0 2px 8px rgba(0,0,0,.16);
+  min-height: 25px;
+  padding: 0 10px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(112deg, #15152b 0%, #24204b 38%, #38204b 68%, #4a263d 100%) padding-box,
+    linear-gradient(105deg, #65d8e8 0%, #8b83ff 34%, #e58bd1 68%, #f2c47a 100%) border-box;
+  color: #f6edff;
+  box-shadow: 0 2px 10px rgba(119, 92, 220, .2), inset 0 1px 0 rgba(255,255,255,.16);
   line-height: 1;
-  text-align: center;
   white-space: nowrap;
   vertical-align: middle;
 }
-.special-presentation-capsule small {
-  color: rgba(235, 218, 180, .72);
-  font-size: 5.5px;
-  font-weight: 900;
-  letter-spacing: .19em;
+.special-capsule::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 8%, rgba(113,221,238,.18) 28%, rgba(190,145,255,.2) 53%, rgba(255,179,213,.16) 76%, transparent 94%);
+  pointer-events: none;
 }
-.special-presentation-capsule b {
-  color: #e4c88f;
-  font-family: Georgia, 'Times New Roman', serif;
+.special-capsule::after {
+  content: "✦";
+  margin-left: 5px;
+  color: #e9c9ff;
   font-size: 8px;
-  font-weight: 700;
-  letter-spacing: .09em;
+  line-height: 1;
 }
-.list-meta-line .special-presentation-capsule { margin: -3px 1px; }
-.card-meta-row .special-presentation-capsule { margin-left: 2px; }
-:root[data-theme="light"] .special-presentation-capsule {
-  border-color: rgba(157, 119, 53, .55);
-  background: linear-gradient(145deg, #211b12 0%, #342817 54%, #211b12 100%);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05), 0 2px 7px rgba(40,32,20,.12);
+.special-capsule b {
+  color: inherit;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .14em;
+  text-shadow: 0 1px 7px rgba(204,165,255,.28);
+}
+.list-meta-line .special-capsule { margin: -3px 1px; }
+.card-meta-row .special-capsule { margin-left: 2px; }
+:root[data-theme="light"] .special-capsule {
+  background:
+    linear-gradient(112deg, #222044 0%, #30275b 38%, #48284e 68%, #542d49 100%) padding-box,
+    linear-gradient(105deg, #39b9d1 0%, #7b6cf0 34%, #d46bb8 68%, #d5a34e 100%) border-box;
+  box-shadow: 0 2px 9px rgba(94, 74, 173, .18), inset 0 1px 0 rgba(255,255,255,.2);
 }
 @media (max-width: 640px) {
-  .special-presentation-capsule { min-height: 24px; padding: 3px 6px 2px; }
-  .special-presentation-capsule small { font-size: 5px; }
-  .special-presentation-capsule b { font-size: 7px; letter-spacing: .07em; }
+  .special-capsule { min-height: 23px; padding: 0 8px; }
+  .special-capsule b { font-size: 7px; letter-spacing: .12em; }
+  .special-capsule::after { font-size: 7px; margin-left: 4px; }
 }
