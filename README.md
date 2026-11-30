@@ -1,8 +1,10 @@
 # MCU Viewing Order
 
 A clean, modern Marvel Cinematic Universe (MCU) viewing-order tracker.
-Browse films, series, shorts, and specials across MCU Phases 1–6 in
-chronological watch order, mark what you have seen, filter the list, and keep
+Browse films, series, shorts, and specials across MCU Phases 1–6, plus a clearly
+marked unofficial Phase 7 / Next Saga grouping. MCU films follow the published
+Marvel phase list; TV projects and specials are grouped by release era where no
+official phase assignment is published. Mark what you have seen, filter the list, and keep
 your progress saved locally.
 
 The app ships as both a web app (Vite + React) and a native Android app
@@ -12,7 +14,7 @@ The app ships as both a web app (Vite + React) and a native Android app
 
 ## Features
 
-- Complete chronological viewing order across MCU Phases 1–6
+- Complete viewing order across MCU Phases 1–6, with an unofficial post-Secret Wars Next Saga grouping
 - Core and expanded list modes for essential or completionist watch plans
 - Status tracking for each title: Watched, Watching, Plan to Watch, On Hold,
   Dropped, and Unwatched
