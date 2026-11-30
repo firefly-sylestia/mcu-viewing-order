@@ -1541,10 +1541,20 @@ export default function App() {
       {['All', ...(({ marvel: PHASES, sony: SONY_PHASES, xmen: XMEN_PHASES, dc: DC_PHASES })[universe] || []).map(entry => entry.id)].map(phase => {
         const phaseMeta = phase === 'All' ? null : (({ marvel: PHASES, sony: SONY_PHASES, xmen: XMEN_PHASES, dc: DC_PHASES })[universe] || []).find(entry => String(entry.id) === String(phase));
         const phaseItems = phase === 'All' ? [] : allItems.filter(item => item.universe === universe && String(item.phase) === String(phase)).map(enrichItem);
+        const universeItems = allItems.filter(item => item.universe === universe);
         const phaseWatched = phaseItems.length > 0 && phaseItems.every(item => item.userStatus === 'watched');
         const phasePartiallyWatched = phaseItems.some(item => item.userStatus === 'watched') && !phaseWatched;
         const phaseName = phase === 'All' ? 'All phases' : phaseMeta?.name || `Phase ${phase}`;
-        return <div key={phase} className="phase-menu-row"><button className={String(phaseFilter) === String(phase) ? 'selected' : ''} onClick={() => { setPhaseFilter(phase); setPhaseMenuOpen(false); }} role="option" aria-selected={String(phaseFilter) === String(phase)}>{phaseName}</button>{phase !== 'All' && <input type="checkbox" checked={phaseWatched} ref={input => { if (input) input.indeterminate = phasePartiallyWatched; }} onClick={event => event.stopPropagation()} onChange={() => togglePhaseWatched(phase)} aria-checked={phasePartiallyWatched ? 'mixed' : phaseWatched} aria-label={`Mark all of ${phaseName} as watched`} />}</div>;
+        const phaseCount = phase === 'All' ? universeItems.length : phaseItems.length;
+        const phaseSubtitle = phase === 'All' ? 'Show every title' : phaseMeta?.tagline || 'Release-era collection';
+        return <div key={phase} className="phase-menu-row">
+          <button className={String(phaseFilter) === String(phase) ? 'selected' : ''} style={{ '--phase-color': phaseMeta?.color || 'var(--brand-accent, #da1e37)' }} onClick={() => { setPhaseFilter(phase); setPhaseMenuOpen(false); }} role="option" aria-selected={String(phaseFilter) === String(phase)}>
+            <span className="phase-menu-dot" />
+            <span className="phase-menu-copy"><span className="phase-menu-name">{phaseName}</span><small>{phaseSubtitle}</small></span>
+            <span className="phase-menu-count">{phaseCount}</span>
+          </button>
+          {phase !== 'All' && <input type="checkbox" checked={phaseWatched} ref={input => { if (input) input.indeterminate = phasePartiallyWatched; }} onClick={event => event.stopPropagation()} onChange={() => togglePhaseWatched(phase)} aria-checked={phasePartiallyWatched ? 'mixed' : phaseWatched} aria-label={`Mark all of ${phaseName} as watched`} />}
+        </div>;
       })}
     </div>,
     document.body
@@ -3661,7 +3671,7 @@ function Sheet({ titleId, eyebrow, title, meta, onClose, children, footer }) {
   }, [onClose]);
 
   return <div className="filter-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <aside className="filter-screen web-filter" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <aside className={`filter-screen web-filter ${titleId === 'sort-dialog-title' ? 'sort-sheet' : 'filters-sheet'}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div className="filter-head">
         <div className="filter-head-copy">
           <p className="eyebrow">{eyebrow}</p>
