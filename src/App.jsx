@@ -434,6 +434,26 @@ export default function App() {
   const [phaseMenuOpen, setPhaseMenuOpen] = useState(false);
   const phaseButtonRef = useRef(null);
   const [phaseMenuPosition, setPhaseMenuPosition] = useState({ top: 0, left: 0 });
+  // Dismiss the portalled phase picker whenever the user taps outside it.
+  useEffect(() => {
+    if (!phaseMenuOpen) return undefined;
+    const dismissOnOutsidePointer = (event) => {
+      const target = event.target;
+      if (phaseButtonRef.current?.contains(target)) return;
+      if (target instanceof Element && target.closest('.header-phase-dropdown')) return;
+      setPhaseMenuOpen(false);
+    };
+    const dismissOnEscape = (event) => {
+      if (event.key === 'Escape') setPhaseMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', dismissOnOutsidePointer, true);
+    document.addEventListener('keydown', dismissOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOnOutsidePointer, true);
+      document.removeEventListener('keydown', dismissOnEscape);
+    };
+  }, [phaseMenuOpen]);
+
   const [heroRotation] = useState(() => {
     try {
       const key = 'mcu-carousel-pool-rotation';
@@ -1562,12 +1582,12 @@ export default function App() {
     document.body
   )}
   </div>}
-  <button className={`header-sort-btn ${sortBy !== 'order' ? 'active' : ''}`} onClick={() => { hapticTap(); setFiltersOpen(false); setSortOpen(true); }} aria-haspopup="dialog" title={`Sorted by ${SORT_LABELS[sortBy]} ${sortDirection === 'asc' ? '↑' : '↓'} — tap to change`}>
+  <button className={`header-sort-btn ${sortBy !== 'order' ? 'active' : ''}`} onClick={() => { hapticTap(); setPhaseMenuOpen(false); setFiltersOpen(false); setSortOpen(true); }} aria-haspopup="dialog" title={`Sorted by ${SORT_LABELS[sortBy]} ${sortDirection === 'asc' ? '↑' : '↓'} — tap to change`}>
     <ArrowUpDown size={15} />
     <span className="header-sort-label">{SORT_LABELS[sortBy]}</span>
     <small className="header-sort-arrow">{sortDirection === 'asc' ? '↑' : '↓'}</small>
   </button>
-  <button className={`header-filter-btn ${activeFilterCount > 0 ? 'active' : ''}`} onClick={() => { hapticTap(); setSortOpen(false); setFiltersOpen(true); }} aria-haspopup="dialog" aria-label={`Open filters${activeFilterCount ? `, ${activeFilterCount} active` : ''}`}>
+  <button className={`header-filter-btn ${activeFilterCount > 0 ? 'active' : ''}`} onClick={() => { hapticTap(); setPhaseMenuOpen(false); setSortOpen(false); setFiltersOpen(true); }} aria-haspopup="dialog" aria-label={`Open filters${activeFilterCount ? `, ${activeFilterCount} active` : ''}`}>
     <SlidersHorizontal size={15} />
     <span className="header-filter-label">Filters</span>
     {activeFilterCount > 0 && <b className="header-filter-count">{activeFilterCount}</b>}
