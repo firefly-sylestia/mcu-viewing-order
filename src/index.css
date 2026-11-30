@@ -7349,3 +7349,185 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
   .sort-option { min-height: 38px; }
   .filter-footer { padding: 10px 18px max(14px, env(safe-area-inset-bottom)); }
 }
+
+
+/* ── Compact phase picker + crisp sort panel (filters intentionally untouched) ── */
+.header-phase-dropdown {
+  width: 218px !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: min(62vh, 440px) !important;
+  padding: 7px !important;
+  gap: 2px !important;
+  border-radius: 15px !important;
+}
+.phase-menu-title {
+  margin: 2px 8px 5px !important;
+  font-size: 8px !important;
+  letter-spacing: .13em !important;
+}
+.header-phase-dropdown .phase-menu-row { gap: 4px !important; }
+.header-phase-dropdown .phase-menu-row > button {
+  min-height: 38px !important;
+  gap: 8px !important;
+  padding: 6px 8px !important;
+  border-radius: 9px !important;
+}
+.phase-menu-dot {
+  width: 6px !important;
+  height: 6px !important;
+  flex-basis: 6px !important;
+  box-shadow: none !important;
+}
+.phase-menu-copy { gap: 0 !important; }
+.phase-menu-name { font-size: 11px !important; font-weight: 750 !important; }
+.phase-menu-copy small { display: none !important; }
+.phase-menu-count {
+  min-width: 22px !important;
+  height: 19px !important;
+  border-radius: 6px !important;
+  font-size: 9px !important;
+}
+
+/* Sort is deliberately not a glass/blur modal. Keep the filter sheet unchanged. */
+.filter-overlay:has(.sort-sheet) {
+  padding: 20px !important;
+  background: rgba(4, 7, 12, .46) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-sheet {
+  width: min(100%, 430px) !important;
+  max-width: 430px !important;
+  max-height: min(82vh, 680px) !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 18px !important;
+  background: #151922 !important;
+  box-shadow: 0 22px 64px rgba(0,0,0,.34) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-sheet .filter-head {
+  padding: 18px 18px 11px !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-sheet .filter-head h2 {
+  font-size: 18px !important;
+  letter-spacing: -.025em !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-sheet .filter-body {
+  gap: 11px !important;
+  padding: 10px 18px 14px !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-direction-bar {
+  padding: 3px !important;
+  border-radius: 10px !important;
+  background: rgba(255,255,255,.045) !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-direction-bar button {
+  min-height: 34px !important;
+  border-radius: 7px !important;
+  font-size: 10px !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-direction-bar button.active {
+  background: rgba(255,255,255,.12) !important;
+  box-shadow: none !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-option-list {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 5px !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-option {
+  min-height: 36px !important;
+  padding: 0 9px !important;
+  border: 1px solid rgba(255,255,255,.055) !important;
+  border-radius: 8px !important;
+  background: rgba(255,255,255,.025) !important;
+  color: rgba(255,255,255,.72) !important;
+  font-size: 10px !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-option:hover {
+  background: rgba(255,255,255,.06) !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-option.selected {
+  border-color: color-mix(in srgb, var(--brand-accent,#da1e37) 45%, transparent) !important;
+  background: color-mix(in srgb, var(--brand-accent,#da1e37) 14%, transparent) !important;
+  color: #fff !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-option-check {
+  width: 16px !important;
+  height: 16px !important;
+  flex-basis: 16px !important;
+  border-radius: 5px !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-option-mark { width: 5px !important; height: 5px !important; flex-basis: 5px !important; }
+.filter-overlay:has(.sort-sheet) .sort-sheet .filter-footer {
+  padding: 10px 18px 16px !important;
+}
+.filter-overlay:has(.sort-sheet) .sort-sheet .filter-clear-btn,
+.filter-overlay:has(.sort-sheet) .sort-sheet .filter-results-btn {
+  height: 38px !important;
+  min-height: 38px !important;
+  border-radius: 9px !important;
+  font-size: 10px !important;
+}
+
+:root[data-theme="light"] .filter-overlay:has(.sort-sheet) {
+  background: rgba(22, 30, 43, .24) !important;
+}
+:root[data-theme="light"] .filter-overlay:has(.sort-sheet) .sort-sheet {
+  border-color: rgba(30,42,60,.09) !important;
+  background: #fbfcfe !important;
+  box-shadow: 0 20px 55px rgba(35,48,70,.18) !important;
+}
+:root[data-theme="light"] .filter-overlay:has(.sort-sheet) .sort-direction-bar {
+  background: rgba(25,38,56,.055) !important;
+}
+:root[data-theme="light"] .filter-overlay:has(.sort-sheet) .sort-direction-bar button {
+  color: rgba(35,45,60,.6) !important;
+}
+:root[data-theme="light"] .filter-overlay:has(.sort-sheet) .sort-direction-bar button.active {
+  background: #fff !important;
+  color: rgba(25,32,44,.92) !important;
+}
+:root[data-theme="light"] .filter-overlay:has(.sort-sheet) .sort-option {
+  border-color: rgba(30,42,60,.07) !important;
+  background: rgba(25,38,56,.025) !important;
+  color: rgba(30,40,55,.75) !important;
+}
+:root[data-theme="light"] .filter-overlay:has(.sort-sheet) .sort-option.selected {
+  border-color: color-mix(in srgb, var(--brand-accent,#da1e37) 30%, transparent) !important;
+  background: color-mix(in srgb, var(--brand-accent,#da1e37) 10%, white) !important;
+  color: var(--brand-accent,#da1e37) !important;
+}
+@media (max-width: 640px) {
+  .header-phase-dropdown {
+    width: min(190px, calc(100vw - 24px)) !important;
+    max-height: min(52vh, 360px) !important;
+    padding: 6px !important;
+    border-radius: 13px !important;
+  }
+  .header-phase-dropdown .phase-menu-row > button {
+    min-height: 34px !important;
+    gap: 7px !important;
+    padding: 5px 7px !important;
+  }
+  .phase-menu-name { font-size: 10.5px !important; }
+  .phase-menu-count { display: none !important; }
+  .filter-overlay:has(.sort-sheet) {
+    padding: 12px !important;
+    align-items: center !important;
+  }
+  .filter-overlay:has(.sort-sheet) .sort-sheet {
+    width: min(100%, 410px) !important;
+    max-width: 410px !important;
+    max-height: min(78dvh, 620px) !important;
+    border-radius: 16px !important;
+  }
+  .filter-overlay:has(.sort-sheet) .sort-sheet .filter-head { padding: 15px 15px 8px !important; }
+  .filter-overlay:has(.sort-sheet) .sort-sheet .filter-body { padding: 8px 15px 12px !important; }
+  .filter-overlay:has(.sort-sheet) .sort-option-list { grid-template-columns: 1fr 1fr !important; }
+  .filter-overlay:has(.sort-sheet) .sort-option { min-height: 35px !important; font-size: 9.5px !important; }
+  .filter-overlay:has(.sort-sheet) .sort-sheet .filter-footer { padding: 8px 15px 13px !important; }
+}
