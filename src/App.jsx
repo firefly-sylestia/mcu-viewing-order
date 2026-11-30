@@ -201,7 +201,7 @@ const readSavedState = () => {
 const enhance = (item, universe) => ({
   ...item,
   universe,
-  runtime: item.runtime || (item.type === 'series' ? (item.episodes || 6) * 42 : 125 + (item.id % 42)),
+  runtime: item.runtime || (item.type === 'series' ? (item.episodes || 6) * 42 : item.type === 'special' ? 0 : 125 + (item.id % 42)),
   rating: item.rating || null,
   genres: item.type === 'series' ? ['Series', 'Action', 'Drama'] : item.type === 'special' ? ['Specials', 'Action', 'Adventure'] : ['Action', item.phase >= 4 ? 'Adventure' : 'Sci-fi', item.essential ? 'Essential' : 'Canon'],
   poster: item.poster || '',
@@ -2615,7 +2615,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
 
       ctx.font = '600 13px Inter, sans-serif';
       ctx.fillStyle = muted;
-      const metaBits = [item.year, runtimeLabel(item.runtime, item.type), item.type === 'series' ? 'Series' : 'Film'];
+      const metaBits = [item.year, runtimeLabel(item.runtime, item.type), item.type === 'special' ? 'Special' : item.type === 'short' ? 'One-Shot' : item.type === 'series' ? 'Series' : 'Film'];
       if (item.phase) metaBits.push(`Phase ${item.phase}`);
       const meta = wrap(metaBits.filter(Boolean).join('  ·  '), '600 13px Inter, sans-serif', cw, 1)[0] || '';
       ctx.fillText(meta, cx, y);
