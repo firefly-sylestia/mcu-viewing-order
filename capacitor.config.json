@@ -7,7 +7,8 @@
     "androidScheme": "https",
     "allowNavigation": [
       "image.pollinations.ai",
-      "*.pollinations.ai"
+      "*.pollinations.ai",
+      "mcu-viewing-order.vercel.app"
     ]
   },
   "android": {
