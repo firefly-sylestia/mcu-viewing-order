@@ -181,10 +181,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
-          name: "MCU Viewing Order v${{ steps.version.outputs.version }}"
+          name: "Incursion v${{ steps.version.outputs.version }}"
+          body: |
+            ## Incursion v${{ steps.version.outputs.version }}
+
+            Welcome to the first release of Incursion, your personal guide to the Marvel universe.
+
+            Browse the MCU viewing order, explore films and series, track what you've watched, manage your watchlist, and follow your progress as you go.
           draft: false
           prerelease: false
           files: ${{ steps.prepare_asset.outputs.asset_name }}
-          generate_release_notes: true
+          generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
