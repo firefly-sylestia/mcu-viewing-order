@@ -222,6 +222,9 @@ export default function App() {
   const [profileTab, setProfileTab] = useState('insights');
   const [statsUniverses, setStatsUniverses] = useState(['marvel', 'sony', 'xmen', 'dc']);
   const [statsUniverseMenuOpen, setStatsUniverseMenuOpen] = useState(false);
+  const [websitePromptDismissed, setWebsitePromptDismissed] = useState(() => {
+    try { return sessionStorage.getItem('incursion-website-prompt-dismissed') === '1'; } catch { return false; }
+  });
   const [quietBrowsingOn, setQuietBrowsingOn] = useState(() => {
     try { return localStorage.getItem('quiet-browsing') === '1'; } catch { return false; }
   });
@@ -1516,7 +1519,7 @@ export default function App() {
   <SeoHead section={section} selectedTitle={selectedTitle} />
   <main className={`movie-site universe-${universe} page-${section}`} style={{ '--brand-accent': universeAccent, '--accent': universeAccent, '--theme-accent': universeAccent, '--top-atmosphere-art': headerArtwork ? `url("${headerArtwork}")` : 'none' }}>
   <div className="site-glow" />
-      {IS_NATIVE_APP && !sessionStorage.getItem('incursion-website-prompt-dismissed') && (
+      {IS_NATIVE_APP && !websitePromptDismissed && (
         <aside className="native-website-prompt" aria-label="Explore Incursion on the web">
           <div className="native-website-copy">
             <span className="native-website-eyebrow">THE FULL EXPERIENCE</span>
@@ -1526,7 +1529,7 @@ export default function App() {
           <button type="button" className="native-website-open" onClick={() => { window.location.assign('https://mcu-viewing-order.vercel.app'); }}>
             Open website <ExternalLink size={15} />
           </button>
-          <button type="button" className="native-website-dismiss" aria-label="Dismiss website suggestion" onClick={() => { sessionStorage.setItem('incursion-website-prompt-dismissed', '1'); document.querySelector('.native-website-prompt')?.remove(); }}>
+          <button type="button" className="native-website-dismiss" aria-label="Dismiss website suggestion" onClick={() => { try { sessionStorage.setItem('incursion-website-prompt-dismissed', '1'); } catch {} setWebsitePromptDismissed(true); }}>
             <X size={15} />
           </button>
         </aside>
