@@ -18231,3 +18231,87 @@
     font-size: 10px !important;
   }
 }
+
+
+/* ── Native app: discover the full website ───────────────────────────────── */
+.native-website-prompt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1280px;
+  margin: 0 auto 18px;
+  padding: 16px 54px 16px 19px;
+  border: 1px solid color-mix(in srgb, var(--fx-accent) 22%, transparent);
+  border-radius: 20px;
+  background:
+    radial-gradient(420px 150px at 0% 0%, color-mix(in srgb, var(--fx-accent) 13%, transparent), transparent 72%),
+    var(--fx-surface);
+  box-shadow: var(--fx-shadow-sm);
+}
+.native-website-copy { min-width: 0; flex: 1; }
+.native-website-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--fx-accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.native-website-copy strong {
+  display: block;
+  color: var(--fx-text);
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -.015em;
+}
+.native-website-copy p {
+  margin: 4px 0 0;
+  color: var(--fx-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.native-website-open {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fx-accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .18s ease, filter .18s ease;
+}
+.native-website-open:active { transform: scale(.97); filter: brightness(.94); }
+.native-website-dismiss {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fx-surface-2);
+  color: var(--fx-muted);
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .native-website-prompt {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 14px;
+    padding: 15px 42px 15px 15px;
+    border-radius: 17px;
+  }
+  .native-website-copy { flex-basis: 100%; }
+  .native-website-open { min-height: 38px; }
+}
