@@ -12,6 +12,16 @@ The app ships as both a web app (Vite + React) and a native Android app
 
 ---
 
+## App screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.jpg" width="31%" alt="Incursion app home screen" />
+  <img src="docs/screenshots/explore.jpg" width="31%" alt="Incursion app explore screen" />
+  <img src="docs/screenshots/watch.jpg" width="31%" alt="Incursion app viewing screen" />
+</p>
+
+---
+
 ## Features
 
 - Complete viewing order across MCU Phases 1–6, with an unofficial post-Secret Wars Next Saga grouping
