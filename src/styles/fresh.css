@@ -18315,3 +18315,11 @@
   .native-website-copy { flex-basis: 100%; }
   .native-website-open { min-height: 38px; }
 }
+
+
+/* Keep the Profile header content below Android's status bar. The earlier
+   Profile-specific padding shorthand must not override the native safe inset. */
+:root.is-native .movie-site.page-profile .site-header {
+  padding-top: calc(var(--safe-top) + 10px) !important;
+  padding-bottom: 14px !important;
+}
