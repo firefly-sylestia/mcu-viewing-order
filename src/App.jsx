@@ -20,7 +20,7 @@ import { getOrCreateTemporaryVisitor } from './utils/visitorIdentity';
 import { useCloudSync } from './hooks/useCloudSync';
 import { getFromCache, setCache, clearExpiredCache } from './utils/mediaCache';
 import { buildDownloadUrl, buildPlayerUrl, getProvider, getProviderFallbacks } from './utils/mediaProviders';
-import { apiUrl, assetUrl, isOffline } from './utils/apiBase';
+import { apiUrl, assetUrl, isOffline, IS_NATIVE_APP } from './utils/apiBase';
 import { hapticTap, hapticSelect, hapticSuccess, hapticWarning, hapticScrollEdge } from './utils/haptics';
 import { UNIVERSE_LOGOS } from './constants/logos';
 import './styles/fresh.css';
@@ -1516,6 +1516,21 @@ export default function App() {
   <SeoHead section={section} selectedTitle={selectedTitle} />
   <main className={`movie-site universe-${universe} page-${section}`} style={{ '--brand-accent': universeAccent, '--accent': universeAccent, '--theme-accent': universeAccent, '--top-atmosphere-art': headerArtwork ? `url("${headerArtwork}")` : 'none' }}>
   <div className="site-glow" />
+      {IS_NATIVE_APP && !sessionStorage.getItem('incursion-website-prompt-dismissed') && (
+        <aside className="native-website-prompt" aria-label="Explore Incursion on the web">
+          <div className="native-website-copy">
+            <span className="native-website-eyebrow">THE FULL EXPERIENCE</span>
+            <strong>Enjoy Incursion on the web</strong>
+            <p>For the best experience, explore the website with its complete, responsive layout.</p>
+          </div>
+          <button type="button" className="native-website-open" onClick={() => { window.location.assign('https://mcu-viewing-order.vercel.app'); }}>
+            Open website <ExternalLink size={15} />
+          </button>
+          <button type="button" className="native-website-dismiss" aria-label="Dismiss website suggestion" onClick={() => { sessionStorage.setItem('incursion-website-prompt-dismissed', '1'); document.querySelector('.native-website-prompt')?.remove(); }}>
+            <X size={15} />
+          </button>
+        </aside>
+      )}
       {section !== 'profile' && section !== 'watch-together' && (
       <header className="site-header header-cinematic" data-header="cinematic" style={{ "--header-next-art": headerArtwork ? `url("${headerArtwork}")` : "none" }}>
   <HeaderBackdrop src={headerArtwork} />
