@@ -7,8 +7,9 @@ Marvel phase list; TV projects and specials are grouped by release era where no
 official phase assignment is published. Mark what you have seen, filter the list, and keep
 your progress saved locally.
 
-The app ships as both a web app (Vite + React) and a native Android app
-(Capacitor).
+Incursion has an independent web app (Vite + React) and an Android application
+being migrated to a fully native Kotlin + Jetpack Compose implementation. The
+Android build no longer embeds the website in a WebView.
 
 ---
 
@@ -40,7 +41,7 @@ The app ships as both a web app (Vite + React) and a native Android app
   Bangers/Bebas Neue for display headings
 - Scroll-stable list rendering tuned to avoid disappearing rows during fast
   up/down scrolling
-- Native Android build via Capacitor
+- Native Android UI built with Kotlin and Jetpack Compose (migration in progress)
 
 ---
 
@@ -92,15 +93,18 @@ npm run dev
 npm run build
 ```
 
-## Build the Android APK
+## Build the native Android APK
+
+The Android app is built independently from the website. Its title catalogue is
+exported from the shared source data before Gradle compiles the Kotlin app.
 
 ```bash
-npm run build
-npx cap sync android
+node scripts/export-native-data.mjs
 cd android && ./gradlew assembleDebug
 ```
 
-The signed release variant uses `build-release.sh`.
+GitHub Actions runs the same native Gradle build for tagged releases and uploads
+the resulting APK. Release signing uses the repository keystore secrets.
 
 ---
 
