@@ -1,11 +1,13 @@
 package com.mcuviewingorder.app
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
+import androidx.core.view.WindowCompat
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -50,6 +52,7 @@ data class TitleItem(
     val title: String,
     val year: Int,
     val phase: Int,
+    val order: Int,
     val type: String,
     val runtime: Int,
     val tmdbId: Int,
@@ -72,7 +75,7 @@ private fun readCatalog(activity: ComponentActivity): List<TitleItem> = runCatch
             val o = array.getJSONObject(i)
             add(TitleItem(
                 id = o.optInt("id"), title = o.optString("title", "Untitled"),
-                year = o.optInt("year"), phase = o.optInt("phase"),
+                year = o.optInt("year"), phase = o.optInt("phase"), order = o.optInt("order", o.optInt("id")),
                 type = o.optString("type", "film"), runtime = o.optInt("runtime"),
                 tmdbId = o.optInt("tmdbId"), description = o.optString("desc"),
                 universe = o.optString("universe", "marvel")
@@ -85,8 +88,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val catalog = readCatalog(this)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = android.graphics.Color.TRANSPARENT
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        window.isNavigationBarContrastEnforced = false
         window.setBackgroundDrawableResource(android.R.color.transparent)
         setContent { IncursionApp(catalog) }
     }
@@ -100,6 +105,12 @@ private fun IncursionApp(catalog: List<TitleItem>) {
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<TitleItem?>(null) }
     val context = LocalContext.current
+    SideEffect {
+        (context as? Activity)?.window?.let { window ->
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !dark
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !dark
+        }
+    }
     val accent = when (universe) { "DC" -> Color(0xFF2F80ED); "X-Men" -> Color(0xFFAAAAB8); "Sony" -> Color(0xFF3B8AE6); else -> Accent }
     val bg = if (dark) Ink else LightBg
     val surface = if (dark) Surface1 else LightSurface
@@ -111,7 +122,7 @@ private fun IncursionApp(catalog: List<TitleItem>) {
             "X-Men" -> it.universe == "xmen"
             "Sony" -> it.universe == "sony"
             else -> it.universe == "marvel"
-        } }.sortedBy { it.id }
+        } }.sortedBy { it.order }
     }
     val visible = remember(itemsForUniverse, query) {
         if (query.isBlank()) itemsForUniverse else itemsForUniverse.filter { it.title.contains(query, true) }
