@@ -185,11 +185,11 @@ jobs:
           body: |
             ## Incursion v${{ steps.version.outputs.version }}
 
-            Your guide to the Marvel universe, built for the way you watch.
+            **Hotfix**
+
+            Fixed the native app's website invitation: it now opens as a centered dialog instead of appearing above the header, and is shown only once per installation.
 
             Browse films, series, shorts, and specials across the MCU and beyond. Explore viewing orders, track what you've watched, manage your watchlist, and follow your progress.
-
-            Native app users can also discover the full web experience through a one-time in-app dialog.
           draft: false
           prerelease: false
           files: ${{ steps.prepare_asset.outputs.asset_name }}
