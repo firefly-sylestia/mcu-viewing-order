@@ -2,8 +2,16 @@ name: Incursion Android Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+    paths:
+      - 'android/**'
+      - 'scripts/export-native-data.mjs'
+      - 'src/data/**'
+      - 'public/posters/posters.json'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
       version:
