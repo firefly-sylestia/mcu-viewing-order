@@ -222,8 +222,15 @@ export default function App() {
   const [profileTab, setProfileTab] = useState('insights');
   const [statsUniverses, setStatsUniverses] = useState(['marvel', 'sony', 'xmen', 'dc']);
   const [statsUniverseMenuOpen, setStatsUniverseMenuOpen] = useState(false);
-  const [websitePromptDismissed, setWebsitePromptDismissed] = useState(() => {
-    try { return sessionStorage.getItem('incursion-website-prompt-dismissed') === '1'; } catch { return false; }
+  // Show the native-to-web invitation once per installation, not once per session.
+  // Mark it as seen immediately so navigating/remounting cannot show it again.
+  const [websitePromptOpen, setWebsitePromptOpen] = useState(() => {
+    if (!IS_NATIVE_APP) return false;
+    try {
+      if (localStorage.getItem('incursion-website-prompt-seen-v2') === '1') return false;
+      localStorage.setItem('incursion-website-prompt-seen-v2', '1');
+      return true;
+    } catch { return false; }
   });
   const [quietBrowsingOn, setQuietBrowsingOn] = useState(() => {
     try { return localStorage.getItem('quiet-browsing') === '1'; } catch { return false; }
@@ -1519,20 +1526,29 @@ export default function App() {
   <SeoHead section={section} selectedTitle={selectedTitle} />
   <main className={`movie-site universe-${universe} page-${section}`} style={{ '--brand-accent': universeAccent, '--accent': universeAccent, '--theme-accent': universeAccent, '--top-atmosphere-art': headerArtwork ? `url("${headerArtwork}")` : 'none' }}>
   <div className="site-glow" />
-      {IS_NATIVE_APP && !websitePromptDismissed && (
-        <aside className="native-website-prompt" aria-label="Explore Incursion on the web">
-          <div className="native-website-copy">
+      {IS_NATIVE_APP && websitePromptOpen && createPortal(
+        <div
+          className="native-website-modal-backdrop"
+          role="presentation"
+          onClick={(event) => { if (event.target === event.currentTarget) setWebsitePromptOpen(false); }}
+          onKeyDown={(event) => { if (event.key === 'Escape') setWebsitePromptOpen(false); }}
+        >
+          <section className="native-website-dialog" role="dialog" aria-modal="true" aria-labelledby="native-website-title" aria-describedby="native-website-description">
+            <button type="button" className="native-website-dialog-close" aria-label="Close dialog" onClick={() => setWebsitePromptOpen(false)}>
+              <X size={18} />
+            </button>
             <span className="native-website-eyebrow">THE FULL EXPERIENCE</span>
-            <strong>Enjoy Incursion on the web</strong>
-            <p>For the best experience, explore the website with its complete, responsive layout.</p>
-          </div>
-          <button type="button" className="native-website-open" onClick={() => { window.location.assign('https://mcu-viewing-order.vercel.app'); }}>
-            Open website <ExternalLink size={15} />
-          </button>
-          <button type="button" className="native-website-dismiss" aria-label="Dismiss website suggestion" onClick={() => { try { sessionStorage.setItem('incursion-website-prompt-dismissed', '1'); } catch {} setWebsitePromptDismissed(true); }}>
-            <X size={15} />
-          </button>
-        </aside>
+            <h2 id="native-website-title">Take Incursion further</h2>
+            <p id="native-website-description">Explore the complete Incursion experience on the web, with its full responsive layout and all your favourite viewing tools.</p>
+            <div className="native-website-dialog-actions">
+              <button type="button" className="native-website-open" onClick={() => { window.location.assign('https://mcu-viewing-order.vercel.app'); }}>
+                Explore on web <ExternalLink size={15} />
+              </button>
+              <button type="button" className="native-website-later" onClick={() => setWebsitePromptOpen(false)}>Maybe later</button>
+            </div>
+          </section>
+        </div>,
+        document.body
       )}
       {section !== 'profile' && section !== 'watch-together' && (
       <header className="site-header header-cinematic" data-header="cinematic" style={{ "--header-next-art": headerArtwork ? `url("${headerArtwork}")` : "none" }}>
