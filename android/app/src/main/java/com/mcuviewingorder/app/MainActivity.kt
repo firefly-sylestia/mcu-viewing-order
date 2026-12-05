@@ -174,7 +174,6 @@ private fun IncursionApp(catalog: List<TitleItem>) {
 }
 
 @Composable
-@Composable
 private fun NativeHeader(
     dark: Boolean, onTheme: () -> Unit, universe: String, onUniverse: (String) -> Unit,
     accent: Color, fg: Color, surfaceAlt: Color
@@ -213,7 +212,6 @@ private fun NativeHeader(
 }
 
 
-@Composable
 @Composable
 private fun HomeScreen(
     items: List<TitleItem>, fg: Color, surface: Color, surfaceAlt: Color, accent: Color,
@@ -319,7 +317,6 @@ private fun ListScreen(
     }
 }
 
-@Composable
 @Composable
 private fun TitleRow(item: TitleItem, fg: Color, surface: Color, surfaceAlt: Color, accent: Color, onClick: () -> Unit) {
     Row(
@@ -428,7 +425,6 @@ private fun ProfileScreen(fg: Color, surface: Color, surfaceAlt: Color, accent: 
     }
 }
 
-@Composable
 @Composable
 private fun FloatingNavigation(tab: String, fg: Color, surface: Color, accent: Color, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
     val tabs = listOf("Home" to Icons.Rounded.Home, "List" to Icons.Rounded.FormatListBulleted, "Stats" to Icons.Rounded.BarChart, "Watch" to Icons.Rounded.PlayCircle, "Profile" to Icons.Rounded.Person)
