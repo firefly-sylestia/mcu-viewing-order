@@ -174,81 +174,129 @@ private fun IncursionApp(catalog: List<TitleItem>) {
 }
 
 @Composable
+@Composable
 private fun NativeHeader(
     dark: Boolean, onTheme: () -> Unit, universe: String, onUniverse: (String) -> Unit,
     accent: Color, fg: Color, surfaceAlt: Color
 ) {
     Column(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp)
-            .padding(top = 8.dp, bottom = 10.dp)
+        Modifier.fillMaxWidth().statusBarsPadding()
+            .padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 10.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("INCURSION", color = fg, fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
-                Text("YOUR CINEMATIC TIMELINE", color = Muted, fontSize = 8.sp, letterSpacing = 2.1.sp, fontWeight = FontWeight.SemiBold)
+                Text("INCURSION", color = fg, fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = .2.sp)
+                Text("YOUR CINEMATIC TIMELINE", color = Muted, fontSize = 8.sp, letterSpacing = 2.8.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 7.dp))
             }
-            IconButton(onClick = onTheme, modifier = Modifier.size(42.dp).clip(CircleShape).background(surfaceAlt)) {
-                Icon(if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, "Toggle theme", tint = fg)
+            IconButton(onClick = onTheme, modifier = Modifier.size(48.dp).clip(CircleShape).background(surfaceAlt)) {
+                Icon(if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, "Toggle theme", tint = fg, modifier = Modifier.size(21.dp))
             }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(24.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(surfaceAlt).padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            Modifier.fillMaxWidth().clip(CircleShape).background(surfaceAlt).padding(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             listOf("MCU", "X-Men", "Sony", "DC").forEach { name ->
                 val active = universe == name
-                val tint = when (name) { "DC" -> Color(0xFF2F80ED); "X-Men" -> Color(0xFF8E8E9E); "Sony" -> Color(0xFF3B8AE6); else -> Accent }
-                Box(Modifier.weight(1f).clip(CircleShape).background(if (active) tint else Color.Transparent)
-                    .clickable { onUniverse(name) }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-                    Text(name, color = if (active) Color.White else Muted, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
+                val tint = when (name) { "DC" -> Color(0xFF2F80ED); "X-Men" -> Color(0xFF8E929E); "Sony" -> Color(0xFF3B72B9); else -> Accent }
+                Box(Modifier.weight(1f).height(48.dp).clip(CircleShape)
+                    .background(if (active) tint else Color.Transparent)
+                    .clickable { onUniverse(name) }, contentAlignment = Alignment.Center) {
+                    Text(name, color = if (active) Color.White else Muted, fontSize = 13.sp,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
                 }
             }
         }
     }
 }
 
+
+@Composable
 @Composable
 private fun HomeScreen(
     items: List<TitleItem>, fg: Color, surface: Color, surfaceAlt: Color, accent: Color,
     onSelect: (TitleItem) -> Unit, onAll: () -> Unit
 ) {
-    val featured = items.firstOrNull()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 120.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp)
     ) {
         item {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-                .background(Brush.linearGradient(listOf(accent.copy(alpha = .34f), surface, surface)))
-                .padding(22.dp)) {
-                Text("THE STORY, IN ORDER", color = accent, fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(12.dp))
-                Text("Every universe.\nOne timeline.", color = fg, fontSize = 31.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.height(9.dp))
-                Text("Explore the stories, follow the connections, and keep your place.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))
+                    .background(Brush.linearGradient(
+                        listOf(accent.copy(alpha = if (accent == Accent) .20f else .15f), surface, surface)
+                    )).padding(horizontal = 24.dp, vertical = 28.dp)
+            ) {
+                Text("THE STORY, IN ORDER", color = accent, fontSize = 11.sp,
+                    letterSpacing = 2.1.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(22.dp))
+                Text("Every universe.\nOne timeline.", color = fg, fontSize = 36.sp,
+                    lineHeight = 42.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.8).sp)
                 Spacer(Modifier.height(18.dp))
+                Text("Explore the stories, follow the connections, and keep your place.",
+                    color = Muted, fontSize = 15.sp, lineHeight = 23.sp)
+                Spacer(Modifier.height(25.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(color = accent, shape = CircleShape, onClick = onAll) {
-                        Row(Modifier.padding(horizontal = 17.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Explore timeline", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.width(7.dp)); Icon(Icons.Rounded.ArrowForward, null, tint = Color.White, modifier = Modifier.size(15.dp))
-                        }
+                    Row(
+                        Modifier.clip(CircleShape).background(accent).clickable(onClick = onAll)
+                            .padding(horizontal = 20.dp, vertical = 15.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Explore timeline", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(12.dp))
+                        Icon(Icons.Rounded.ArrowForward, null, tint = Color.White, modifier = Modifier.size(18.dp))
                     }
-                    Spacer(Modifier.width(12.dp))
-                    Text("${items.size} TITLES", color = Muted, fontSize = 10.sp, letterSpacing = 1.sp)
+                    Spacer(Modifier.width(15.dp))
+                    Text("${items.size} TITLES", color = Muted, fontSize = 10.sp, letterSpacing = 1.4.sp)
                 }
             }
         }
-        item { SectionHeading("Start exploring", "A few stories to begin with", fg) }
-        items(items.take(8), key = { it.id }) { item -> TitleRow(item, fg, surface, surfaceAlt, accent) { onSelect(item) } }
         item {
-            Text("VIEW FULL TIMELINE  →", color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onAll).padding(vertical = 14.dp))
+            Column {
+                Text("Start exploring", color = fg, fontSize = 23.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.3).sp)
+                Text("A few stories to begin with", color = Muted, fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+        items(items.take(8), key = { it.id }) { item ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp)).background(surface)
+                    .clickable { onSelect(item) }.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(width = 76.dp, height = 116.dp).clip(RoundedCornerShape(15.dp))
+                    .background(surfaceAlt), contentAlignment = Alignment.Center) {
+                    if (item.posterUrl.isNotBlank()) AsyncImage(
+                        model = item.posterUrl, contentDescription = item.title,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                    ) else Icon(Icons.Rounded.Movie, null, tint = Muted)
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(item.title, color = fg, fontSize = 16.sp, lineHeight = 21.sp,
+                        fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(10.dp))
+                    Text("${item.year.takeIf { it > 0 } ?: "TBA"}  ·  ${if (item.type == "series") "Series" else "Film"}",
+                        color = Muted, fontSize = 12.sp)
+                    if (item.phase > 0) Text("PHASE ${item.phase}", color = accent, fontSize = 11.sp,
+                        letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 12.dp))
+                }
+                Icon(Icons.Rounded.ChevronRight, null, tint = Muted, modifier = Modifier.size(22.dp))
+            }
+        }
+        item {
+            Text("VIEW FULL TIMELINE  →", color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onAll).padding(vertical = 10.dp))
         }
     }
 }
+
 
 @Composable
 private fun ListScreen(
@@ -272,29 +320,30 @@ private fun ListScreen(
 }
 
 @Composable
+@Composable
 private fun TitleRow(item: TitleItem, fg: Color, surface: Color, surfaceAlt: Color, accent: Color, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(surface).clickable(onClick = onClick).padding(12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(surface).clickable(onClick = onClick).padding(13.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(width = 48.dp, height = 68.dp).clip(RoundedCornerShape(9.dp))
-            .background(Brush.linearGradient(listOf(accent.copy(alpha = .65f), surfaceAlt))),
-            contentAlignment = Alignment.Center) {
-            if (item.posterUrl.isNotBlank()) {
-                AsyncImage(model = item.posterUrl, contentDescription = item.title, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-            } else Icon(Icons.Rounded.Movie, null, tint = Color.White.copy(alpha = .8f), modifier = Modifier.size(21.dp))
+        Box(Modifier.size(width = 58.dp, height = 84.dp).clip(RoundedCornerShape(11.dp))
+            .background(surfaceAlt), contentAlignment = Alignment.Center) {
+            if (item.posterUrl.isNotBlank()) AsyncImage(model = item.posterUrl, contentDescription = item.title,
+                modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            else Icon(Icons.Rounded.Movie, null, tint = Muted)
         }
-        Spacer(Modifier.width(13.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(item.title, color = fg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(5.dp))
-            Text(item.meta, color = Muted, fontSize = 10.sp)
-            if (item.phase > 0) Text("PHASE ${item.phase}", color = accent, fontSize = 9.sp, letterSpacing = 1.sp,
-                fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 5.dp))
+            Text(item.title, color = fg, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(7.dp))
+            Text(item.meta, color = Muted, fontSize = 11.sp)
+            if (item.phase > 0) Text("PHASE ${item.phase}", color = accent, fontSize = 10.sp, letterSpacing = 1.2.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 7.dp))
         }
-        Icon(Icons.Rounded.ChevronRight, null, tint = Muted, modifier = Modifier.size(19.dp))
+        Icon(Icons.Rounded.ChevronRight, null, tint = Muted, modifier = Modifier.size(20.dp))
     }
 }
+
 
 @Composable
 private fun DetailScreen(item: TitleItem, fg: Color, surface: Color, surfaceAlt: Color, accent: Color, onBack: () -> Unit, onWatch: () -> Unit) {
@@ -380,27 +429,31 @@ private fun ProfileScreen(fg: Color, surface: Color, surfaceAlt: Color, accent: 
 }
 
 @Composable
+@Composable
 private fun FloatingNavigation(tab: String, fg: Color, surface: Color, accent: Color, modifier: Modifier = Modifier, onSelect: (String) -> Unit) {
     val tabs = listOf("Home" to Icons.Rounded.Home, "List" to Icons.Rounded.FormatListBulleted, "Stats" to Icons.Rounded.BarChart, "Watch" to Icons.Rounded.PlayCircle, "Profile" to Icons.Rounded.Person)
     Row(
-        modifier.fillMaxWidth().navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 9.dp)
-            .clip(CircleShape).background(surface.copy(alpha = .97f)).padding(6.dp),
+        modifier.fillMaxWidth().navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 10.dp)
+            .clip(CircleShape).background(surface.copy(alpha = .94f)).padding(7.dp),
         horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically
     ) {
         tabs.forEach { (label, icon) ->
             val active = tab == label
             Column(
-                Modifier.weight(1f).clip(CircleShape).background(if (active) accent else Color.Transparent)
-                    .clickable { onSelect(label) }.padding(vertical = 9.dp),
+                Modifier.weight(1f).clip(CircleShape)
+                    .background(if (active) accent else Color.Transparent)
+                    .clickable { onSelect(label) }.padding(vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(icon, null, tint = if (active) Color.White else Muted, modifier = Modifier.size(19.dp))
-                Spacer(Modifier.height(3.dp))
-                Text(label, color = if (active) Color.White else Muted, fontSize = 9.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
+                Icon(icon, null, tint = if (active) Color.White else Muted, modifier = Modifier.size(21.dp))
+                Spacer(Modifier.height(5.dp))
+                Text(label, color = if (active) Color.White else Muted, fontSize = 10.sp,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
             }
         }
     }
 }
+
 
 @Composable
 private fun SectionHeading(title: String, subtitle: String, fg: Color) {
