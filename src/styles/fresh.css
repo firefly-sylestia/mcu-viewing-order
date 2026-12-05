@@ -18233,69 +18233,39 @@
 }
 
 
-/* ── Native app: discover the full website ───────────────────────────────── */
-.native-website-prompt {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  max-width: 1280px;
-  margin: 0 auto 18px;
-  padding: 16px 54px 16px 19px;
-  border: 1px solid color-mix(in srgb, var(--fx-accent) 22%, transparent);
-  border-radius: 20px;
-  background:
-    radial-gradient(420px 150px at 0% 0%, color-mix(in srgb, var(--fx-accent) 13%, transparent), transparent 72%),
-    var(--fx-surface);
-  box-shadow: var(--fx-shadow-sm);
-}
-.native-website-copy { min-width: 0; flex: 1; }
-.native-website-eyebrow {
-  display: block;
-  margin-bottom: 5px;
-  color: var(--fx-accent);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .16em;
-}
-.native-website-copy strong {
-  display: block;
-  color: var(--fx-text);
-  font-size: 14px;
-  font-weight: 750;
-  letter-spacing: -.015em;
-}
-.native-website-copy p {
-  margin: 4px 0 0;
-  color: var(--fx-muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.native-website-open {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 15px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--fx-accent);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform .18s ease, filter .18s ease;
-}
-.native-website-open:active { transform: scale(.97); filter: brightness(.94); }
-.native-website-dismiss {
-  position: absolute;
-  top: 9px;
-  right: 9px;
+/* ── Native app: one-time web experience dialog ──────────────────────────── */
+.native-website-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
   display: grid;
-  width: 28px;
-  height: 28px;
+  place-items: center;
+  padding: max(22px, env(safe-area-inset-top)) 20px max(22px, env(safe-area-inset-bottom));
+  background: rgba(3, 6, 14, .68);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  animation: nativeWebsiteBackdropIn .22s ease both;
+}
+.native-website-dialog {
+  position: relative;
+  width: min(100%, 430px);
+  padding: 30px 26px 24px;
+  border: 1px solid color-mix(in srgb, var(--fx-accent) 28%, var(--fx-border, transparent));
+  border-radius: 26px;
+  background:
+    radial-gradient(460px 220px at 0% 0%, color-mix(in srgb, var(--fx-accent) 17%, transparent), transparent 72%),
+    var(--fx-surface);
+  color: var(--fx-text);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .42);
+  animation: nativeWebsiteDialogIn .28s cubic-bezier(.2,.8,.2,1) both;
+}
+.native-website-dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 34px;
+  height: 34px;
   place-items: center;
   border: 0;
   border-radius: 50%;
@@ -18303,17 +18273,64 @@
   color: var(--fx-muted);
   cursor: pointer;
 }
-@media (max-width: 600px) {
-  .native-website-prompt {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 0 0 14px;
-    padding: 15px 42px 15px 15px;
-    border-radius: 17px;
-  }
-  .native-website-copy { flex-basis: 100%; }
-  .native-website-open { min-height: 38px; }
+.native-website-eyebrow {
+  display: block;
+  margin: 0 38px 10px 0;
+  color: var(--fx-accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+.native-website-dialog h2 {
+  margin: 0;
+  color: var(--fx-text);
+  font-size: clamp(23px, 6vw, 29px);
+  font-weight: 780;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+.native-website-dialog p {
+  margin: 12px 0 23px;
+  color: var(--fx-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.native-website-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.native-website-open,
+.native-website-later {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .18s ease, filter .18s ease, background .18s ease;
+}
+.native-website-open {
+  background: var(--fx-accent);
+  color: #fff;
+}
+.native-website-later {
+  background: transparent;
+  color: var(--fx-muted);
+}
+.native-website-open:active,
+.native-website-later:active { transform: scale(.985); }
+@keyframes nativeWebsiteBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nativeWebsiteDialogIn { from { opacity: 0; transform: translateY(12px) scale(.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .native-website-modal-backdrop,
+  .native-website-dialog { animation: none; }
 }
 
 
