@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { RAW } from '../src/data/mcuData.js';
 import { DC_RAW } from '../src/data/dcData.js';
 import { XMEN_RAW } from '../src/data/xmenData.js';
