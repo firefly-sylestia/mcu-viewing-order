@@ -36,7 +36,7 @@ jobs:
           else
             VERSION="${{ inputs.version }}"
             if [[ -z "$VERSION" ]]; then
-              VERSION=$(sed -n 's/.*versionName '\''\([^'\'' ]*\)'.*/\1/p' android/app/build.gradle | head -1)
+              VERSION=$(grep -m1 'versionName' android/app/build.gradle | cut -d "'" -f2)
             fi
             TAG=""
             IS_TAG=false
