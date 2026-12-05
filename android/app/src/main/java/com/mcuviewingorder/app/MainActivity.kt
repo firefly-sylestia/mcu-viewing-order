@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = android.graphics.Color.TRANSPARENT
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        window.isNavigationBarContrastEnforced = false
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         window.setBackgroundDrawableResource(android.R.color.transparent)
         setContent { IncursionApp(catalog) }
     }
@@ -101,7 +101,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun IncursionApp(catalog: List<TitleItem>) {
-    var dark by remember { mutableStateOf(true) }
+    var dark by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf("Home") }
     var universe by remember { mutableStateOf("MCU") }
     var query by remember { mutableStateOf("") }
