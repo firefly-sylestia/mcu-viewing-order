@@ -1,9 +1,19 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 android {
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE_PATH') ?: 'release.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias System.getenv('KEY_ALIAS')
+            keyPassword System.getenv('KEY_PASSWORD')
+        }
+    }
+
     namespace 'com.mcuviewingorder.app'
     compileSdk 36
 
@@ -17,15 +27,13 @@ android {
     }
 
     buildFeatures { compose true }
-    composeOptions { kotlinCompilerExtensionVersion '2.2.20' }
     kotlinOptions { jvmTarget = '17' }
 
     buildTypes {
-        debug { applicationIdSuffix '.debug' }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 
