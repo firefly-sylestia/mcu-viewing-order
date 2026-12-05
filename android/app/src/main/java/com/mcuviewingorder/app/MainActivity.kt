@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
+import coil.compose.AsyncImage
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +58,8 @@ data class TitleItem(
     val runtime: Int,
     val tmdbId: Int,
     val description: String,
-    val universe: String
+    val universe: String,
+    val posterUrl: String
 ) {
     val meta: String get() = buildString {
         append(year.takeIf { it > 0 }?.toString() ?: "TBA")
@@ -78,7 +80,7 @@ private fun readCatalog(activity: ComponentActivity): List<TitleItem> = runCatch
                 year = o.optInt("year"), phase = o.optInt("phase"), order = o.optInt("order", o.optInt("id")),
                 type = o.optString("type", "film"), runtime = o.optInt("runtime"),
                 tmdbId = o.optInt("tmdbId"), description = o.optString("desc"),
-                universe = o.optString("universe", "marvel")
+                universe = o.optString("universe", "marvel"), posterUrl = o.optString("posterUrl")
             ))
         }
     }
@@ -278,7 +280,9 @@ private fun TitleRow(item: TitleItem, fg: Color, surface: Color, surfaceAlt: Col
         Box(Modifier.size(width = 48.dp, height = 68.dp).clip(RoundedCornerShape(9.dp))
             .background(Brush.linearGradient(listOf(accent.copy(alpha = .65f), surfaceAlt))),
             contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Movie, null, tint = Color.White.copy(alpha = .8f), modifier = Modifier.size(21.dp))
+            if (item.posterUrl.isNotBlank()) {
+                AsyncImage(model = item.posterUrl, contentDescription = item.title, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            } else Icon(Icons.Rounded.Movie, null, tint = Color.White.copy(alpha = .8f), modifier = Modifier.size(21.dp))
         }
         Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
@@ -300,10 +304,12 @@ private fun DetailScreen(item: TitleItem, fg: Color, surface: Color, surfaceAlt:
             Text("TITLE DETAILS", color = Muted, fontSize = 10.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(25.dp)).background(surface).padding(22.dp)) {
-            Box(Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(17.dp))
+            Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(17.dp))
                 .background(Brush.linearGradient(listOf(accent.copy(alpha = .7f), surfaceAlt, surface))),
                 contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Movie, null, tint = Color.White.copy(alpha = .7f), modifier = Modifier.size(54.dp))
+                if (item.posterUrl.isNotBlank()) {
+                    AsyncImage(model = item.posterUrl, contentDescription = item.title, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                } else Icon(Icons.Rounded.Movie, null, tint = Color.White.copy(alpha = .7f), modifier = Modifier.size(54.dp))
             }
             Spacer(Modifier.height(18.dp))
             Text(item.title, color = fg, fontSize = 25.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
