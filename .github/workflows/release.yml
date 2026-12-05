@@ -1,49 +1,53 @@
-name: Android Release APK Build
+name: Incursion Android Release
 
 on:
   push:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version name for a manual APK build (leave blank to use app/build.gradle)
+        required: false
+        type: string
 
 permissions:
   contents: write
 
 env:
   JAVA_VERSION: '17'
-  NODE_VERSION: '22'
 
 jobs:
-  build-release:
-    name: Build Release APK
+  build-native:
+    name: Build native Kotlin APK
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract version from tag
+      - name: Resolve version
         id: version
+        shell: bash
         run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "tag=$GITHUB_REF_NAME" >> $GITHUB_OUTPUT
-          echo "Building version: $VERSION"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            TAG="${GITHUB_REF_NAME}"
+            IS_TAG=true
+          else
+            VERSION="${{ inputs.version }}"
+            if [[ -z "$VERSION" ]]; then
+              VERSION=$(sed -n 's/.*versionName '\''\([^'\'' ]*\)'.*/\1/p' android/app/build.gradle | head -1)
+            fi
+            TAG=""
+            IS_TAG=false
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "is_tag=$IS_TAG" >> "$GITHUB_OUTPUT"
+          sed -i "s/versionName '[^']*'/versionName '$VERSION'/" android/app/build.gradle
+          echo "Building Incursion $VERSION"
 
-      - name: Apply version to build files
-        run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          sed -i "s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" android/app/build.gradle
-          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$VERSION\"/" capacitor.config.json
-          echo "Applied version $VERSION to build files"
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-
-      - name: Set up Java ${{ env.JAVA_VERSION }}
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -52,11 +56,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          # `tools` no longer exists as an sdkmanager package (removed with
-          # cmdline-tools 8+), and requesting it aborts the whole step on the
-          # current runner images. Gradle downloads anything else it needs.
           packages: platform-tools
           cmdline-tools-version: 12266719
+
+      - name: Export native title catalogue
+        run: node scripts/export-native-data.mjs
 
       - name: Cache Gradle
         uses: actions/cache@v4
@@ -64,120 +68,58 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*') }}
-          restore-keys: gradle-${{ runner.os }}-
+          key: native-gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*') }}
+          restore-keys: native-gradle-${{ runner.os }}-
 
-      - name: Install npm dependencies
-        run: npm ci
-
-      - name: Build web
-        run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          TMDB_READ_ACCESS_TOKEN: ${{ secrets.TMDB_READ_ACCESS_TOKEN }}
-
-      - name: Verify web build
+      - name: Configure signing
+        shell: bash
         run: |
-          if [ ! -d "dist" ]; then
-            echo "ERROR: dist directory not created"
-            exit 1
-          fi
-          echo "✅ Web build successful"
-
-      - name: Sync Capacitor
-        run: |
-          echo "Syncing Capacitor with Android..."
-          npx cap sync android
-
-      - name: Patch Gradle for Java 17
-        run: |
-          find ./node_modules/@capacitor ./node_modules/@capacitor-community ./android \
-            -name "*.gradle" -type f 2>/dev/null | while read -r file; do
-            sed -i \
-              -e 's/JavaVersion.VERSION_21/JavaVersion.VERSION_17/g' \
-              -e 's/jvmTarget = "21"/jvmTarget = "17"/g' \
-              -e "s/jvmTarget = '21'/jvmTarget = '17'/g" \
-              -e 's/jvmToolchain(21)/jvmToolchain(17)/g' \
-              "$file" 2>/dev/null || true
-          done
-
-      - name: Make gradlew executable
-        run: chmod +x ./android/gradlew
-
-      - name: Create keystore from secrets
-        run: |
-          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ]; then
-            echo "⚠️  KEYSTORE_BASE64 secret not configured. Skipping signing."
-            echo "SKIP_SIGNING=true" >> $GITHUB_ENV
+          if [[ -n "${{ secrets.KEYSTORE_BASE64 }}" ]]; then
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/release.keystore
+            echo "SKIP_SIGNING=false" >> "$GITHUB_ENV"
           else
-            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ./android/release.keystore
-            echo "SKIP_SIGNING=false" >> $GITHUB_ENV
-            ls -lh ./android/release.keystore
+            echo "SKIP_SIGNING=true" >> "$GITHUB_ENV"
           fi
 
-      - name: Build release APK
-        working-directory: ./android
+      - name: Build APK
+        working-directory: android
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/android/release.keystore
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
         run: |
-          if [ "$SKIP_SIGNING" = "true" ]; then
-            echo "Building unsigned release APK (signing secrets not configured)..."
-            sed -i '/org.gradle.java.home/d' gradle.properties 2>/dev/null || true
+          sed -i '/org.gradle.java.home/d' gradle.properties || true
+          chmod +x ./gradlew
+          if [[ "$SKIP_SIGNING" == "true" ]]; then
             ./gradlew clean assembleDebug --no-daemon --stacktrace
+            echo "APK_PATH=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
+            echo "APK_SUFFIX=unsigned" >> "$GITHUB_ENV"
           else
-            echo "Building signed release APK..."
-            sed -i '/org.gradle.java.home/d' gradle.properties 2>/dev/null || true
             ./gradlew clean assembleRelease --no-daemon --stacktrace
+            echo "APK_PATH=app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
+            echo "APK_SUFFIX=signed" >> "$GITHUB_ENV"
           fi
 
-      - name: Find APK
-        id: find_apk
+      - name: Prepare APK
+        id: apk
         run: |
-          if [ "$SKIP_SIGNING" = "true" ]; then
-            APK=$(find ./android -name "app-debug.apk" -type f | head -1)
-            APK_TYPE="unsigned"
-          else
-            APK=$(find ./android -name "app-release.apk" -type f | head -1)
-            APK_TYPE="release"
-          fi
-          if [ -z "$APK" ]; then
-            echo "ERROR: APK not found!"
-            find ./android -name "*.apk" -type f
-            exit 1
-          fi
-          echo "apk=$APK" >> $GITHUB_OUTPUT
-          echo "apk_type=$APK_TYPE" >> $GITHUB_OUTPUT
-          echo "✅ Found APK: $APK"
-          ls -lh "$APK"
-
-      - name: Prepare release asset
-        id: prepare_asset
-        run: |
-          APK_PATH="${{ steps.find_apk.outputs.apk }}"
-          APK_TYPE="${{ steps.find_apk.outputs.apk_type }}"
-          if [ "$APK_TYPE" = "release" ]; then
-            NEW_NAME="MCU-Viewing-Order-${{ steps.version.outputs.version }}-signed.apk"
-          else
-            NEW_NAME="MCU-Viewing-Order-${{ steps.version.outputs.version }}-unsigned.apk"
-          fi
-          cp "$APK_PATH" "$NEW_NAME"
-          echo "asset_name=$NEW_NAME" >> $GITHUB_OUTPUT
-          echo "✅ APK ready: $NEW_NAME"
-          ls -lh "$NEW_NAME"
+          test -f "android/$APK_PATH"
+          NAME="Incursion-${{ steps.version.outputs.version }}-$APK_SUFFIX.apk"
+          cp "android/$APK_PATH" "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mcu-viewing-order-${{ steps.find_apk.outputs.apk_type }}-apk
-          path: ${{ steps.prepare_asset.outputs.asset_name }}
+          name: incursion-android-${{ steps.version.outputs.version }}-${{ env.APK_SUFFIX }}
+          path: ${{ steps.apk.outputs.name }}
           if-no-files-found: error
           retention-days: 30
 
-      - name: Create GitHub Release
+      - name: Publish GitHub Release
+        if: steps.version.outputs.is_tag == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
@@ -185,14 +127,12 @@ jobs:
           body: |
             ## Incursion v${{ steps.version.outputs.version }}
 
-            **Hotfix**
+            Native Android build powered by Kotlin and Jetpack Compose.
 
-            Fixed the native app's website invitation: it now opens as a centered dialog instead of appearing above the header, and is shown only once per installation.
-
-            Browse films, series, shorts, and specials across the MCU and beyond. Explore viewing orders, track what you've watched, manage your watchlist, and follow your progress.
+            The Android app is moving to a fully native interface while the Incursion website remains independently available. This release contains the current native migration build.
           draft: false
           prerelease: false
-          files: ${{ steps.prepare_asset.outputs.asset_name }}
+          files: ${{ steps.apk.outputs.name }}
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
