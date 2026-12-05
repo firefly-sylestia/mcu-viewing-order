@@ -59,6 +59,11 @@ jobs:
           packages: platform-tools
           cmdline-tools-version: 12266719
 
+      - name: Set up Node.js for shared catalogue export
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Export native title catalogue
         run: node scripts/export-native-data.mjs
 
