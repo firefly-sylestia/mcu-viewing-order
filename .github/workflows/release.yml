@@ -185,9 +185,11 @@ jobs:
           body: |
             ## Incursion v${{ steps.version.outputs.version }}
 
-            Welcome to the first release of Incursion, your personal guide to the Marvel universe.
+            Your guide to the Marvel universe, built for the way you watch.
 
-            Browse the MCU viewing order, explore films and series, track what you've watched, manage your watchlist, and follow your progress as you go.
+            Browse films, series, shorts, and specials across the MCU and beyond. Explore viewing orders, track what you've watched, manage your watchlist, and follow your progress.
+
+            Native app users can also discover the full web experience through a one-time in-app dialog.
           draft: false
           prerelease: false
           files: ${{ steps.prepare_asset.outputs.asset_name }}
