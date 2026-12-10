@@ -142,7 +142,6 @@ export default async function handler(req, res) {
       imdbUrl: imdbId ? `https://www.imdb.com/title/${imdbId}/` : null,
       cast: (best.credits?.cast || []).slice(0, 24).map(person => ({ id: person.id, name: person.name, character: person.character || '', profile: person.profile_path ? `https://image.tmdb.org/t/p/w185${person.profile_path}` : null })),
       crew: (best.credits?.crew || []).filter(person => ['Director','Writer','Screenplay','Creator'].includes(person.job)).slice(0, 12).map(person => ({ id: person.id, name: person.name, role: person.job })),
-      crew: (best.credits?.crew || []).filter(person => ['Director','Writer','Screenplay','Creator'].includes(person.job)).slice(0, 12).map(person => ({ id: person.id, name: person.name, role: person.job })),
       numberOfSeasons: best.number_of_seasons || null,
       numberOfEpisodes: best.number_of_episodes || null,
     });
