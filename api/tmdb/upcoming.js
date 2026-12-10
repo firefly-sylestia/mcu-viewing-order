@@ -64,15 +64,23 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
   try {
     const now = Math.floor(Date.now() / 1000);
-    const token = process.env.TMDB_READ_ACCESS_TOKEN;\n    const [animeEvents, hollywoodEvents] = await Promise.all([getAnimeEvents(now).catch(error => {
-      console.error('[upcoming] AniList feed failed:', error?.message || error);
-      return [];
-    });
-    events.sort((a,b)=>a.timestamp-b.timestamp);
+    const token = process.env.TMDB_READ_ACCESS_TOKEN;
+    const [animeEvents, hollywoodEvents] = await Promise.all([
+      getAnimeEvents(now).catch(error => {
+        console.error('[upcoming] AniList feed failed:', error?.message || error);
+        return [];
+      }),
+      getHollywoodEvents(now, token).catch(error => {
+        console.error('[upcoming] TMDB feed failed:', error?.message || error);
+        return [];
+      }),
+    ]);
+    const events = [...animeEvents, ...hollywoodEvents];
+    events.sort((a, b) => String(a.date || '9999').localeCompare(String(b.date || '9999')));
     res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
     return res.status(200).json({ events, updatedAt: new Date().toISOString() });
   } catch (error) {
     console.error('[upcoming] feed failed:', error?.message || error);
-    return res.status(200).json({ events: [], error: 'Anime release schedule is temporarily unavailable.' });
+    return res.status(200).json({ events: [], error: 'Release schedule is temporarily unavailable.' });
   }
 }
