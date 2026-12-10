@@ -2474,11 +2474,24 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
   const [searchSheet, setSearchSheet] = useState(false);
   const [detailEpisodes, setDetailEpisodes] = useState([]);
   const [episodesLoading, setEpisodesLoading] = useState(false);
+  const [externalDetails, setExternalDetails] = useState(null);
+  const [externalDetailsLoading, setExternalDetailsLoading] = useState(false);
   const [downloadWarningOpen, setDownloadWarningOpen] = useState(false);
   const detailDownloadUrl = buildDownloadUrl({ mediaType: item.type === 'series' ? 'tv' : 'movie', tmdbId: item.tmdbId, season: item.season || 1, episode: item.epStart || 1 });
   const grabStartRef = useRef(null);
   useEffect(() => {
-    if (item.type !== 'series' && item.type !== 'tv') {
+    if (!item.external || !item.tmdbId) { setExternalDetails(null); setExternalDetailsLoading(false); return undefined; }
+    let cancelled=false;setExternalDetailsLoading(true);
+    const mediaType=item.mediaType||(item.type==='series'?'tv':'movie');
+    fetch(apiUrl(`/api/tmdb/description?tmdbId=${encodeURIComponent(item.tmdbId)}&mediaType=${mediaType}`),{cache:'force-cache'})
+      .then(response=>response.ok?response.json():null)
+      .then(data=>{if(!cancelled&&data?.success)setExternalDetails(data)})
+      .catch(()=>{})
+      .finally(()=>{if(!cancelled)setExternalDetailsLoading(false)});
+    return()=>{cancelled=true};
+  },[item.id,item.external,item.tmdbId,item.mediaType,item.type]);
+  useEffect(() => {
+    if (item.external || (item.type !== 'series' && item.type !== 'tv')) {
       setDetailEpisodes([]);
       return undefined;
     }
@@ -2644,7 +2657,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
         return lines;
       };
 
-      const universeLabel = item.universe === 'marvel' ? 'Marvel Cinematic Universe' : item.universe === 'xmen' ? 'X-Men Universe' : item.universe === 'sony' ? 'Sony Spider-Man Universe' : 'DC Universe';
+      const universeLabel = item.external ? ({anime:'Anime',hollywood:'Hollywood',marvel:'Marvel',dc:'DC',sony:'Sony',xmen:'X-Men'}[item.category] || 'Upcoming release') : item.universe === 'marvel' ? 'Marvel Cinematic Universe' : item.universe === 'xmen' ? 'X-Men Universe' : item.universe === 'sony' ? 'Sony Spider-Man Universe' : 'DC Universe';
       const chapter = `#${String(item.order || item.id).padStart(2, '0')}`;
 
       let y = py + 16;
@@ -2776,8 +2789,8 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
 
   const itemRoadmap = useMemo(() => getRoadmap(item, activeItems), [activeItems, item]);
 
-  return <div className="detail-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <article role="dialog" aria-modal="true" aria-labelledby="detail-title" style={{ '--accent': item.accent }} className="detail-modal">
+  return <div className={`detail-overlay${item.external?' is-fullscreen-detail':''}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <article role="dialog" aria-modal="true" aria-labelledby="detail-title" style={{ '--accent': item.accent }} className={`detail-modal${item.external?' is-fullscreen-detail-modal':''}`}>
       {item.poster && <div className="detail-bg" aria-hidden="true"><img className="detail-backdrop" src={item.poster} alt="" width="300" height="450" decoding="async" /><div className="detail-backdrop-shade" /></div>}
       <span
         className="detail-grabber"
@@ -2827,8 +2840,8 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
               {detailDownloadUrl && <button className="detail-download" onClick={()=>setDownloadWarningOpen(true)}><Download size={17}/> Download</button>}
             </div>
           )}
-          <div className="detail-kicker"><span>{universeFullName(item.universe)}</span><span>#{String(item.order || item.id).padStart(2, '0')}</span></div>
-          <h1 id="detail-title">{item.title} <span className="phase-badge">Phase {item.phase || '—'}</span></h1>
+          <div className="detail-kicker"><span>{item.external ? universeLabel : universeFullName(item.universe)}</span><span>{item.external ? (item.source==='anilist'?'ANILIST':'TMDB') : `#${String(item.order || item.id).padStart(2, '0')}`}</span></div>
+          <h1 id="detail-title">{item.title} {!item.external&&<span className="phase-badge">Phase {item.phase || '—'}</span>}</h1>
           {guidance && (prereqWatched
             ? <details className="detail-spoiler-warning is-caught-up">
                 <summary><Check size={16} /><span>{guidance.label} · prerequisites watched</span><ChevronDown size={14} className="spoiler-chevron" /></summary>
@@ -2836,9 +2849,11 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
               </details>
             : <div className="detail-spoiler-warning" role="alert"><ShieldAlert size={18} /><div><strong>{guidance.label}</strong><p>{guidance.note}</p></div></div>)}
           <div className="detail-chips"><RatingChips item={item} />{(item.genres || []).slice(0,3).map(g => <span key={g}>{g}</span>)}</div>
-          <p className="detail-description">{item.desc || `Follow ${item.title} in the complete ${item.universe === 'marvel' ? 'Marvel Cinematic Universe' : 'DC Universe'} viewing order.`}</p>
-          <div className="detail-facts"><div><Calendar size={18} /><span>Release year</span><strong>{item.year}</strong></div><div><Timer size={18} /><span>Runtime</span><strong>{runtimeLabel(item.runtime, item.type)}</strong></div><div><Sparkles size={18} /><span>Format</span><strong>{item.type}</strong></div>{item.userStatus === 'watching' && item.watchedDuration > 30000 && <div><Clock size={18} /><span>Watched</span><strong>{watchTimeLabel(item)}</strong></div>}</div>
-          {item.type === 'series' && (
+          <p className="detail-description">{externalDetails?.overview || item.desc || `Discover ${item.title} and its release details.`}</p>
+          {item.external&&<section className="external-cast-section"><div className="external-cast-heading"><span className="detail-section-eyebrow">THE PEOPLE BEHIND IT</span><h2>Cast & crew</h2>{externalDetailsLoading&&<small>Loading credits…</small>}</div>{externalDetails?.cast?.length?<div className="external-cast-grid">{externalDetails.cast.slice(0,18).map(person=><div className="external-cast-person" key={`${person.id}-${person.character}`}><div className="external-cast-photo">{person.profile&&<img src={person.profile} alt="" loading="lazy"/>}</div><span><strong>{person.name}</strong><small>{person.character||person.role||'Cast'}</small></span></div>)}</div>:!externalDetailsLoading&&<p className="external-cast-empty">Cast information is not available for this title yet.</p>}{externalDetails?.crew?.length>0&&<div className="external-crew-list">{externalDetails.crew.map(person=><span key={`${person.id}-${person.role}`}><strong>{person.name}</strong><small>{person.role}</small></span>)}</div>}</section>}
+          {item.external&&<div className="external-source-links"><span>Explore the original listing</span>{(externalDetails?.homepage||item.externalSourceUrl)&&<a href={externalDetails?.homepage||item.externalSourceUrl} target="_blank" rel="noopener noreferrer">Official source <ExternalLink size={14}/></a>}{externalDetails?.tmdbUrl&&<a href={externalDetails.tmdbUrl} target="_blank" rel="noopener noreferrer">TMDB <ExternalLink size={14}/></a>}{externalDetails?.imdbUrl&&<a href={externalDetails.imdbUrl} target="_blank" rel="noopener noreferrer">IMDb <ExternalLink size={14}/></a>}</div>}
+          <div className="detail-facts"><div><Calendar size={18} /><span>{item.external?'Release date':'Release year'}</span><strong>{item.external&&item.releaseDate?new Date(`${item.releaseDate}T12:00:00`).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):item.year}</strong></div><div><Timer size={18} /><span>Runtime</span><strong>{runtimeLabel(externalDetails?.runtime||item.runtime, item.type)}</strong></div><div><Sparkles size={18} /><span>Format</span><strong>{item.type}</strong></div>{item.userStatus === 'watching' && item.watchedDuration > 30000 && <div><Clock size={18} /><span>Watched</span><strong>{watchTimeLabel(item)}</strong></div>}</div>
+          {!item.external&&item.type === 'series' && (
              <section className="detail-episodes" aria-label="Episodes">
                <div className="detail-episodes-heading">
                  <div><span className="detail-section-eyebrow">Season {item.season || 1}</span><h3>Episodes</h3></div>
@@ -2857,8 +2872,8 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
                )}
              </section>
            )}
-           <div className="detail-progress-actions"><StatusSelect item={item} setStatus={setStatus} /><button className={`detail-bookmark ${item.bookmarked ? 'saved' : ''}`} onClick={() => toggleBookmark(item)} aria-label={item.bookmarked ? 'Remove bookmark' : 'Save title'}><Bookmark size={19} fill={item.bookmarked ? 'currentColor' : 'none'} /></button><button className={`detail-snap${snapError ? ' snap-failed' : ''}`} onClick={snapCard} disabled={snapping} aria-label={`Snapshot ${item.title} as shareable card`}><Camera size={17} /><span>{snapping ? '…' : snapError || 'Snap'}</span></button></div>
-          {itemRoadmap && (
+           <div className="detail-progress-actions">{!item.external&&<StatusSelect item={item} setStatus={setStatus} />}<button className={`detail-bookmark ${item.bookmarked ? 'saved' : ''}`} onClick={() => toggleBookmark(item)} aria-label={item.bookmarked ? 'Remove bookmark' : 'Save title'}><Bookmark size={19} fill={item.bookmarked ? 'currentColor' : 'none'} /></button>{!item.external&&<button className={`detail-snap${snapError ? ' snap-failed' : ''}`} onClick={snapCard} disabled={snapping} aria-label={`Snapshot ${item.title} as shareable card`}><Camera size={17} /><span>{snapping ? '…' : snapError || 'Snap'}</span></button>}</div>
+          {!item.external&&itemRoadmap && (
             <RoadmapBoard
               segments={itemRoadmap.segments}
               complete={itemRoadmap.complete}
@@ -3940,7 +3955,7 @@ function HomeContinueCard({ watchItem, onContinue }) {
 }
 function UpcomingRail({items=[],onNavigate,onSelect,fullPage=false}){
  const [external,setExternal]=useState(()=>{try{const cached=JSON.parse(sessionStorage.getItem('inc-upcoming-cache-v2')||'null');return cached&&Date.now()-cached.savedAt<15*60*1000&&Array.isArray(cached.events)?cached.events:[]}catch{return[]}});
- const [filter,setFilter]=useState('all'),[subFilter,setSubFilter]=useState('all'),[genre,setGenre]=useState('all'),[sort,setSort]=useState('popular');
+ const [filter,setFilter]=useState('all'),[subFilter,setSubFilter]=useState('all'),[genre,setGenre]=useState('all'),[sort,setSort]=useState('popular'),[page,setPage]=useState(1);
  const [loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{let dead=false;const controller=new AbortController();const load=async()=>{try{let response;for(let attempt=0;attempt<2;attempt++){try{response=await fetch(apiUrl('/api/tmdb/upcoming'),{signal:controller.signal,cache:'no-store'});if(response.ok)break;throw new Error('Release feed request failed')}catch(error){if(attempt===1)throw error;await new Promise(resolve=>setTimeout(resolve,650))}}const data=await response.json();const next=Array.isArray(data.events)?data.events:[];if(!dead){setExternal(next);setFailed(false);try{sessionStorage.setItem('inc-upcoming-cache-v2',JSON.stringify({savedAt:Date.now(),events:next}))}catch{}}}catch(error){if(!dead&&!controller.signal.aborted)setFailed(true)}finally{if(!dead)setLoading(false)}};load();return()=>{dead=true;controller.abort()}},[retry]);
  const today=new Date().toISOString().slice(0,10);
@@ -3950,9 +3965,11 @@ function UpcomingRail({items=[],onNavigate,onSelect,fullPage=false}){
  const universeTabs=[['all','All universes'],['marvel','Marvel'],['dc','DC'],['sony','Sony'],['xmen','X-Men']];
  const typeTabs=[['all','All'],['movie','Movies'],['series','Series'],['special','Specials'],['episode','Episodes'],['premiere','Premieres']];
  const genreTabs=['all','Action','Adventure','Animation','Comedy','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller'];
- const visible=useMemo(()=>{let rows=events.filter(x=>{const isUniverse=['marvel','dc','sony','xmen'].includes(x.category);if(filter==='hollywood'&&x.category!=='hollywood')return false;if(filter==='anime'&&x.category!=='anime')return false;if(filter==='universes'&&!isUniverse)return false;if(filter==='universes'&&subFilter!=='all'&&x.category!==subFilter)return false;if(filter!=='universes'&&subFilter!=='all'&&x.kind!==subFilter)return false;if(genre!=='all'&&!(x.genres||[]).some(g=>String(g).toLowerCase()===genre.toLowerCase()))return false;return true});rows.sort((a,b)=>sort==='popular'?((b.popularity||0)-(a.popularity||0))||String(a.date).localeCompare(String(b.date)):String(a.date).localeCompare(String(b.date))||String(a.title).localeCompare(String(b.title)));return rows.slice(0,fullPage?240:3)},[events,filter,subFilter,genre,sort,fullPage]);
+ const visible=useMemo(()=>{let rows=events.filter(x=>{const isUniverse=['marvel','dc','sony','xmen'].includes(x.category);if(filter==='hollywood'&&x.category!=='hollywood')return false;if(filter==='anime'&&x.category!=='anime')return false;if(filter==='universes'&&!isUniverse)return false;if(filter==='universes'&&subFilter!=='all'&&x.category!==subFilter)return false;if(filter!=='universes'&&subFilter!=='all'&&x.kind!==subFilter)return false;if(genre!=='all'&&!(x.genres||[]).some(g=>String(g).toLowerCase()===genre.toLowerCase()))return false;return true});rows.sort((a,b)=>sort==='popular'?((b.popularity||0)-(a.popularity||0))||String(a.date).localeCompare(String(b.date)):String(a.date).localeCompare(String(b.date))||String(a.title).localeCompare(String(b.title)));return fullPage?rows:rows.slice(0,3)},[events,filter,subFilter,genre,sort,fullPage]);
+ const pageSize=20,pageCount=Math.max(1,Math.ceil(visible.length/pageSize)),currentPage=Math.min(page,pageCount),pageVisible=fullPage?visible.slice((currentPage-1)*pageSize,currentPage*pageSize):visible;
+ useEffect(()=>{setPage(1)},[filter,subFilter,genre,sort]);
  const dateParts=d=>{if(!d||d==='TBA')return {month:'TBA',day:'—',year:''};const [y,m,day]=String(d).split('-').map(Number);const date=new Date(y,m-1,day);return {month:date.toLocaleDateString(undefined,{month:'short'}).toUpperCase(),day:String(day).padStart(2,'0'),year:String(y)}};
- const openEvent=x=>{if(x.sourceItem&&onSelect)onSelect(x.sourceItem);else if(x.url)window.open(x.url,'_blank','noopener,noreferrer')};
+ const openEvent=x=>{if(x.sourceItem&&onSelect){onSelect(x.sourceItem);return;}if(!onSelect)return;const mediaType=x.mediaType||(x.kind==='series'?'tv':'movie');onSelect({id:`upcoming-${x.id}`,external:true,tmdbId:x.tmdbId||null,mediaType,type:mediaType==='tv'?'series':'film',title:x.title,year:x.date?String(x.date).slice(0,4):'',releaseDate:x.date,poster:x.poster||'',backdrop:x.backdrop||'',rating:x.rating||null,runtime:x.runtime||null,genres:x.genres||[],desc:x.overview||'',overview:x.overview||'',popularity:x.popularity||0,externalSourceUrl:x.url||null,source:x.source||'tmdb',category:x.category,accent:'#7c8ca8'});};
  const showGenres=filter==='hollywood'||filter==='anime';
  return <section className={`inc-upcoming${fullPage?' inc-upcoming-page':''}`}>
   <div className="inc-upcoming-head">{fullPage&&<button className="inc-upcoming-back" onClick={onNavigate}><ChevronLeft size={17}/> Back</button>}<div><span className="inc-upcoming-kicker">THE RELEASE CALENDAR</span><h2>{fullPage?'Release calendar':'Coming up'}</h2><p>{fullPage?'Popular upcoming films, series and premieres across major entertainment categories.':'Popular releases arriving next.'}</p></div>{!fullPage&&<span className="inc-upcoming-count">{events.length} releases</span>}</div>
@@ -3962,7 +3979,7 @@ function UpcomingRail({items=[],onNavigate,onSelect,fullPage=false}){
    {showGenres&&<div className="inc-upcoming-subfilters inc-upcoming-genres" aria-label="Genre">{genreTabs.map(v=><button key={v} aria-pressed={genre===v} className={genre===v?'active':''} onClick={()=>setGenre(v)}>{v==='all'?'All genres':v}</button>)}</div>}
    <div className="inc-upcoming-sort"><span>Sort by</span><button aria-pressed={sort==='date'} className={sort==='date'?'active':''} onClick={()=>setSort('date')}>Soonest</button><button aria-pressed={sort==='popular'} className={sort==='popular'?'active':''} onClick={()=>setSort('popular')}>Most popular</button></div>
   </div>}
-  {loading&&!events.length?<div className="inc-upcoming-skeletons" aria-label="Loading upcoming releases">{Array.from({length:5},(_,i)=><div className="inc-upcoming-skeleton" key={i}><i/><i/><span><b/><em/></span><small/></div>)}</div>:visible.length?<div className="inc-upcoming-list">{visible.map(x=>{const date=dateParts(x.date);const categoryLabel=({anime:'Anime',hollywood:'Hollywood',marvel:'Marvel',sony:'Sony',xmen:'X-Men',dc:'DC'})[x.category]||'Release';return <article className="inc-upcoming-event" key={x.id} onClick={()=>openEvent(x)} role={x.sourceItem||x.url?'button':undefined} tabIndex={x.sourceItem||x.url?0:undefined} onKeyDown={e=>{if((e.key==='Enter'||e.key===' ')&&(x.sourceItem||x.url)){e.preventDefault();openEvent(x)}}}><div className="inc-upcoming-date" aria-label={x.date||'Date to be announced'}><span>{date.month}</span><strong>{date.day}</strong>{date.year&&<small>{date.year}</small>}</div><div className="inc-upcoming-art">{x.poster?<img src={x.poster} alt="" loading="lazy" decoding="async"/>:<Clapperboard size={20}/>}</div><div className="inc-upcoming-copy"><strong>{x.title}</strong><span>{categoryLabel} <i>·</i> {x.label||'Release date'}</span></div><small className="inc-upcoming-kind">{x.kind==='premiere'?'PREMIERE':x.kind==='episode'?'EPISODE':x.kind==='series'?'SERIES':x.kind==='special'?'SPECIAL':'FILM'}</small><ChevronRight className="inc-upcoming-chevron" size={16}/></article>})}</div>:<div className="inc-upcoming-state">{failed&&!events.length?<><span>Release schedule couldn’t load.</span><button onClick={()=>{setLoading(true);setRetry(v=>v+1)}}>Try again</button></>:<>No upcoming releases match these filters.</>}</div>}
+  {loading&&!events.length?<div className="inc-upcoming-skeletons" aria-label="Loading upcoming releases">{Array.from({length:5},(_,i)=><div className="inc-upcoming-skeleton" key={i}><i/><i/><span><b/><em/></span><small/></div>)}</div>:visible.length?<><div className="inc-upcoming-list">{pageVisible.map(x=>{const date=dateParts(x.date);const categoryLabel=({anime:'Anime',hollywood:'Hollywood',marvel:'Marvel',sony:'Sony',xmen:'X-Men',dc:'DC'})[x.category]||'Release';return <article className="inc-upcoming-event" key={x.id} onClick={()=>openEvent(x)} role={x.sourceItem||x.url?'button':undefined} tabIndex={x.sourceItem||x.url?0:undefined} onKeyDown={e=>{if((e.key==='Enter'||e.key===' ')&&(x.sourceItem||x.url)){e.preventDefault();openEvent(x)}}}><div className="inc-upcoming-date" aria-label={x.date||'Date to be announced'}><span>{date.month}</span><strong>{date.day}</strong>{date.year&&<small>{date.year}</small>}</div><div className="inc-upcoming-art">{x.poster?<img src={x.poster} alt="" loading="lazy" decoding="async"/>:<Clapperboard size={20}/>}</div><div className="inc-upcoming-copy"><strong>{x.title}</strong><span>{categoryLabel} <i>·</i> {x.label||'Release date'}</span></div><small className="inc-upcoming-kind">{x.kind==='premiere'?'PREMIERE':x.kind==='episode'?'EPISODE':x.kind==='series'?'SERIES':x.kind==='special'?'SPECIAL':'FILM'}</small><ChevronRight className="inc-upcoming-chevron" size={16}/></article>})}</div>{fullPage&&pageCount>1&&<nav className="inc-upcoming-pagination" aria-label="Release calendar pages"><button type="button" onClick={()=>{setPage(p=>Math.max(1,p-1));document.querySelector('.inc-upcoming-page')?.scrollIntoView({behavior:'smooth',block:'start'})}} disabled={currentPage===1}><ChevronLeft size={16}/> Previous</button><span>Page <strong>{currentPage}</strong> of {pageCount} <i>·</i> {visible.length} releases</span><button type="button" onClick={()=>{setPage(p=>Math.min(pageCount,p+1));document.querySelector('.inc-upcoming-page')?.scrollIntoView({behavior:'smooth',block:'start'})}} disabled={currentPage===pageCount}>Next <ChevronRight size={16}/></button></nav>}</>:<div className="inc-upcoming-state">{failed&&!events.length?<><span>Release schedule couldn’t load.</span><button onClick={()=>{setLoading(true);setRetry(v=>v+1)}}>Try again</button></>:<>No upcoming releases match these filters.</>}</div>}
   {loading&&events.length>0&&<div className="inc-upcoming-refresh" role="status">Updating release schedule…</div>}
   {fullPage&&<div className="inc-upcoming-foot">Release dates can change. Hollywood listings are English-language productions; anime listings are Japanese productions. Chinese-language titles are intentionally excluded from the combined feed.</div>}
   {!fullPage&&<button className="inc-upcoming-more" onClick={onNavigate}>Explore the full calendar <ChevronRight size={16}/></button>}
