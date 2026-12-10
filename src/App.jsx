@@ -768,7 +768,7 @@ export default function App() {
   }, [phaseMenuOpen, sortOpen, filtersOpen, statsUniverseMenuOpen]);
 
   useEffect(() => {
-    const syncLocation = () => {
+    const syncLocation = (event) => {
       const { section: s, slug } = parseHash();
       // An empty hash is the canonical Home route. This matters when the
       // browser Back button returns to the URL that existed before the app
@@ -779,7 +779,10 @@ export default function App() {
         const found = allItems.find(i => slugifyPosterName(i.title) === slug);
         if (found) handleStartWatch(found, found.tmdbId || null, found.type === 'series' ? 'tv' : 'movie');
       }
-      if (s === 'detail' && slug && allItems.length) {
+      if (s === 'detail' && event?.state?.detailItem) {
+        // Preserve external calendar entries as well as catalogue titles across Back/Forward.
+        setSelected(event.state.detailItem);
+      } else if (s === 'detail' && slug && allItems.length) {
         const found = allItems.find(i => slugifyPosterName(i.title) === slug);
         setSelected(found || null);
       } else {
@@ -1383,13 +1386,23 @@ export default function App() {
     updateAction(item, { bookmarked: next });
   }, [updateAction]);
   const selectItem = useCallback((item) => {
-    setSelected(item);
     if (item) {
+      setSelected(item);
       const nextHash = `#detail/${slugifyPosterName(item.title)}`;
-      if (window.location.hash !== nextHash) window.history.pushState({ detail: true }, '', nextHash);
-    } else {
-      window.history.replaceState(null, '', `#${section}`);
+      if (window.location.hash !== nextHash) {
+        window.history.pushState({ detail: true, detailItem: item, returnHash: window.location.hash || `#${section}` }, '', nextHash);
+      } else {
+        window.history.replaceState({ ...(window.history.state || {}), detail: true, detailItem: item }, '', nextHash);
+      }
+      return;
     }
+    // Closing a detail view should return to the exact page/filter state that opened it.
+    if (window.history.state?.detail) {
+      window.history.back();
+      return;
+    }
+    setSelected(null);
+    if (parseHash().section === 'detail') window.history.replaceState(null, '', `#${section}`);
   }, [section]);
   const selectedItem = selected ? activeItems.find(item => item.id === selected.id) || selected : null;
   // Freeze the page behind the detail dialog while it is open (declared here
@@ -2468,6 +2481,9 @@ function AnalyticsPanel({ stats, large = false, children }) {
 }
 
 function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, onOpenItem, activeItems }) {
+  const universeLabel = item.external
+    ? ({ anime: 'Anime', hollywood: 'Hollywood', marvel: 'Marvel', dc: 'DC', sony: 'Sony', xmen: 'X-Men' }[item.category] || 'Upcoming release')
+    : universeFullName(item.universe);
   const guidance = getTitleGuidance(item);
   const [inlineTrailer, setInlineTrailer] = useState(null);
   const [isTrailerExpanded, setIsTrailerExpanded] = useState(false);
@@ -2823,7 +2839,12 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
         }}
       />
       <div className="detail-modal-scroll" ref={modalRef}>
-      <div className="detail-close-dock"><button className="detail-close" onClick={onClose} aria-label="Close details"><X size={21} /></button></div>
+      <div className="detail-close-dock">
+        <button className="detail-back-link" onClick={onClose} aria-label={item.external ? 'Back to release calendar' : 'Back'}>
+          <ArrowLeft size={17} /><span>{item.external ? 'Release calendar' : 'Back'}</span>
+        </button>
+        <button className="detail-close" onClick={onClose} aria-label="Close details"><X size={20} /></button>
+      </div>
       <div className={`detail-layout${isTrailerExpanded ? ' has-trailer' : ''}`}>
         <div className="detail-media">
           <div className={`detail-poster${isTrailerExpanded ? ' is-expanded' : ''}`}>
