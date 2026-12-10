@@ -32,7 +32,7 @@ async function getTmdbEvents(token) {
     const date = nextDate && nextDate >= new Date().toISOString().slice(0, 10) ? nextDate : (firstDate && firstDate >= new Date().toISOString().slice(0, 10) ? firstDate : null);
     if (!date) continue;
     const isEpisode = Boolean(nextDate && nextDate === date);
-    events.push({ id: `tmdb-tv-${show.id}-${isEpisode ? `${next.season_number}-${next.episode_number}` : 'premiere'}`, source: 'tmdb', kind: isEpisode ? 'episode' : 'series', category: 'series', tmdbId: show.id, mediaType: 'tv', title: show.name, date, timestamp: Date.parse(`${date}T12:00:00Z`) / 1000, poster: image(show.poster_path), backdrop: image(show.backdrop_path, 'w780'), overview: next?.overview || show.overview || '', year: date.slice(0, 4), season: next?.season_number || null, episode: next?.episode_number || null, label: isEpisode ? `Season ${next.season_number} · Episode ${next.episode_number}` : 'Series premiere' });
+    events.push({ id: `tmdb-tv-${show.id}-${isEpisode ? `${next.season_number}-${next.episode_number}` : 'premiere'}`, source: 'tmdb', kind: isEpisode ? 'episode' : 'series', category: 'series', tmdbId: show.id, mediaType: 'tv', title: show.name, date, timestamp: Date.parse(`${date}T23:59:59Z`) / 1000, poster: image(show.poster_path), backdrop: image(show.backdrop_path, 'w780'), overview: next?.overview || show.overview || '', year: date.slice(0, 4), season: next?.season_number || null, episode: next?.episode_number || null, label: isEpisode ? `Season ${next.season_number} · Episode ${next.episode_number}` : 'Series premiere' });
   }
   return events;
 }
