@@ -5,10 +5,10 @@ async function getAnimeEvents(now) {
     Page(page: 1, perPage: 50) {
       airingSchedules(airingAt_greater: ${now}, airingAt_lesser: ${now + 21 * 86400}, sort: TIME) {
         airingAt episode
-        media { id format title { english romaji } coverImage { large } siteUrl }
+        media { id format countryOfOrigin title { english romaji } coverImage { large } siteUrl }
       }
       media(type: ANIME, status: NOT_YET_RELEASED, startDate_greater: ${ymd}, sort: START_DATE) {
-        id format seasonYear startDate { year month day }
+        id format countryOfOrigin seasonYear startDate { year month day }
         title { english romaji }
         coverImage { large }
         siteUrl
@@ -23,7 +23,7 @@ async function getAnimeEvents(now) {
   if (!response.ok) return [];
   const data = await response.json();
   const page = data?.data?.Page || {};
-  const episodes = (page.airingSchedules || []).map(row => {
+  const episodes = (page.airingSchedules || []).filter(row => row.media?.countryOfOrigin === 'JP').map(row => {
     const media = row.media || {};
     const date = new Date(row.airingAt * 1000).toISOString().slice(0, 10);
     return {
@@ -35,7 +35,7 @@ async function getAnimeEvents(now) {
       episode: row.episode, label: `Episode ${row.episode}`, url: media.siteUrl || null,
     };
   });
-  const premieres = (page.media || []).filter(media => media.startDate?.year && media.startDate?.month && media.startDate?.day).map(media => {
+  const premieres = (page.media || []).filter(media => media.countryOfOrigin === 'JP' && media.startDate?.year && media.startDate?.month && media.startDate?.day).map(media => {
     const {year,month,day}=media.startDate;
     const date = [year,String(month).padStart(2,'0'),String(day).padStart(2,'0')].join('-');
     return {
