@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, SlidersHorizontal, House, Users, Bookmark, Play, UserRound, X, ArrowLeft, Star, BarChart3, Check, Clock, ListFilter, RotateCcw, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Calendar, Timer, Sparkles, LogOut, Cloud, Download, Camera, Info, ShieldAlert, Clapperboard, ArrowUpDown, ExternalLink } from 'lucide-react';
+import { Search, SlidersHorizontal, House, Users, Bookmark, Play, UserRound, X, ArrowLeft, Star, BarChart3, Check, Clock, ListFilter, RotateCcw, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Calendar, Timer, Sparkles, LogOut, Cloud, Download, Camera, Info, ShieldAlert, Clapperboard, ArrowUpDown, ExternalLink, Compass } from 'lucide-react';
 import { RAW, PHASES } from './data/mcuData';
 import { DC_RAW, DC_PHASES } from './data/dcData';
 import { XMEN_RAW, XMEN_PHASES } from './data/xmenData';
@@ -13,7 +13,7 @@ import AuthModal from './components/AuthModal';
 import SeoHead from './components/SeoHead';
 import NotFoundPage from './components/NotFoundPage';
 import WatchTogether from './components/WatchTogether';
-import OnlineStreaming from './components/OnlineStreaming';
+import OnlineStreaming from './components/OnlineStreaming';\nimport CharacterJourney from './components/CharacterJourney';
 import { useAuth } from './hooks/useAuth';
 import { supabasePublicRequest } from './supabase';
 import { getOrCreateTemporaryVisitor } from './utils/visitorIdentity';
@@ -27,7 +27,7 @@ import './styles/fresh.css';
 import './styles/dark-header-fix.css';
 
 const STORAGE_KEY = 'cinematic-viewing-ui-state-v2';
-const VALID_HASHES = ['home', 'list', 'analytics', 'watch', 'watch-together', 'online-streaming', 'upcoming', 'profile', 'detail'];
+const VALID_HASHES = ['home', 'list', 'analytics', 'watch', 'journey', 'watch-together', 'online-streaming', 'upcoming', 'profile', 'detail'];
 const parseHash = () => {
   const raw = window.location.hash.replace('#', '');
   const slash = raw.indexOf('/');
@@ -45,7 +45,7 @@ const dcPalette = ['#061226', '#08204a', '#0b3a78', '#0d4f9c', '#1367c8', '#2f80
 const xmenPalette = ['#6a6a7a', '#828294', '#9a9aa8', '#b0b0ba', '#c4c4cc', '#d8d8de'];
 const sonyPalette = ['#16305c', '#1b3f7a', '#1f4f96', '#245fb4', '#2c72cf', '#3b8ae6'];
 
-const NAV_ORDER = ['home', 'list', 'analytics', 'watch', 'profile'];
+const NAV_ORDER = ['home', 'list', 'analytics', 'watch', 'journey', 'profile'];
 // The dedicated watch experience is enabled.
 const WATCH_ENABLED = true;
 const NAV_TAB_META = {
@@ -1404,7 +1404,7 @@ export default function App() {
     setSelected(null);
     if (parseHash().section === 'detail') window.history.replaceState(null, '', `#${section}`);
   }, [section]);
-  const selectedItem = selected ? activeItems.find(item => item.id === selected.id) || selected : null;
+  const selectedItem = selected ? (activeItems.find(item => item.id === selected.id) || { ...selected, userStatus: actions[mediaKey(selected)]?.status || selected.userStatus || 'unwatched', bookmarked: actions[mediaKey(selected)]?.bookmarked ?? selected.bookmarked ?? false }) : null;
   // Freeze the page behind the detail dialog while it is open (declared here
   // because it depends on selectedItem, which does not exist higher up).
   useEffect(() => {
@@ -1735,7 +1735,7 @@ export default function App() {
       </>}
 
       {section === 'online-streaming' && <OnlineStreaming onBack={() => navigateSection('watch')} onPlay={result => onPlayExternal(result)} />}
-      {section === 'upcoming' && <UpcomingRail items={allItems} fullPage onNavigate={() => navigateSection('home')} onSelect={selectItem} />}
+      {section === 'upcoming' && <UpcomingRail items={allItems} fullPage onNavigate={() => navigateSection('home')} onSelect={selectItem} />}\n      {section === 'journey' && <CharacterJourney items={[...allItems.map(enrichItem), ...externalTrackedItems]} onSelectItem={selectItem} onSetStatus={setStatus} />}
       {section === 'list' && <ListSection items={activeItems} sortBy={sortBy} sortDirection={sortDirection} sortKey={`${sortBy}-${sortDirection}`} externalResults={externalSearchResults} externalLoading={externalSearchLoading} query="" setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} onPlayExternal={onPlayExternal} onWarning={showWarningToast} />}
       {section === 'analytics' && <><AnalyticsPanel stats={stats} large><WatchTogetherStats user={user} /></AnalyticsPanel>{[['Watching','watching'],['Watched','watched'],['Dropped','dropped']].map(([label,status]) => { const items = analyticsItems.filter(item => item.userStatus === status); return items.length ? <MovieRail key={status} title={label} items={items} setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} /> : null; })}</>}
             {section === 'profile' && <ProfilePage pageHeader={<ProfileHeader universe={universe} stats={stats} profileName={profileName} profileAvatar={profileAvatar} setProfileAvatar={setProfileAvatar} watchingItem={profileWatchingItem} nextUp={profileNextUpItem} onSelectItem={selectItem} setProfileName={setProfileName} user={user} configured={configured} onLogin={() => setAuthOpen(true)} onLogout={async () => { await pushBeforeLogout(); authLogout(); setWatchItem(null); }} lastSynced={lastSynced} syncing={syncing} onSync={pushToCloud} />} activeTab={profileTab} setActiveTab={(tab) => { hapticTap(); setProfileTab(tab); setQuery(''); }} installApp={installApp} installAvailable={!!installPromptEvent} appInstalled={appInstalled} stats={profileStats} activeItems={profileItems} universe="all" query={query} setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} profileName={profileName} setProfileName={setProfileName} user={user} configured={configured} onLogin={() => setAuthOpen(true)} onLogout={async () => { await pushBeforeLogout(); authLogout(); setWatchItem(null); }} lastSynced={lastSynced} syncing={syncing} onSync={pushToCloud} conflict={conflict} onResolveRemote={resolveUseRemote} onResolveLocal={resolveKeepLocal} onResolveMerge={resolveMerge} syncToast={toast} quietBrowsingOn={quietBrowsingOn} setQuietBrowsingOn={setQuietBrowsingOn} />}
@@ -2496,16 +2496,21 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
   const detailDownloadUrl = buildDownloadUrl({ mediaType: item.type === 'series' ? 'tv' : 'movie', tmdbId: item.tmdbId, season: item.season || 1, episode: item.epStart || 1 });
   const grabStartRef = useRef(null);
   useEffect(() => {
-    if (!item.external || !item.tmdbId) { setExternalDetails(null); setExternalDetailsLoading(false); return undefined; }
-    let cancelled=false;setExternalDetailsLoading(true);
+    let cancelled=false;
+    setExternalDetails(null);
     const mediaType=item.mediaType||(item.type==='series'?'tv':'movie');
-    fetch(apiUrl(`/api/tmdb/description?tmdbId=${encodeURIComponent(item.tmdbId)}&mediaType=${mediaType}`),{cache:'force-cache'})
+    const params=new URLSearchParams({mediaType});
+    if(item.tmdbId)params.set('tmdbId',String(item.tmdbId));
+    else {params.set('title',item.title||'');if(item.year)params.set('year',String(item.year).slice(0,4));}
+    if(!item.tmdbId&&!item.title){setExternalDetailsLoading(false);return undefined;}
+    setExternalDetailsLoading(true);
+    fetch(apiUrl(`/api/tmdb/description?${params.toString()}`),{cache:'force-cache'})
       .then(response=>response.ok?response.json():null)
       .then(data=>{if(!cancelled&&data?.success)setExternalDetails(data)})
       .catch(()=>{})
       .finally(()=>{if(!cancelled)setExternalDetailsLoading(false)});
     return()=>{cancelled=true};
-  },[item.id,item.external,item.tmdbId,item.mediaType,item.type]);
+  },[item.id,item.external,item.tmdbId,item.mediaType,item.type,item.title,item.year]);
   useEffect(() => {
     if (item.external || (item.type !== 'series' && item.type !== 'tv')) {
       setDetailEpisodes([]);
@@ -2870,11 +2875,11 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
               </details>
             : <div className="detail-spoiler-warning" role="alert"><ShieldAlert size={18} /><div><strong>{guidance.label}</strong><p>{guidance.note}</p></div></div>)}
           <div className="detail-chips"><RatingChips item={item} />{(item.genres || []).slice(0,3).map(g => <span key={g}>{g}</span>)}</div>
-          <p className="detail-description">{externalDetails?.overview || item.desc || `Discover ${item.title} and its release details.`}</p>
-          {item.external&&<section className="external-cast-section"><div className="external-cast-heading"><span className="detail-section-eyebrow">THE PEOPLE BEHIND IT</span><h2>Cast & crew</h2>{externalDetailsLoading&&<small>Loading credits…</small>}</div>{externalDetails?.cast?.length?<div className="external-cast-grid">{externalDetails.cast.slice(0,18).map(person=><div className="external-cast-person" key={`${person.id}-${person.character}`}><div className="external-cast-photo">{person.profile&&<img src={person.profile} alt="" loading="lazy"/>}</div><span><strong>{person.name}</strong><small>{person.character||person.role||'Cast'}</small></span></div>)}</div>:!externalDetailsLoading&&<p className="external-cast-empty">Cast information is not available for this title yet.</p>}{externalDetails?.crew?.length>0&&<div className="external-crew-list">{externalDetails.crew.map(person=><span key={`${person.id}-${person.role}`}><strong>{person.name}</strong><small>{person.role}</small></span>)}</div>}</section>}
+          {item.userStatus==='watched'?<p className="detail-description">{externalDetails?.overview || item.desc || `Discover ${item.title} and its release details.`}</p>:<div className="detail-spoiler-locked"><LockKeyhole size={19}/><div><strong>Story details are protected</strong><p>Mark this title as watched to reveal its synopsis and characters.</p></div><button onClick={()=>setStatus(item,'watched')}>I’ve watched it</button></div>}
+          <section className="external-cast-section detail-characters-section"><div className="external-cast-heading"><div><span className="detail-section-eyebrow">THE FACES OF THIS STORY</span><h2>Characters & cast</h2></div>{externalDetailsLoading&&<small>Loading…</small>}</div>{item.userStatus==='watched'?(externalDetails?.cast?.length?<div className="external-cast-grid">{externalDetails.cast.slice(0,24).map(person=><div className="external-cast-person" key={`${person.id}-${person.character}`}><div className="external-cast-photo">{person.profile&&<img src={person.profile} alt="" loading="lazy"/>}</div><span><strong>{person.character||'Character'}</strong><small>{person.name}</small></span></div>)}</div>:!externalDetailsLoading&&<p className="external-cast-empty">Character information is not available for this title yet.</p>):<div className="detail-cast-locked"><ShieldAlert size={18}/><span>Character appearances are hidden until you mark this title as watched.</span></div>}</section>
           {item.external&&<div className="external-source-links"><span>Explore the original listing</span>{(externalDetails?.homepage||item.externalSourceUrl)&&<a href={externalDetails?.homepage||item.externalSourceUrl} target="_blank" rel="noopener noreferrer">Official source <ExternalLink size={14}/></a>}{externalDetails?.tmdbUrl&&<a href={externalDetails.tmdbUrl} target="_blank" rel="noopener noreferrer">TMDB <ExternalLink size={14}/></a>}{externalDetails?.imdbUrl&&<a href={externalDetails.imdbUrl} target="_blank" rel="noopener noreferrer">IMDb <ExternalLink size={14}/></a>}</div>}
           <div className="detail-facts"><div><Calendar size={18} /><span>{item.external?'Release date':'Release year'}</span><strong>{item.external&&item.releaseDate?new Date(`${item.releaseDate}T12:00:00`).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):item.year}</strong></div><div><Timer size={18} /><span>Runtime</span><strong>{runtimeLabel(externalDetails?.runtime||item.runtime, item.type)}</strong></div><div><Sparkles size={18} /><span>Format</span><strong>{item.type}</strong></div>{item.userStatus === 'watching' && item.watchedDuration > 30000 && <div><Clock size={18} /><span>Watched</span><strong>{watchTimeLabel(item)}</strong></div>}</div>
-          {!item.external&&item.type === 'series' && (
+          {!item.external&&item.type === 'series' && item.userStatus==='watched' && (
              <section className="detail-episodes" aria-label="Episodes">
                <div className="detail-episodes-heading">
                  <div><span className="detail-section-eyebrow">Season {item.season || 1}</span><h3>Episodes</h3></div>
