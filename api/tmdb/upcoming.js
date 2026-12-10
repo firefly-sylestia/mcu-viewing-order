@@ -38,7 +38,7 @@ async function getAniListEvents(now) {
   return [...unique.values()];
 }
 
-async function getTmdbEvents(now, token, category, options = {}) {
+async function getTmdbEvents(now, token, category) {
   if (!token) return [];
   const today = new Date(now * 1000).toISOString().slice(0, 10);
   const end = new Date((now + 540 * 86400) * 1000).toISOString().slice(0, 10);
