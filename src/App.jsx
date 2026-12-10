@@ -688,7 +688,7 @@ export default function App() {
   const showWarningToast = useCallback((item) => {
   const guidance = getTitleGuidance(item);
   if (!guidance) return;
-  setWarningToast(`${guidance.label}: ${guidance.note}`);
+  setWarningToast(`${guidance.label}: hidden until ${guidance.watchAfter || 'the title is watched'}.`);
     window.clearTimeout(showWarningToast.timer);
     showWarningToast.timer = window.setTimeout(() => setWarningToast(''), 5200);
   }, []);
@@ -2886,7 +2886,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
                 <summary><Check size={16} /><span>{guidance.label} · prerequisites watched</span><ChevronDown size={14} className="spoiler-chevron" /></summary>
                 <p>{guidance.note}</p>
               </details>
-            : <div className="detail-spoiler-warning" role="alert"><ShieldAlert size={18} /><div><strong>{guidance.label}</strong><p>{guidance.note}</p></div></div>)}
+            : <div className="detail-spoiler-warning" role="alert"><ShieldAlert size={18} /><div><strong>{guidance.label} protected</strong><p>{guidance.watchAfter ? `This note unlocks after you mark “${guidance.watchAfter}” as watched.` : 'This story note is hidden until its spoiler-safe point.'}</p></div></div>)}
           <div className="detail-chips"><RatingChips item={item} />{(item.genres || []).slice(0,3).map(g => <span key={g}>{g}</span>)}</div>
           {item.userStatus==='watched'?<p className="detail-description">{externalDetails?.overview || item.desc || `Discover ${item.title} and its release details.`}</p>:<div className="detail-spoiler-locked"><LockKeyhole size={19}/><div><strong>Story details are protected</strong><p>Mark this title as watched to reveal its synopsis and characters.</p></div><button onClick={()=>setStatus(item,'watched')}>I’ve watched it</button></div>}
           <section className="external-cast-section detail-characters-section"><div className="external-cast-heading"><div><span className="detail-section-eyebrow">THE FACES OF THIS STORY</span><h2>Characters & cast</h2></div>{externalDetailsLoading&&<small>Loading…</small>}</div>{item.userStatus==='watched'?(externalDetails?.cast?.length?<div className="external-cast-grid">{externalDetails.cast.slice(0,24).map(person=><div className="external-cast-person" key={`${person.id}-${person.character}`}><div className="external-cast-photo">{person.profile&&<img src={person.profile} alt="" loading="lazy"/>}</div><span><strong>{person.character||'Character'}</strong><small>{person.name}</small></span></div>)}</div>:!externalDetailsLoading&&<p className="external-cast-empty">Character information is not available for this title yet.</p>):<div className="detail-cast-locked"><ShieldAlert size={18}/><span>Character appearances are hidden until you mark this title as watched.</span></div>}</section>
