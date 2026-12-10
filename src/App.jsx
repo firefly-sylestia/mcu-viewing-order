@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, SlidersHorizontal, House, Users, Bookmark, Play, UserRound, X, ArrowLeft, Star, BarChart3, Check, Clock, ListFilter, RotateCcw, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Calendar, Timer, Sparkles, LogOut, Cloud, Download, Camera, Info, ShieldAlert, Clapperboard, ArrowUpDown, ExternalLink, Compass } from 'lucide-react';
 import { RAW, PHASES } from './data/mcuData';
@@ -14,7 +14,7 @@ import SeoHead from './components/SeoHead';
 import NotFoundPage from './components/NotFoundPage';
 import WatchTogether from './components/WatchTogether';
 import OnlineStreaming from './components/OnlineStreaming';
-import CharacterJourney from './components/CharacterJourney';
+const CharacterJourney = lazy(() => import('./components/CharacterJourney'));
 import { useAuth } from './hooks/useAuth';
 import { supabasePublicRequest } from './supabase';
 import { getOrCreateTemporaryVisitor } from './utils/visitorIdentity';
@@ -1748,7 +1748,7 @@ export default function App() {
 
       {section === 'online-streaming' && <OnlineStreaming onBack={() => navigateSection('watch')} onPlay={result => onPlayExternal(result)} />}
       {section === 'upcoming' && <UpcomingRail items={allItems} fullPage onNavigate={() => navigateSection('home')} onSelect={selectItem} />}
-      {section === 'journey' && <CharacterJourney items={journeyItems} onSelectItem={selectItem} onSetStatus={setStatus} />}
+      {section === 'journey' && <Suspense fallback={null}><CharacterJourney items={journeyItems} onSelectItem={selectItem} onSetStatus={setStatus} /></Suspense>}
       {section === 'list' && <ListSection items={activeItems} sortBy={sortBy} sortDirection={sortDirection} sortKey={`${sortBy}-${sortDirection}`} externalResults={externalSearchResults} externalLoading={externalSearchLoading} query="" setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} onPlayExternal={onPlayExternal} onWarning={showWarningToast} />}
       {section === 'analytics' && <><AnalyticsPanel stats={stats} large><WatchTogetherStats user={user} /></AnalyticsPanel>{[['Watching','watching'],['Watched','watched'],['Dropped','dropped']].map(([label,status]) => { const items = analyticsItems.filter(item => item.userStatus === status); return items.length ? <MovieRail key={status} title={label} items={items} setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} /> : null; })}</>}
             {section === 'profile' && <ProfilePage pageHeader={<ProfileHeader universe={universe} stats={stats} profileName={profileName} profileAvatar={profileAvatar} setProfileAvatar={setProfileAvatar} watchingItem={profileWatchingItem} nextUp={profileNextUpItem} onSelectItem={selectItem} setProfileName={setProfileName} user={user} configured={configured} onLogin={() => setAuthOpen(true)} onLogout={async () => { await pushBeforeLogout(); authLogout(); setWatchItem(null); }} lastSynced={lastSynced} syncing={syncing} onSync={pushToCloud} />} activeTab={profileTab} setActiveTab={(tab) => { hapticTap(); setProfileTab(tab); setQuery(''); }} installApp={installApp} installAvailable={!!installPromptEvent} appInstalled={appInstalled} stats={profileStats} activeItems={profileItems} universe="all" query={query} setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} profileName={profileName} setProfileName={setProfileName} user={user} configured={configured} onLogin={() => setAuthOpen(true)} onLogout={async () => { await pushBeforeLogout(); authLogout(); setWatchItem(null); }} lastSynced={lastSynced} syncing={syncing} onSync={pushToCloud} conflict={conflict} onResolveRemote={resolveUseRemote} onResolveLocal={resolveKeepLocal} onResolveMerge={resolveMerge} syncToast={toast} quietBrowsingOn={quietBrowsingOn} setQuietBrowsingOn={setQuietBrowsingOn} />}
