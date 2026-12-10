@@ -1,6 +1,5 @@
 const image = (path, size = 'w500') => path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
 const headers = token => ({ Authorization: `Bearer ${token}`, accept: 'application/json' });
-const now = Math.floor(Date.now() / 1000);
 const dateOnly = value => value ? String(value).slice(0, 10) : null;
 
 async function tmdb(path, token) {
@@ -38,7 +37,7 @@ async function getTmdbEvents(token) {
   return events;
 }
 
-async function getAnimeEvents() {
+async function getAnimeEvents(now) {
   const query = `query { Page(page: 1, perPage: 50) { airingSchedules(airingAt_greater: ${now}, airingAt_lesser: ${now + 14 * 86400}, sort: TIME) { airingAt episode media { id format status seasonYear title { english romaji } coverImage { large } bannerImage genres siteUrl } } } }`;
   const response = await fetch('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ query }) });
   if (!response.ok) return [];
@@ -53,7 +52,8 @@ async function getAnimeEvents() {
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
   try {
-    const [tmdbEvents, animeEvents] = await Promise.all([getTmdbEvents(process.env.TMDB_READ_ACCESS_TOKEN), getAnimeEvents().catch(() => [])]);
+    const now = Math.floor(Date.now() / 1000);
+    const [tmdbEvents, animeEvents] = await Promise.all([getTmdbEvents(process.env.TMDB_READ_ACCESS_TOKEN), getAnimeEvents(now).catch(() => [])]);
     const events = [...tmdbEvents, ...animeEvents].filter(event => event.timestamp >= now).sort((a, b) => a.timestamp - b.timestamp);
     res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=3600');
     return res.status(200).json({ events, updatedAt: new Date().toISOString() });
