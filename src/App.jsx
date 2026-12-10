@@ -3955,7 +3955,7 @@ function UpcomingRail({items=[],onNavigate,onSelect,fullPage=false}){
  const openEvent=x=>{if(x.sourceItem&&onSelect)onSelect(x.sourceItem);else if(x.url)window.open(x.url,'_blank','noopener,noreferrer')};
  const showTypes=filter!=='universes';
  const showGenres=filter==='hollywood'||filter==='anime';
- return <section className={\`inc-upcoming\${fullPage?' inc-upcoming-page':''}\`}>
+ return <section className={`inc-upcoming${fullPage?' inc-upcoming-page':''}`}>
   <div className="inc-upcoming-head">{fullPage&&<button className="inc-upcoming-back" onClick={onNavigate}><ChevronLeft size={17}/> Back</button>}<div><span className="inc-upcoming-kicker">THE RELEASE CALENDAR</span><h2>{fullPage?'Release calendar':'Coming up'}</h2><p>{fullPage?'Popular upcoming films, series and premieres across major entertainment categories.':'Popular releases arriving next.'}</p></div>{!fullPage&&<span className="inc-upcoming-count">{events.length} releases</span>}</div>
   {fullPage&&<div className="inc-upcoming-controls">
    <div className="inc-upcoming-filters" aria-label="Release category">{categoryTabs.map(([v,t])=><button key={v} aria-pressed={filter===v} className={filter===v?'active':''} onClick={()=>{setFilter(v);setSubFilter('all');setGenre('all')}}>{t}</button>)}</div>
