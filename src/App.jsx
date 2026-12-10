@@ -3289,6 +3289,7 @@ const saveServerPref = (tmdbId, server) => {
   const seriesTmdbId = currentItem.tmdbId || tmdbId || (currentItem.type === 'tv' ? currentItem.id : null);
   const isSeries = currentItem.type === 'series' || currentItem.type === 'tv';
   const playbackSelectionKey = `incursion-playback-selection:${seriesTmdbId || currentItem.id}`;
+  const previousPlaybackSelectionKeyRef = useRef(playbackSelectionKey);
   const readPlaybackSelection = () => {
     try {
       const savedSelection = JSON.parse(localStorage.getItem(playbackSelectionKey) || 'null');
@@ -3309,7 +3310,7 @@ const saveServerPref = (tmdbId, server) => {
   useEffect(()=>{autoFallbackAttemptedRef.current=false;fallbackProviderIndexRef.current=0;setProviderNotice('');const x=readWatchSession();setSelectedServer(x.provider||(isSeries?'vidfast':'cinesrc'));setStreamError('');setIframeTimedOut(false);setRestartCounter(v=>v+1);initProgressRef.current=Math.floor((Number(x.positionMs)||currentItem.watchedDuration||0)/1000)},[currentItem.id,isSeries]);
   // Keep the iframe's URL episode separate: CineSrc can navigate episodes internally.
   const [playerEpisode, setPlayerEpisode] = useState(() => readPlaybackSelection().episode);
-  useEffect(()=>{try{localStorage.setItem(playbackSelectionKey,JSON.stringify({season:selectedSeason,episode:selectedEpisode}));const x=readWatchSession();localStorage.setItem(watchSessionKey,JSON.stringify({...x,season:selectedSeason,episode:selectedEpisode,provider:selectedServer,updatedAt:Date.now()}))}catch{}},[playbackSelectionKey,selectedSeason,selectedEpisode,selectedServer,watchSessionKey]);
+  useEffect(()=>{if(previousPlaybackSelectionKeyRef.current!==playbackSelectionKey){previousPlaybackSelectionKeyRef.current=playbackSelectionKey;return;}try{localStorage.setItem(playbackSelectionKey,JSON.stringify({season:selectedSeason,episode:selectedEpisode}));const x=readWatchSession();localStorage.setItem(watchSessionKey,JSON.stringify({...x,season:selectedSeason,episode:selectedEpisode,provider:selectedServer,updatedAt:Date.now()}))}catch{}},[playbackSelectionKey,selectedSeason,selectedEpisode,selectedServer,watchSessionKey]);
   const [episodeLoading, setEpisodeLoading] = useState(false);
   const watchedEpisodes = currentItem.watchedEpisodes || [];
   const loadTimeoutRef = useRef(null);
