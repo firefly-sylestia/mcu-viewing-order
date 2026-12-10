@@ -155,7 +155,7 @@ export default function CharacterJourney({ items=[], onSelectItem, onSetStatus }
   useEffect(()=>{try{localStorage.setItem(JOURNAL_KEY,JSON.stringify(journal));}catch{}},[journal]);
   const tabOptions=[['characters','Character journey',Compass],['journal','Movie journal',BookOpen],['achievements','Achievements',Trophy]];
   return <main className="journey-page">
-    <JourneyHero watchedCount={watchedCount} characterCount="∞" journalCount={journalCount}/>
+    <JourneyHero watchedCount={watchedCount} characterCount="Explore" journalCount={journalCount}/>
     <nav className="journey-tabs" aria-label="Journey sections">{tabOptions.map(([id,label,Icon])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={17}/><span>{label}</span></button>)}</nav>
     <div className="journey-content" key={tab}>
       {tab==='characters'&&<CharacterTab items={items} onSelectItem={onSelectItem} onSetStatus={onSetStatus}/>}

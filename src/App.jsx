@@ -53,6 +53,7 @@ const NAV_TAB_META = {
   list: { label: 'List', Icon: ListFilter },
   analytics: { label: 'Stats', Icon: BarChart3 },
   watch: { label: 'Watch', Icon: Play },
+  journey: { label: 'Journey', Icon: Compass },
   profile: { label: 'Profile', Icon: UserRound },
 };
 const NAV_VISIBLE = NAV_ORDER.filter((id) => WATCH_ENABLED || id !== 'watch');
