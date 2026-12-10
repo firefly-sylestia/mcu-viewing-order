@@ -11,19 +11,21 @@ async function tmdb(path, token) {
 
 async function getTmdbEvents(token) {
   if (!token) return [];
-  const [movies, airing, onAir] = await Promise.all([
+  const today = new Date().toISOString().slice(0, 10);
+  const [movies, airing, onAir, premieres] = await Promise.all([
     tmdb('movie/upcoming?language=en-US&page=1&region=US', token),
     tmdb('tv/airing_today?language=en-US&page=1', token),
     tmdb('tv/on_the_air?language=en-US&page=1', token),
+    tmdb(`discover/tv?language=en-US&sort_by=first_air_date.asc&first_air_date.gte=${today}&page=1`, token),
   ]);
   const events = [];
   for (const item of movies.results || []) {
     const date = dateOnly(item.release_date);
     if (!date || date < new Date().toISOString().slice(0, 10)) continue;
-    events.push({ id: `tmdb-movie-${item.id}`, source: 'tmdb', kind: 'movie', category: 'movie', tmdbId: item.id, title: item.title, date, timestamp: Date.parse(`${date}T12:00:00Z`) / 1000, poster: image(item.poster_path), backdrop: image(item.backdrop_path, 'w780'), overview: item.overview || '', year: date.slice(0, 4), label: 'Movie release' });
+    events.push({ id: `tmdb-movie-${item.id}`, source: 'tmdb', kind: 'movie', category: 'movie', tmdbId: item.id, title: item.title, date, timestamp: Date.parse(`${date}T23:59:59Z`) / 1000, poster: image(item.poster_path), backdrop: image(item.backdrop_path, 'w780'), overview: item.overview || '', year: date.slice(0, 4), label: 'Movie release' });
   }
   const shows = new Map();
-  [...(airing.results || []), ...(onAir.results || [])].forEach(show => { if (show?.id) shows.set(show.id, show); });
+  [...(airing.results || []), ...(onAir.results || []), ...(premieres.results || [])].forEach(show => { if (show?.id) shows.set(show.id, show); });
   for (const show of shows.values()) {
     const next = show.next_episode_to_air;
     const firstDate = dateOnly(show.first_air_date);
