@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   const headers = { Authorization: `Bearer ${token}`, accept: 'application/json' };
   try {
     if (personId) {
-      if (!/^\\d+$/.test(personId)) return res.status(400).json({ success: false, error: 'Invalid person id' });
+      if (!/^\d+$/.test(personId)) return res.status(400).json({ success: false, error: 'Invalid person id' });
       const response = await fetch(`https://api.themoviedb.org/3/person/${personId}/combined_credits?language=en-US`, { headers });
       if (!response.ok) return res.status(response.status).json({ success: false, error: 'Could not load performer credits' });
       const data = await response.json();
