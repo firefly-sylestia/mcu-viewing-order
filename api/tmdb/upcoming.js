@@ -13,7 +13,7 @@ async function getTmdbEvents(token) {
   if (!token) return [];
   const today = new Date().toISOString().slice(0, 10);
   const [movies, airing, onAir, premieres] = await Promise.all([
-    tmdb('movie/upcoming?language=en-US&page=1&region=US', token),
+    tmdb('movie/upcoming?language=en-US&page=1&region=IN', token),
     tmdb('tv/airing_today?language=en-US&page=1', token),
     tmdb('tv/on_the_air?language=en-US&page=1', token),
     tmdb(`discover/tv?language=en-US&sort_by=first_air_date.asc&first_air_date.gte=${today}&page=1`, token),
