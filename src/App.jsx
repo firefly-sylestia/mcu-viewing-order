@@ -779,9 +779,9 @@ export default function App() {
         const found = allItems.find(i => slugifyPosterName(i.title) === slug);
         if (found) handleStartWatch(found, found.tmdbId || null, found.type === 'series' ? 'tv' : 'movie');
       }
-      if (s === 'detail' && event?.state?.detailItem) {
+      if (s === 'detail' && window.history.state?.detailItem) {
         // Preserve external calendar entries as well as catalogue titles across Back/Forward.
-        setSelected(event.state.detailItem);
+        setSelected(window.history.state.detailItem);
       } else if (s === 'detail' && slug && allItems.length) {
         const found = allItems.find(i => slugifyPosterName(i.title) === slug);
         setSelected(found || null);
