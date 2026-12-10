@@ -46,7 +46,7 @@ const dcPalette = ['#061226', '#08204a', '#0b3a78', '#0d4f9c', '#1367c8', '#2f80
 const xmenPalette = ['#6a6a7a', '#828294', '#9a9aa8', '#b0b0ba', '#c4c4cc', '#d8d8de'];
 const sonyPalette = ['#16305c', '#1b3f7a', '#1f4f96', '#245fb4', '#2c72cf', '#3b8ae6'];
 
-const NAV_ORDER = ['home', 'list', 'analytics', 'watch', 'journey', 'profile'];
+const NAV_ORDER = ['home', 'list', 'analytics', 'watch', 'profile'];
 // The dedicated watch experience is enabled.
 const WATCH_ENABLED = true;
 const NAV_TAB_META = {
@@ -54,7 +54,6 @@ const NAV_TAB_META = {
   list: { label: 'List', Icon: ListFilter },
   analytics: { label: 'Stats', Icon: BarChart3 },
   watch: { label: 'Watch', Icon: Play },
-  journey: { label: 'Journey', Icon: Compass },
   profile: { label: 'Profile', Icon: UserRound },
 };
 const NAV_VISIBLE = NAV_ORDER.filter((id) => WATCH_ENABLED || id !== 'watch');
@@ -1750,7 +1749,7 @@ export default function App() {
       {section === 'upcoming' && <UpcomingRail items={allItems} fullPage onNavigate={() => navigateSection('home')} onSelect={selectItem} />}
       {section === 'journey' && <Suspense fallback={null}><CharacterJourney items={journeyItems} onSelectItem={selectItem} onSetStatus={setStatus} /></Suspense>}
       {section === 'list' && <ListSection items={activeItems} sortBy={sortBy} sortDirection={sortDirection} sortKey={`${sortBy}-${sortDirection}`} externalResults={externalSearchResults} externalLoading={externalSearchLoading} query="" setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} onPlayExternal={onPlayExternal} onWarning={showWarningToast} />}
-      {section === 'analytics' && <><AnalyticsPanel stats={stats} large><WatchTogetherStats user={user} /></AnalyticsPanel>{[['Watching','watching'],['Watched','watched'],['Dropped','dropped']].map(([label,status]) => { const items = analyticsItems.filter(item => item.userStatus === status); return items.length ? <MovieRail key={status} title={label} items={items} setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} /> : null; })}</>}
+      {section === 'analytics' && <><AnalyticsPanel stats={stats} large onOpenJourney={() => navigateSection('journey')}><WatchTogetherStats user={user} /></AnalyticsPanel>{[['Watching','watching'],['Watched','watched'],['Dropped','dropped']].map(([label,status]) => { const items = analyticsItems.filter(item => item.userStatus === status); return items.length ? <MovieRail key={status} title={label} items={items} setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} /> : null; })}</>}
             {section === 'profile' && <ProfilePage pageHeader={<ProfileHeader universe={universe} stats={stats} profileName={profileName} profileAvatar={profileAvatar} setProfileAvatar={setProfileAvatar} watchingItem={profileWatchingItem} nextUp={profileNextUpItem} onSelectItem={selectItem} setProfileName={setProfileName} user={user} configured={configured} onLogin={() => setAuthOpen(true)} onLogout={async () => { await pushBeforeLogout(); authLogout(); setWatchItem(null); }} lastSynced={lastSynced} syncing={syncing} onSync={pushToCloud} />} activeTab={profileTab} setActiveTab={(tab) => { hapticTap(); setProfileTab(tab); setQuery(''); }} installApp={installApp} installAvailable={!!installPromptEvent} appInstalled={appInstalled} stats={profileStats} activeItems={profileItems} universe="all" query={query} setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} profileName={profileName} setProfileName={setProfileName} user={user} configured={configured} onLogin={() => setAuthOpen(true)} onLogout={async () => { await pushBeforeLogout(); authLogout(); setWatchItem(null); }} lastSynced={lastSynced} syncing={syncing} onSync={pushToCloud} conflict={conflict} onResolveRemote={resolveUseRemote} onResolveLocal={resolveKeepLocal} onResolveMerge={resolveMerge} syncToast={toast} quietBrowsingOn={quietBrowsingOn} setQuietBrowsingOn={setQuietBrowsingOn} />}
       {WATCH_ENABLED && section === 'watch' && safeWatchItem && <WatchPage watchItem={safeWatchItem} activeItems={roadmapItems} onBack={() => { setWatchItem(null); window.history.replaceState(null, '', '#watch'); }} setStatus={setStatus} toggleBookmark={toggleBookmark} onStartWatch={startWatchWithConfirm} updateAction={updateAction} nativePlayer={nativePlayer} setNativePlayer={setNativePlayer} user={user} profileName={profileName} profileAvatar={profileAvatar} onWatchTogether={() => { try { sessionStorage.setItem('mcu-watch-together-return', window.location.hash || '#watch'); } catch {} navigateSection('watch-together'); }} onOnlineStreaming={() => navigateSection('online-streaming')} />}
       {WATCH_ENABLED && <div className="wt-persistent-layer" data-active={section === 'watch-together' ? 'true' : 'false'}><WatchTogether item={safeWatchItem?.item || null} selectableItems={[...activeItems, ...externalSearchResults.map(result => ({ id: `tmdb-${result.type}-${result.id}`, title: result.title, type: result.type === 'tv' ? 'series' : 'film', mediaType: result.type, tmdbId: result.id, poster: result.poster, year: result.year, accent: '#da1e37' }))]} requireMediaSelection={!safeWatchItem} user={user} profileName={profileName} profileAvatar={profileAvatar} onBeforeOpen={() => { if (section !== 'watch-together') navigateSection('watch-together'); }} startOpen={section === 'watch-together'} onRoomStateChange={setWatchRoomActive} onClose={() => { const target = (() => { try { return sessionStorage.getItem('mcu-watch-together-return') || '#watch'; } catch { return '#watch'; } })(); try { sessionStorage.removeItem('mcu-watch-together-return'); } catch {} const targetUrl = new URL(target, window.location.origin); targetUrl.searchParams.delete('room'); window.history.replaceState({ ...(window.history.state || {}), watchTogetherClosed: true }, '', `${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`); const targetSection = parseHash().section || 'watch'; setSection(targetSection === 'watch-together' ? 'watch' : targetSection); if (targetSection === 'watch' && !parseHash().slug) setWatchItem(null); }} /></div>}
@@ -1765,7 +1764,7 @@ export default function App() {
           data-liquid-glass="false"
           aria-label="Primary"
           data-holding={navHolding ? 'true' : 'false'}
-          style={{ '--nav-index': navHoldIndex ?? Math.max(0, NAV_VISIBLE.indexOf(section === 'watch-together' ? 'watch' : section)), '--nav-count': NAV_VISIBLE.length, '--nav-dur': navHolding ? '120ms' : '.32s' }}
+          style={{ '--nav-index': navHoldIndex ?? Math.max(0, NAV_VISIBLE.indexOf((section === 'watch-together' ? 'watch' : section === 'journey' ? 'analytics' : section))), '--nav-count': NAV_VISIBLE.length, '--nav-dur': navHolding ? '120ms' : '.32s' }}
           onPointerDown={handleNavPointerDown}
           onPointerMove={handleNavPointerMove}
           onPointerUp={handleNavPointerUp}
@@ -1775,7 +1774,7 @@ export default function App() {
           <span className="nav-blob" aria-hidden="true" />
           {NAV_VISIBLE.map((id) => {
             const { label, Icon } = NAV_TAB_META[id];
-            return <button key={id} className={section === id ? 'active' : ''} aria-label={label} title={label} aria-current={section === id ? 'page' : undefined} onClick={() => handleNavClick(id)}>
+            return <button key={id} className={(section === id || (section === 'journey' && id === 'analytics')) ? 'active' : ''} aria-label={label} title={label} aria-current={section === id ? 'page' : undefined} onClick={() => handleNavClick(id)}>
               <Icon size={28} strokeWidth={2.1} /><span aria-hidden="true">{label}</span>
             </button>;
           })}
@@ -2385,7 +2384,7 @@ function RatingChips({ item }) {
   );
 }
 
-function AnalyticsPanel({ stats, large = false, children }) {
+function AnalyticsPanel({ stats, large = false, children, onOpenJourney }) {
   const total = Math.max(0, Number(stats.total) || 0);
   const watched = Math.max(0, Number(stats.watched) || 0);
   const watching = Math.max(0, Number(stats.watching) || 0);
@@ -2470,6 +2469,12 @@ function AnalyticsPanel({ stats, large = false, children }) {
       </div>
 
       {children && <div className="stats-dashboard-shared-activity">{children}</div>}
+
+      {onOpenJourney && <button type="button" className="stats-journey-launch" onClick={onOpenJourney}>
+        <span className="stats-journey-launch-icon"><Compass size={20}/></span>
+        <span className="stats-journey-launch-copy"><small>GO BEYOND THE NUMBERS</small><strong>Explore your story journey</strong><em>Trace performers, keep a movie journal and collect milestones.</em></span>
+        <span className="stats-journey-launch-action">Explore <ChevronRight size={16}/></span>
+      </button>}
 
       <div className="stats-dashboard-breakdown">
         <div className="stats-breakdown-heading">

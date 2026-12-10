@@ -10,11 +10,18 @@ const titleKey = item => item?.external ? `tmdb:${item.mediaType || (item.type =
 const yearOf = item => String(item?.releaseDate || item?.year || '').slice(0, 4);
 const mediaTypeOf = item => item?.mediaType || (item?.type === 'series' ? 'tv' : 'movie');
 
-function JourneyHero({ watchedCount, characterCount, journalCount }) {
-  return <header className="journey-hero">
-    <div className="journey-hero-art" aria-hidden="true"><div className="journey-orbit orbit-one"/><div className="journey-orbit orbit-two"/><div className="journey-orbit orbit-three"/><span className="journey-star star-one">✦</span><span className="journey-star star-two">✧</span></div>
-    <div className="journey-hero-copy"><span className="journey-eyebrow"><Sparkles size={13}/> YOUR STORY, IN EVERY UNIVERSE</span><h1>Every story leaves<br/><em>a mark.</em></h1><p>Follow the characters, keep the moments, collect the memories.</p></div>
-    <div className="journey-hero-stats"><div><strong>{watchedCount}</strong><span>titles watched</span></div><i/><div><strong>{journalCount}</strong><span>journal entries</span></div><i/><div><strong>{characterCount || '—'}</strong><span>character trails</span></div></div>
+function JourneyHeader({ watchedCount, journalCount }) {
+  return <header className="journey-page-header">
+    <div className="journey-page-heading">
+      <span className="journey-eyebrow">YOUR COLLECTION, BEYOND THE WATCHLIST</span>
+      <h1>Story journey</h1>
+      <p>Follow the people behind the stories, save the moments that matter, and mark the milestones along the way.</p>
+    </div>
+    <div className="journey-header-metrics">
+      <span><strong>{watchedCount}</strong><small>Watched</small></span>
+      <i/>
+      <span><strong>{journalCount}</strong><small>Journal entries</small></span>
+    </div>
   </header>;
 }
 
@@ -155,7 +162,7 @@ export default function CharacterJourney({ items=[], onSelectItem, onSetStatus }
   useEffect(()=>{try{localStorage.setItem(JOURNAL_KEY,JSON.stringify(journal));}catch{}},[journal]);
   const tabOptions=[['characters','Character journey',Compass],['journal','Movie journal',BookOpen],['achievements','Achievements',Trophy]];
   return <main className="journey-page">
-    <JourneyHero watchedCount={watchedCount} characterCount="Explore" journalCount={journalCount}/>
+    <JourneyHeader watchedCount={watchedCount} journalCount={journalCount}/>
     <nav className="journey-tabs" aria-label="Journey sections">{tabOptions.map(([id,label,Icon])=><button key={id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={17}/><span>{label}</span></button>)}</nav>
     <div className="journey-content" key={tab}>
       {tab==='characters'&&<CharacterTab items={items} onSelectItem={onSelectItem} onSetStatus={onSetStatus}/>}
