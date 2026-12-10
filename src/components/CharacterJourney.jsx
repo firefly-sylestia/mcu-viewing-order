@@ -129,7 +129,7 @@ function AchievementsTab({ items }) {
   const watched=items.filter(item=>item.userStatus==='watched');
   const films=watched.filter(item=>item.type!=='series');
   const universes=new Set(watched.map(item=>item.universe).filter(Boolean));
-  const marvelSaga=items.filter(item=>item.universe==='marvel'&&Number(item.phase)>0&&Number(item.phase)<=3);
+  const marvelSaga=items.filter(item=>item.universe==='marvel'&&Number(item.phase)>0&&Number(item.phase)<=3&&item.type!=='series');
   const sagaDone=marvelSaga.length>0&&marvelSaga.every(item=>item.userStatus==='watched');
   const xmenCount=watched.filter(item=>item.universe==='xmen').length;
   const milestones=[
@@ -151,7 +151,7 @@ export default function CharacterJourney({ items=[], onSelectItem, onSetStatus }
   const [tab,setTab]=useState('characters');
   const [journal,setJournal]=useState(safeReadJournal);
   const watchedCount=items.filter(item=>item.userStatus==='watched').length;
-  const journalCount=Object.values(journal).filter(entry=>entry&&Object.values(entry).some(value=>typeof value==='string'&&value.trim())).length;
+  const journalCount=Object.values(journal).filter(entry=>entry&&Boolean((entry.reaction||'').trim()||(entry.scene||'').trim()||(entry.quote||'').trim()||entry.rating)).length;
   useEffect(()=>{try{localStorage.setItem(JOURNAL_KEY,JSON.stringify(journal));}catch{}},[journal]);
   const tabOptions=[['characters','Character journey',Compass],['journal','Movie journal',BookOpen],['achievements','Achievements',Trophy]];
   return <main className="journey-page">
