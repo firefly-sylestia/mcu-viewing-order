@@ -14913,13 +14913,7 @@
  bottom:calc(14px + env(safe-area-inset-bottom))!important;left:auto!important;height:auto!important;
  max-height:none!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important;
 }
- display:flex!important;position:absolute!important;z-index:1!important;top:calc(58px + env(safe-area-inset-top))!important;right:14px!important;
- bottom:calc(14px + env(safe-area-inset-bottom))!important;left:auto!important;width:min(390px,calc(100vw - 28px))!important;height:auto!important;
- max-height:none!important;min-height:0!important;max-width:calc(100vw - 28px)!important;margin:0!important;transform:none!important;float:none!important;
- flex-direction:column!important;overflow:hidden!important;pointer-events:auto!important;border:1px solid rgba(255,255,255,.13)!important;
- border-radius:20px!important;background:rgba(10,13,20,.88)!important;color:#f5f7fb!important;box-shadow:0 24px 90px rgba(0,0,0,.58)!important;
- -webkit-backdrop-filter:blur(30px) saturate(1.25)!important;backdrop-filter:blur(30px) saturate(1.25)!important
-}
+/* Removed duplicated orphan declarations; the portal chat rule above owns this layout. */
 .wt-theatre-chat-portal .wt-chat-head {display:flex!important;flex:0 0 auto!important;min-height:58px!important;padding:12px 14px!important;border-bottom:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.035)!important}
 .wt-theatre-chat-portal .wt-chat-head>div:first-child {display:flex;align-items:center;gap:9px;min-width:0}
 .wt-theatre-chat-portal .wt-chat-head strong {font-size:13px;color:#fff}
@@ -14941,13 +14935,7 @@
 .wt-theatre-chat-portal .wt-chat.is-collapsed .wt-chat-messages,.wt-theatre-chat-portal .wt-chat.is-collapsed .wt-role-legend,.wt-theatre-chat-portal .wt-chat.is-collapsed .wt-reactions {display:none!important}
 @media(max-width:760px) {.wt-theatre-chat-portal .wt-chat.wt-theatre-chat-open {position:fixed!important;top:calc(54px + env(safe-area-inset-top))!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;right:9px!important;left:auto!important;height:auto!important;top:calc(54px + env(safe-area-inset-top))!important;right:9px!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;width:min(390px,calc(100vw - 18px))!important;max-width:calc(100vw - 18px)!important}}
 
- display:flex!important;position:absolute!important;z-index:1!important;top:calc(58px + env(safe-area-inset-top))!important;right:14px!important;
- bottom:calc(14px + env(safe-area-inset-bottom))!important;left:auto!important;width:min(390px,calc(100vw - 28px))!important;height:auto!important;
- max-height:none!important;min-height:0!important;max-width:calc(100vw - 28px)!important;margin:0!important;transform:none!important;float:none!important;
- flex-direction:column!important;overflow:hidden!important;pointer-events:auto!important;border:1px solid rgba(255,255,255,.13)!important;
- border-radius:20px!important;background:rgba(10,13,20,.88)!important;color:#f5f7fb!important;box-shadow:0 24px 90px rgba(0,0,0,.58)!important;
- -webkit-backdrop-filter:blur(30px) saturate(1.25)!important;backdrop-filter:blur(30px) saturate(1.25)!important
-}
+/* Removed duplicated orphan declarations; the portal chat rule above owns this layout. */
 .wt-theatre-chat-portal .wt-chat-head {display:flex!important;flex:0 0 auto!important;min-height:58px!important;padding:12px 14px!important;border-bottom:1px solid rgba(255,255,255,.1)!important;background:rgba(255,255,255,.035)!important}
 .wt-theatre-chat-portal .wt-chat-head>div:first-child {display:flex;align-items:center;gap:9px;min-width:0}
 .wt-theatre-chat-portal .wt-chat-head strong {font-size:13px;color:#fff}
