@@ -690,8 +690,9 @@ export default function App() {
     showWarningToast.timer = window.setTimeout(() => setWarningToast(''), 5200);
   }, []);
 
-  // Guard against stale watchItem from a different universe on reload
-  const safeWatchItem = watchItem && watchItem.item?.universe === universe ? watchItem : null;
+  // Playback belongs to its own title/universe. Browsing another universe must not
+  // invalidate or unmount the active watch session.
+  const safeWatchItem = watchItem;
 
   // Auto-start watching from item-level deep link (e.g. #watch/iron-man) on mount
   useEffect(() => {
@@ -3280,17 +3281,32 @@ const saveServerPref = (tmdbId, server) => {
   const currentItem = activeItems.find(i => i.id === item.id) || item;
   const seriesTmdbId = currentItem.tmdbId || tmdbId || (currentItem.type === 'tv' ? currentItem.id : null);
   const isSeries = currentItem.type === 'series' || currentItem.type === 'tv';
+  const playbackSelectionKey = `incursion-playback-selection:${seriesTmdbId || currentItem.id}`;
+  const readPlaybackSelection = () => {
+    try {
+      const savedSelection = JSON.parse(localStorage.getItem(playbackSelectionKey) || 'null');
+      if (savedSelection && Number.isFinite(Number(savedSelection.season)) && Number.isFinite(Number(savedSelection.episode))) {
+        return { season: Math.max(0, Number(savedSelection.season)), episode: Math.max(1, Number(savedSelection.episode)) };
+      }
+    } catch {}
+    return { season: currentItem.season || 1, episode: currentItem.epStart || 1 };
+  };
   const [episodes, setEpisodes] = useState([]);
   const [availableSeasons, setAvailableSeasons] = useState([]);
   const [seasonsLoading, setSeasonsLoading] = useState(false);
-  const [selectedSeason, setSelectedSeason] = useState(currentItem.season || 1);
-  const [selectedEpisode, setSelectedEpisode] = useState(currentItem.epStart || 1);
+  const [selectedSeason, setSelectedSeason] = useState(() => readPlaybackSelection().season);
+  const [selectedEpisode, setSelectedEpisode] = useState(() => readPlaybackSelection().episode);
   const downloadUrl = buildDownloadUrl({ mediaType, tmdbId: seriesTmdbId || tmdbId, season: selectedSeason, episode: selectedEpisode });
   const providerOptions = useMemo(() => [getProvider('cinesrc'), ...getProviderFallbacks(isSeries ? 'tv' : mediaType).map(getProvider)], [isSeries, mediaType]);
   useEffect(() => { try { localStorage.setItem('incursion-stream-provider', selectedServer); } catch {} }, [selectedServer]);
   useEffect(() => { autoFallbackAttemptedRef.current = false; fallbackProviderIndexRef.current = 0; setProviderNotice(''); setSelectedServer(isSeries ? 'vidfast' : 'cinesrc'); setStreamError(''); setIframeTimedOut(false); setRestartCounter(value => value + 1); initProgressRef.current = Math.floor((currentItem.watchedDuration || 0) / 1000); }, [currentItem.id, isSeries]);
   // Keep the iframe's URL episode separate: CineSrc can navigate episodes internally.
-  const [playerEpisode, setPlayerEpisode] = useState(currentItem.epStart || 1);
+  const [playerEpisode, setPlayerEpisode] = useState(() => readPlaybackSelection().episode);
+  useEffect(() => {
+    try {
+      localStorage.setItem(playbackSelectionKey, JSON.stringify({ season: selectedSeason, episode: selectedEpisode }));
+    } catch {}
+  }, [playbackSelectionKey, selectedSeason, selectedEpisode]);
   const [episodeLoading, setEpisodeLoading] = useState(false);
   const watchedEpisodes = currentItem.watchedEpisodes || [];
   const loadTimeoutRef = useRef(null);
