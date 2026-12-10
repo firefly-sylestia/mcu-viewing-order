@@ -642,6 +642,7 @@ export default function App() {
   const [omdbVersion, setOmdbVersion] = useState(0);
   const [trailer, setTrailer] = useState(null);
   const [watchItem, setWatchItem] = useState(saved.watchItem || null);
+  const [lastWatchItem, setLastWatchItem] = useState(saved.lastWatchItem || saved.watchItem || null);
   const [profileName, setProfileName] = useState(saved.profileName || '');
   const [profileAvatar, setProfileAvatar] = useState(() => { try { return localStorage.getItem('incursion-profile-avatar') || ''; } catch { return ''; } });
   const [authOpen, setAuthOpen] = useState(false);
@@ -711,8 +712,8 @@ export default function App() {
   const allItems = useMemo(() => [...RAW.map(item => enhance(item, 'marvel')), ...DC_RAW.map(item => enhance(item, 'dc')), ...XMEN_RAW.map(item => enhance(item, 'xmen')), ...SONY_RAW.map(item => enhance(item, 'sony'))], []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ universe, listPreferences, genre, rating, ageRatingFilter, sortBy, sortDirection, typeFilter, actions, section, watchItem, profileName }));
-  }, [universe, listPreferences, genre, rating, ageRatingFilter, sortBy, sortDirection, typeFilter, actions, section, watchItem, profileName]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ universe, listPreferences, genre, rating, ageRatingFilter, sortBy, sortDirection, typeFilter, actions, section, watchItem, lastWatchItem, profileName }));
+  }, [universe, listPreferences, genre, rating, ageRatingFilter, sortBy, sortDirection, typeFilter, actions, section, watchItem, lastWatchItem, profileName]);
 
   // Keep list sorting and filters in the shareable hash URL. replaceState avoids
   // adding a browser-history entry for every chip or sort change.
@@ -1442,7 +1443,9 @@ export default function App() {
       return;
     }
     if (item.universe) setUniverse(item.universe);
-    setWatchItem({ item, tmdbId, mediaType });
+    const nextWatchItem = { item, tmdbId, mediaType };
+    setWatchItem(nextWatchItem);
+    setLastWatchItem(nextWatchItem);
     setStatus(item, 'watching');
     updateAction(item, { watchStartedAt: Date.now() });
     setSelected(null);
@@ -1643,7 +1646,7 @@ export default function App() {
         <section className="hero-layout" key={universe}>
           <TopCarousel items={heroItems} initialIndex={(() => { try { return Number(localStorage.getItem('mcu-home-hero-index')) || saved.heroIndex || 0; } catch { return saved.heroIndex || 0; } })()} setSelected={selectItem} onFeaturedChange={setHomeHeroArtwork} />
         </section>
-        <HomeContinueCard watchItem={safeWatchItem} onContinue={() => navigateSection('watch')} />
+        <HomeContinueCard watchItem={lastWatchItem || safeWatchItem} onContinue={() => { if (lastWatchItem) setWatchItem(lastWatchItem); navigateSection('watch'); }} />
         <section className="home-browse-hint" aria-label="Browse the full viewing list">
           <div className="home-browse-hint-copy"><span>STILL EXPLORING?</span><p>Browse the full list to discover more movies and series.</p></div>
           <button type="button" onClick={() => { setQuery(''); navigateSection('list'); }}><ListFilter size={15}/><span>Explore the list</span><ChevronRight size={15}/></button>
