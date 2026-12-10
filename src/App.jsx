@@ -1643,6 +1643,7 @@ export default function App() {
         <section className="hero-layout" key={universe}>
           <TopCarousel items={heroItems} initialIndex={(() => { try { return Number(localStorage.getItem('mcu-home-hero-index')) || saved.heroIndex || 0; } catch { return saved.heroIndex || 0; } })()} setSelected={selectItem} onFeaturedChange={setHomeHeroArtwork} />
         </section>
+        <HomeContinueCard watchItem={safeWatchItem} onContinue={() => navigateSection('watch')} />
         <section className="home-browse-hint" aria-label="Browse the full viewing list">
           <div className="home-browse-hint-copy"><span>STILL EXPLORING?</span><p>Browse the full list to discover more movies and series.</p></div>
           <button type="button" onClick={() => { setQuery(''); navigateSection('list'); }}><ListFilter size={15}/><span>Explore the list</span><ChevronRight size={15}/></button>
@@ -3922,6 +3923,16 @@ function AdBlockerDialog({ onDismiss }) {
 }
 
 /* ── Footer ──────────────────────────────────────────────────────────────────── */
+function HomeContinueCard({ watchItem, onContinue }) {
+  if (!watchItem?.item) return null;
+  const item=watchItem.item, seriesId=item.tmdbId||watchItem.tmdbId||item.id;
+  let session={},selection={};
+  try { session=JSON.parse(localStorage.getItem('incursion-watch-session:'+item.id)||'{}')||{}; selection=JSON.parse(localStorage.getItem('incursion-playback-selection:'+seriesId)||'{}')||{}; } catch {}
+  const season=Number(session.season||selection.season||item.season||1), episode=Number(session.episode||selection.episode||item.epStart||1);
+  const position=Number(session.positionMs||item.watchedDuration||0), mins=Math.floor(position/60000);
+  const progress=item.runtime?Math.min(99,Math.round((mins/(item.runtime*60))*100)):0;
+  return <section className="inc-home-continue"><div className="inc-home-continue-art">{item.poster&&<img src={item.poster} alt=""/>}</div><div className="inc-home-continue-copy"><span>YOUR LAST SESSION</span><strong>{item.title}</strong><small>{item.type==='series'?'Season '+season+' · Episode '+episode:'Movie'} · {session.provider||'Last used source'}{mins?' · '+mins+' min watched':''}</small><div><i style={{width:progress+'%'}}/></div></div><button onClick={onContinue}><Play size={15} fill="currentColor"/> Continue</button></section>;
+}
 function UpcomingRail(){const [events,setEvents]=useState([]),[filter,setFilter]=useState('all'),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false);useEffect(()=>{let dead=false;fetch(apiUrl('/api/tmdb/upcoming')).then(x=>x.ok?x.json():Promise.reject()).then(x=>{if(!dead)setEvents(Array.isArray(x.events)?x.events:[])}).catch(()=>{if(!dead)setFailed(true)}).finally(()=>{if(!dead)setLoading(false)});return()=>{dead=true}},[]);const visible=useMemo(()=>events.filter(x=>filter==='all'||x.category===filter).slice(0,24),[events,filter]);const grouped=useMemo(()=>visible.reduce((g,x)=>{(g[x.date||'TBA']||=[]).push(x);return g},{}),[visible]);const label=d=>d==='TBA'?'Date TBA':new Date(`${d}T12:00:00`).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});return <section className="inc-upcoming"><div className="inc-upcoming-head"><div><span className="inc-upcoming-kicker">THE RELEASE CALENDAR</span><h2>Coming up</h2><p>New episodes, premieres and movie releases.</p></div><span>{events.length} dates</span></div><div className="inc-upcoming-filters">{[['all','All'],['anime','Anime'],['series','Series'],['movie','Movies']].map(([v,t])=><button key={v} aria-pressed={filter===v} className={filter===v?'active':''} onClick={()=>setFilter(v)}>{t}</button>)}</div>{loading?<p className="inc-upcoming-state">Loading release dates…</p>:visible.length?<div className="inc-upcoming-list">{Object.entries(grouped).map(([date,rows])=><div className="inc-upcoming-day" key={date}><time>{label(date)}</time><div>{rows.map(x=><article className="inc-upcoming-event" key={x.id}><div className="inc-upcoming-art">{x.poster?<img src={x.poster} alt="" loading="lazy"/>:<Clapperboard size={20}/>}</div><div className="inc-upcoming-copy"><strong>{x.title}</strong><span>{x.category==='anime'?'Anime':x.category==='movie'?'Movie':'Series'} · {x.label}</span></div><small>{x.category==='anime'?'ANIME':x.kind==='episode'?'EPISODE':x.category==='movie'?'FILM':'SERIES'}</small></article>)}</div></div>)}</div>:<p className="inc-upcoming-state">{failed?'Release calendar temporarily unavailable.':'No upcoming dates in this category.'}</p>}<div className="inc-upcoming-foot">Schedules can change · TMDB + AniList</div></section>}
 function Footer({ watchPage = false }) {
   const [open, setOpen] = useState(false);
