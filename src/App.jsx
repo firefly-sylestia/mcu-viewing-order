@@ -3940,7 +3940,7 @@ function HomeContinueCard({ watchItem, onContinue }) {
 }
 function UpcomingRail({items=[],onNavigate,onSelect,fullPage=false}){
  const [external,setExternal]=useState(()=>{try{const cached=JSON.parse(sessionStorage.getItem('inc-upcoming-cache-v2')||'null');return cached&&Date.now()-cached.savedAt<15*60*1000&&Array.isArray(cached.events)?cached.events:[]}catch{return[]}});
- const [filter,setFilter]=useState('all'),[subFilter,setSubFilter]=useState('all'),[genre,setGenre]=useState('all'),[sort,setSort]=useState('date');
+ const [filter,setFilter]=useState('all'),[subFilter,setSubFilter]=useState('all'),[genre,setGenre]=useState('all'),[sort,setSort]=useState('popular');
  const [loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0);
  useEffect(()=>{let dead=false;const controller=new AbortController();const load=async()=>{try{let response;for(let attempt=0;attempt<2;attempt++){try{response=await fetch(apiUrl('/api/tmdb/upcoming'),{signal:controller.signal,cache:'no-store'});if(response.ok)break;throw new Error('Release feed request failed')}catch(error){if(attempt===1)throw error;await new Promise(resolve=>setTimeout(resolve,650))}}const data=await response.json();const next=Array.isArray(data.events)?data.events:[];if(!dead){setExternal(next);setFailed(false);try{sessionStorage.setItem('inc-upcoming-cache-v2',JSON.stringify({savedAt:Date.now(),events:next}))}catch{}}}catch(error){if(!dead&&!controller.signal.aborted)setFailed(true)}finally{if(!dead)setLoading(false)}};load();return()=>{dead=true;controller.abort()}},[retry]);
  const today=new Date().toISOString().slice(0,10);
