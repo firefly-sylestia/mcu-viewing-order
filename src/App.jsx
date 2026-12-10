@@ -3481,7 +3481,8 @@ const saveServerPref = (tmdbId, server) => {
   }, [handleBack]);
 
   useEffect(() => {
-    setElapsed(Math.min(currentItem.watchedDuration || 0, totalMs));
+    const saved = Number(readWatchSession().positionMs) || currentItem.watchedDuration || 0;
+    setElapsed(Math.min(saved, totalMs));
   }, [currentItem.id, totalMs, restartCounter]);
 
   useEffect(() => {
