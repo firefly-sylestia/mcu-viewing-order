@@ -1714,6 +1714,7 @@ export default function App() {
           <div className="home-watch-party-copy"><span>MAKE IT A GROUP NIGHT</span><h2>Good stories are better together.</h2><p>Host a Watch Party, invite your friends and keep everyone watching in sync.</p></div>
           <button type="button" onClick={() => { try { sessionStorage.setItem('mcu-watch-together-return', '#home'); } catch {} navigateSection('watch-together'); }}><Users size={17}/><span>Try Watch Party</span><ChevronRight size={16}/></button>
         </section>
+        <UpcomingRail />
       </>}
 
       {section === 'online-streaming' && <OnlineStreaming onBack={() => navigateSection('watch')} onPlay={result => onPlayExternal(result)} />}
@@ -3276,9 +3277,11 @@ const saveServerPref = (tmdbId, server) => {
   const [switching, setSwitching] = useState(false);
   const [toast, setToast] = useState('');
   const [contextExpanded, setContextExpanded] = useState(false);
-  const [selectedServer, setSelectedServer] = useState(() => { try { return localStorage.getItem('incursion-stream-provider') || (mediaType === 'tv' ? 'vidfast' : 'cinesrc'); } catch { return mediaType === 'tv' ? 'vidfast' : 'cinesrc'; } });
   const [downloadWarningOpen, setDownloadWarningOpen] = useState(false);
   const currentItem = activeItems.find(i => i.id === item.id) || item;
+  const watchSessionKey = `incursion-watch-session:${currentItem.id}`;
+  const readWatchSession=()=>{try{return JSON.parse(localStorage.getItem(watchSessionKey)||'null')||{}}catch{return {}}};
+  const [selectedServer,setSelectedServer]=useState(()=>{try{const x=JSON.parse(localStorage.getItem(`incursion-watch-session:${item.id}`)||'null')||{};return x.provider||localStorage.getItem('incursion-stream-provider')||(mediaType==='tv'?'vidfast':'cinesrc')}catch{return mediaType==='tv'?'vidfast':'cinesrc'}});
   const seriesTmdbId = currentItem.tmdbId || tmdbId || (currentItem.type === 'tv' ? currentItem.id : null);
   const isSeries = currentItem.type === 'series' || currentItem.type === 'tv';
   const playbackSelectionKey = `incursion-playback-selection:${seriesTmdbId || currentItem.id}`;
@@ -3299,14 +3302,10 @@ const saveServerPref = (tmdbId, server) => {
   const downloadUrl = buildDownloadUrl({ mediaType, tmdbId: seriesTmdbId || tmdbId, season: selectedSeason, episode: selectedEpisode });
   const providerOptions = useMemo(() => [getProvider('cinesrc'), ...getProviderFallbacks(isSeries ? 'tv' : mediaType).map(getProvider)], [isSeries, mediaType]);
   useEffect(() => { try { localStorage.setItem('incursion-stream-provider', selectedServer); } catch {} }, [selectedServer]);
-  useEffect(() => { autoFallbackAttemptedRef.current = false; fallbackProviderIndexRef.current = 0; setProviderNotice(''); setSelectedServer(isSeries ? 'vidfast' : 'cinesrc'); setStreamError(''); setIframeTimedOut(false); setRestartCounter(value => value + 1); initProgressRef.current = Math.floor((currentItem.watchedDuration || 0) / 1000); }, [currentItem.id, isSeries]);
+  useEffect(()=>{autoFallbackAttemptedRef.current=false;fallbackProviderIndexRef.current=0;setProviderNotice('');const x=readWatchSession();setSelectedServer(x.provider||(isSeries?'vidfast':'cinesrc'));setStreamError('');setIframeTimedOut(false);setRestartCounter(v=>v+1);initProgressRef.current=Math.floor((Number(x.positionMs)||currentItem.watchedDuration||0)/1000)},[currentItem.id,isSeries]);
   // Keep the iframe's URL episode separate: CineSrc can navigate episodes internally.
   const [playerEpisode, setPlayerEpisode] = useState(() => readPlaybackSelection().episode);
-  useEffect(() => {
-    try {
-      localStorage.setItem(playbackSelectionKey, JSON.stringify({ season: selectedSeason, episode: selectedEpisode }));
-    } catch {}
-  }, [playbackSelectionKey, selectedSeason, selectedEpisode]);
+  useEffect(()=>{try{localStorage.setItem(playbackSelectionKey,JSON.stringify({season:selectedSeason,episode:selectedEpisode}));const x=readWatchSession();localStorage.setItem(watchSessionKey,JSON.stringify({...x,season:selectedSeason,episode:selectedEpisode,provider:selectedServer,updatedAt:Date.now()}))}catch{}},[playbackSelectionKey,selectedSeason,selectedEpisode,selectedServer,watchSessionKey]);
   const [episodeLoading, setEpisodeLoading] = useState(false);
   const watchedEpisodes = currentItem.watchedEpisodes || [];
   const loadTimeoutRef = useRef(null);
@@ -3381,7 +3380,7 @@ const saveServerPref = (tmdbId, server) => {
   const watchedInRange = watchedEpisodes.filter(episode => episode >= (currentItem.epStart || 1) && episode <= (currentItem.epEnd || Infinity));
   const allEpisodesWatched = episodeRangeTotal > 0 && watchedInRange.length >= episodeRangeTotal;
 
-  useEffect(() => { const firstEpisode = currentItem.epStart || 1; setSelectedSeason(currentItem.season || 1); setSelectedEpisode(firstEpisode); setPlayerEpisode(firstEpisode); setContextExpanded(false); }, [currentItem.id, currentItem.epStart, currentItem.season]);
+  useEffect(()=>{const x=readPlaybackSelection();setSelectedSeason(x.season);setSelectedEpisode(x.episode);setPlayerEpisode(x.episode);setContextExpanded(false)},[currentItem.id,currentItem.epStart,currentItem.season]);
 
   useEffect(() => {
     if (!isSeries) { setAvailableSeasons([]); setEpisodes([]); return; }
@@ -3452,7 +3451,7 @@ const saveServerPref = (tmdbId, server) => {
         return result.slice(0, 12);
       })();
   const totalMs = (item.runtime || 120) * 60 * 1000;
-  const initialElapsed = Math.min(currentItem.watchedDuration || 0, totalMs);
+  const initialElapsed=Math.min(Number(readWatchSession().positionMs)||currentItem.watchedDuration||0,totalMs);
   const [elapsed, setElapsed] = useState(initialElapsed);
   const elapsedRef = useRef(elapsed);
   const progress = Math.min((elapsed / totalMs) * 100, 100);
@@ -3487,16 +3486,16 @@ const saveServerPref = (tmdbId, server) => {
 
   useEffect(() => {
     const save = setInterval(() => {
-      updateActionRef.current(itemRef.current, { watchedDuration: elapsedRef.current });
-    }, 15000);
+      updateActionRef.current(itemRef.current,{watchedDuration:elapsedRef.current});try{const x=readWatchSession();localStorage.setItem(watchSessionKey,JSON.stringify({...x,season:selectedSeason,episode:selectedEpisode,provider:selectedServer,positionMs:elapsedRef.current,updatedAt:Date.now()}))}catch{}
+    },15000);
     return () => {
       clearInterval(save);
       updateActionRef.current(itemRef.current, { watchedDuration: elapsedRef.current, watchStartedAt: null });
     };
-  }, []);
+  },[watchSessionKey,selectedSeason,selectedEpisode,selectedServer]);
 
-  useEffect(() => {
-    if (!isSeries && isComplete && currentItem.userStatus === 'watching') setStatusRef.current(currentItem, 'watched');
+  useEffect(()=>{
+    if(!isSeries&&isComplete && currentItem.userStatus === 'watching') setStatusRef.current(currentItem, 'watched');
   }, [isSeries, isComplete, currentItem.userStatus, currentItem.id]);
 
   useEffect(() => {
@@ -3518,8 +3517,7 @@ const saveServerPref = (tmdbId, server) => {
       }
       if (data.type === 'cinesrc:timeupdate' && Number.isFinite(Number(data.currentTime))) {
         clearTimeout(loadTimeoutRef.current);
-        const ms = Math.max(0, Number(data.currentTime) * 1000);
-        elapsedRef.current = ms; setElapsed(ms);
+        const ms=Math.max(0,Number(data.currentTime)*1000);elapsedRef.current=ms;setElapsed(ms);try{const x=readWatchSession();localStorage.setItem(watchSessionKey,JSON.stringify({...x,season:selectedSeason,episode:selectedEpisode,provider:selectedServer,positionMs:ms,updatedAt:Date.now()}))}catch{}
       }
       if (data.type === 'cinesrc:nextepisode' && data.internalNavigation === true) {
         // The player has advanced without replacing its iframe. Record the
@@ -3676,11 +3674,7 @@ const saveServerPref = (tmdbId, server) => {
               const isWatched = watchedEpisodes.includes(ep.episode);
               const isSelected = selectedEpisode === ep.episode;
               return <div key={ep.episode} className={`watch-v2-episode ${isSelected ? 'active' : ''} ${isWatched ? 'done' : ''}`}>
-                <button className="watch-v2-episode-play" onClick={() => { setSelectedEpisode(ep.episode); setPlayerEpisode(ep.episode); }}>
-                  <span>{String(ep.episode).padStart(2, '0')}</span>
-                  <span className="watch-v2-episode-name">{ep.title || `Episode ${ep.episode}`}</span>
-                  {isSelected ? <span className="watch-v2-now">Playing</span> : <Play size={14} />}
-                </button>
+                <div className="watch-v2-episode-main">{ep.still&&<img className="watch-v2-episode-still" src={ep.still} alt="" loading="lazy"/>}<button className="watch-v2-episode-play" onClick={()=>{setSelectedEpisode(ep.episode);setPlayerEpisode(ep.episode)}}><span>{String(ep.episode).padStart(2,'0')}</span><span className="watch-v2-episode-name">{ep.title||`Episode ${ep.episode}`}</span>{isSelected?<span className="watch-v2-now">Playing</span>:<Play size={14}/>}</button>{(ep.overview||ep.air_date||ep.runtime)&&<div className="watch-v2-episode-meta">{ep.overview&&<p>{ep.overview}</p>}<span>{[ep.air_date?new Date(`${ep.air_date}T12:00:00`).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):null,ep.runtime?`${ep.runtime} min`:null].filter(Boolean).join(' · ')}</span></div>}</div>
                 <button className="watch-v2-episode-check" onClick={() => toggleEpisode(ep.episode)} aria-label={isWatched ? 'Mark episode unwatched' : 'Mark episode watched'}>{isWatched ? <Check size={16} /> : <span />}</button>
               </div>;
             })}
@@ -3927,6 +3921,7 @@ function AdBlockerDialog({ onDismiss }) {
 }
 
 /* ── Footer ──────────────────────────────────────────────────────────────────── */
+function UpcomingRail(){const [events,setEvents]=useState([]),[filter,setFilter]=useState('all'),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false);useEffect(()=>{let dead=false;fetch(apiUrl('/api/tmdb/upcoming')).then(x=>x.ok?x.json():Promise.reject()).then(x=>{if(!dead)setEvents(Array.isArray(x.events)?x.events:[])}).catch(()=>{if(!dead)setFailed(true)}).finally(()=>{if(!dead)setLoading(false)});return()=>{dead=true}},[]);const visible=useMemo(()=>events.filter(x=>filter==='all'||x.category===filter).slice(0,24),[events,filter]);const grouped=useMemo(()=>visible.reduce((g,x)=>{(g[x.date||'TBA']||=[]).push(x);return g},{}),[visible]);const label=d=>d==='TBA'?'Date TBA':new Date(`${d}T12:00:00`).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});return <section className="inc-upcoming"><div className="inc-upcoming-head"><div><span className="inc-upcoming-kicker">THE RELEASE CALENDAR</span><h2>Coming up</h2><p>New episodes, premieres and movie releases.</p></div><span>{events.length} dates</span></div><div className="inc-upcoming-filters">{[['all','All'],['anime','Anime'],['series','Series'],['movie','Movies']].map(([v,t])=><button key={v} aria-pressed={filter===v} className={filter===v?'active':''} onClick={()=>setFilter(v)}>{t}</button>)}</div>{loading?<p className="inc-upcoming-state">Loading release dates…</p>:visible.length?<div className="inc-upcoming-list">{Object.entries(grouped).map(([date,rows])=><div className="inc-upcoming-day" key={date}><time>{label(date)}</time><div>{rows.map(x=><article className="inc-upcoming-event" key={x.id}><div className="inc-upcoming-art">{x.poster?<img src={x.poster} alt="" loading="lazy"/>:<Clapperboard size={20}/>}</div><div className="inc-upcoming-copy"><strong>{x.title}</strong><span>{x.category==='anime'?'Anime':x.category==='movie'?'Movie':'Series'} · {x.label}</span></div><small>{x.category==='anime'?'ANIME':x.kind==='episode'?'EPISODE':x.category==='movie'?'FILM':'SERIES'}</small></article>)}</div></div>)}</div>:<p className="inc-upcoming-state">{failed?'Release calendar temporarily unavailable.':'No upcoming dates in this category.'}</p>}<div className="inc-upcoming-foot">Schedules can change · TMDB + AniList</div></section>}
 function Footer({ watchPage = false }) {
   const [open, setOpen] = useState(false);
   return (
