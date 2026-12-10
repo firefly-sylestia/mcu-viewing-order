@@ -19,7 +19,7 @@ export default async function handler(req, res) {
   try {
     if (tmdbId) {
       // Fetch directly by TMDB ID
-      const detailRes = await fetch(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US`, {
+      const detailRes = await fetch(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US&append_to_response=credits,external_ids`, {
         headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
       });
       if (!detailRes.ok) {
@@ -77,6 +77,12 @@ export default async function handler(req, res) {
       return res.status(404).json({ error: 'No results found' });
     }
 
+    // Search results are lightweight; hydrate them with the full record and credits.
+    if (!tmdbId) {
+      const fullRes = await fetch(`https://api.themoviedb.org/3/${best.media_type}/${best.id}?language=en-US&append_to_response=credits,external_ids`, { headers: { Authorization: `Bearer ${token}`, accept: 'application/json' } });
+      if (fullRes.ok) best = { ...best, ...(await fullRes.json()), media_type: best.media_type };
+    }
+
     let seasonDetail = null;
     if (best.media_type === 'tv' && season > 0) {
       const seasonRes = await fetch(`https://api.themoviedb.org/3/tv/${best.id}/season/${season}?language=en-US`, {
@@ -101,7 +107,7 @@ export default async function handler(req, res) {
     // Fetch IMDb ID — movies include it in detail, TV shows need a separate external_ids call
     let imdbId = null;
     if (mediaType === 'movie') {
-      imdbId = best.imdb_id || null;
+      imdbId = best.imdb_id || best.external_ids?.imdb_id || null;
     } else if (mediaType === 'tv') {
       try {
         const extRes = await fetch(`https://api.themoviedb.org/3/tv/${best.id}/external_ids`, {
@@ -109,7 +115,7 @@ export default async function handler(req, res) {
         });
         if (extRes.ok) {
           const extData = await extRes.json();
-          imdbId = extData.imdb_id || null;
+          imdbId = extData.imdb_id || best.external_ids?.imdb_id || null;
         }
       } catch {}
     }
@@ -131,6 +137,12 @@ export default async function handler(req, res) {
       genres: best.genres || [],
       originalLanguage: best.original_language || null,
       status: best.status || null,
+      homepage: best.homepage || null,
+      tmdbUrl: `https://www.themoviedb.org/${mediaType}/${best.id}`,
+      imdbUrl: imdbId ? `https://www.imdb.com/title/${imdbId}/` : null,
+      cast: (best.credits?.cast || []).slice(0, 24).map(person => ({ id: person.id, name: person.name, character: person.character || '', profile: person.profile_path ? `https://image.tmdb.org/t/p/w185${person.profile_path}` : null })),
+      crew: (best.credits?.crew || []).filter(person => ['Director','Writer','Screenplay','Creator'].includes(person.job)).slice(0, 12).map(person => ({ id: person.id, name: person.name, role: person.job })),
+      crew: (best.credits?.crew || []).filter(person => ['Director','Writer','Screenplay','Creator'].includes(person.job)).slice(0, 12).map(person => ({ id: person.id, name: person.name, role: person.job })),
       numberOfSeasons: best.number_of_seasons || null,
       numberOfEpisodes: best.number_of_episodes || null,
     });
