@@ -30,8 +30,20 @@ const routes = {
 };
 
 export default async function handler(req, res) {
-  const route = Array.isArray(req.query.route) ? req.query.route.join('/') : String(req.query.route || '');
+  // Vercel normally supplies the catch-all segments in req.query.route. Keep a
+  // pathname fallback as well: some runtimes/adapters omit that field while
+  // preserving the original URL, which otherwise makes valid API paths 404.
+  const queryRoute = Array.isArray(req.query?.route)
+    ? req.query.route.join('/')
+    : String(req.query?.route || '');
+  let pathRoute = '';
+  try {
+    pathRoute = new URL(req.url || '/', 'http://localhost').pathname
+      .replace(/^\\/api\\/?/, '')
+      .replace(/\\/+$/, '');
+  } catch {}
+  const route = routes[queryRoute] ? queryRoute : pathRoute;
   const endpoint = routes[route];
-  if (!endpoint) return res.status(404).json({ error: 'API endpoint not found' });
+  if (!endpoint) return res.status(404).json({ success: false, error: 'API endpoint not found' });
   return endpoint(req, res);
 }
