@@ -41,21 +41,22 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
     if(clean.length<2)return;
     setLoading(true);setError('');setPerson(null);setCredits([]);setSearchDone(true);
     try{
-      const response=await fetch(apiUrl(`/api/tmdb/character-journey?query=${encodeURIComponent(clean)}`));
-      const data=response.ok?await response.json():null;
-      if(!data?.success)throw new Error(data?.error||'Search unavailable');
-      setPeople(data.people||[]);
-      if(!data.people?.length)setError('No matching people found. Try an actor’s name.');
+      const response=await fetch(apiUrl(`/api/tmdb/character-journey?query=${encodeURIComponent(clean)}`), { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
+      const data=await response.json().catch(()=>null);
+      if(!response.ok || !data?.success) throw new Error(data?.error || `Performer search failed (${response.status}).`);
+      const matches=Array.isArray(data.people)?data.people:[];
+      setPeople(matches);
+      if(!matches.length)setError('No performers matched that name. Try the full name or a different spelling.');
     }catch(e){setError(e.message||'Could not search right now.');setPeople([]);}
     finally{setLoading(false);}
   };
   const choosePerson = async value => {
     setPerson(value);setPeople([]);setLoading(true);setError('');setCredits([]);
     try{
-      const response=await fetch(apiUrl(`/api/tmdb/character-journey?personId=${value.id}`));
-      const data=response.ok?await response.json():null;
-      if(!data?.success)throw new Error(data?.error||'Could not load this journey');
-      setCredits(data.credits||[]);
+      const response=await fetch(apiUrl(`/api/tmdb/character-journey?personId=${encodeURIComponent(value.id)}`), { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
+      const data=await response.json().catch(()=>null);
+      if(!response.ok || !data?.success) throw new Error(data?.error || `Could not load performer credits (${response.status}).`);
+      setCredits(Array.isArray(data.credits)?data.credits:[]);
     }catch(e){setError(e.message||'Could not load appearances.');}
     finally{setLoading(false);}
   };
@@ -105,7 +106,7 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
       })}
       {!visibleCredits.length&&!loading&&<div className="journey-empty"><Clapperboard size={25}/><strong>No appearances found</strong><span>Try another character filter.</span></div>}
     </div>}
-    {!person&&!people.length&&!loading&&!searchDone&&<div className="journey-character-intro"><div className="journey-character-orbit"><span/><i/><b/></div><div><strong>One performer. Many lives.</strong><p>Search an actor to uncover the roles they’ve carried from one story to the next. Your watched titles reveal the full character trail.</p></div></div>}
+
     {loading&&<div className="journey-loading"><span/><span/><span/>Finding the next chapter…</div>}
   </section>;
 }
