@@ -40,7 +40,7 @@ export default async function handler(req, res) {
   try {
     const pathname = new URL(req.url || '/', 'http://localhost').pathname;
     pathRoute = pathname.startsWith('/api/')
-      ? pathname.slice('/api/'.length).replace(/\\/$/, '')
+      ? pathname.slice('/api/'.length).split('/').filter(Boolean).join('/')
       : pathname.split('/').filter(Boolean).join('/');
   } catch {}
   const route = routes[queryRoute] ? queryRoute : pathRoute;
