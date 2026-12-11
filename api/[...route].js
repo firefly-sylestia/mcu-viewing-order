@@ -38,9 +38,10 @@ export default async function handler(req, res) {
     : String(req.query?.route || '');
   let pathRoute = '';
   try {
-    pathRoute = new URL(req.url || '/', 'http://localhost').pathname
-      .replace(/^\\/api\\/?/, '')
-      .replace(/\\/+$/, '');
+    const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+    pathRoute = pathname.startsWith('/api/')
+      ? pathname.slice('/api/'.length).replace(/\\/$/, '')
+      : pathname.split('/').filter(Boolean).join('/');
   } catch {}
   const route = routes[queryRoute] ? queryRoute : pathRoute;
   const endpoint = routes[route];
