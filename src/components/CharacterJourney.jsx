@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, Clapperboard, Compass, Film, LockKeyhole, Medal, Search, ShieldCheck, Sparkles, Star, Trophy, UserRound, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, Clapperboard, Compass, Film, Lock, Medal, Search, ShieldCheck, Sparkles, Star, Trophy, UserRound, X } from 'lucide-react';
 import { apiUrl } from '../utils/apiBase';
 
 const JOURNAL_KEY = 'incursion-personal-movie-journal-v1';
@@ -92,7 +92,7 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
       {visibleCredits.map((credit,index)=>{
         const tracked=trackedFor(credit);const watched=tracked?.userStatus==='watched';const expandedCard=Boolean(expanded[credit.key]);
         return <article className={`journey-appearance ${watched?'is-watched':'is-locked'}`} key={credit.key}>
-          <div className="journey-timeline-rail"><span>{watched?<Check size={12}/>:<LockKeyhole size={11}/>}</span>{index!==visibleCredits.length-1&&<i/>}</div>
+          <div className="journey-timeline-rail"><span>{watched?<Check size={12}/>:<Lock size={11}/>}</span>{index!==visibleCredits.length-1&&<i/>}</div>
           <div className="journey-appearance-card">
             <button className="journey-appearance-main" onClick={()=>openCredit(credit)}>
               <span className="journey-appearance-poster">{credit.poster?<img src={credit.poster} alt="" loading="lazy"/>:<Film size={22}/>}</span>
