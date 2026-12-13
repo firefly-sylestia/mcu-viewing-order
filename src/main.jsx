@@ -99,15 +99,20 @@ if (!nativePlatform && 'serviceWorker' in navigator && window.isSecureContext) {
 class AppErrorBoundary extends Component {
   constructor(props) {
     super(props)
-    this.state = { hasError: false, message: '' }
+    this.state = { hasError: false, message: '', errorStack: '', componentStack: '' }
   }
 
   static getDerivedStateFromError(error) {
-    return { hasError: true, message: error?.message || 'Unknown error' }
+    return {
+      hasError: true,
+      message: error?.message || 'Unknown error',
+      errorStack: error?.stack || '',
+    }
   }
 
   componentDidCatch(error, info) {
     console.error('App render error:', error, info)
+    this.setState({ errorStack: error?.stack || '', componentStack: info?.componentStack || '' })
   }
 
   render() {
@@ -127,7 +132,14 @@ class AppErrorBoundary extends Component {
         >
           <div>
             <h1 style={{ marginBottom: 8, fontSize: 20 }}>App failed to load</h1>
-            <p style={{ opacity: 0.8, fontSize: 14, margin: 0 }}>{this.state.message}</p>
+            <p style={{ opacity: 0.8, fontSize: 14, margin: '0 0 16px' }}>{this.state.message}</p>
+            <details style={{ maxWidth: 'min(900px, 90vw)', textAlign: 'left', margin: '0 auto' }}>
+              <summary style={{ cursor: 'pointer', opacity: 0.85, fontSize: 13, padding: '8px 0' }}>Technical error details</summary>
+              <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '45svh', overflow: 'auto', padding: 12, borderRadius: 10, background: 'rgba(255,255,255,.08)', fontSize: 11, lineHeight: 1.45 }}>
+{[this.state.errorStack, this.state.componentStack && 'React component stack:\\n' + this.state.componentStack].filter(Boolean).join('\\n\\n') || 'No stack trace was provided by the browser.'}
+              </pre>
+            </details>
+            <p style={{ opacity: 0.65, fontSize: 12, marginTop: 12 }}>Open Technical error details and send a screenshot to support.</p>
           </div>
         </div>
       )
