@@ -2523,7 +2523,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     const legacyCached = legacyCacheKey ? getFromCache(legacyCacheKey) : null;
     setExternalDetails(cachedDetail || (legacyCached ? { ...legacyCached, cast: legacyCached.cast || [] } : null));
     setExternalDetailsLoading(!cachedDetail);
-    if (cachedDetail?.cast?.length || legacyCached?.cast?.length) {
+    if (cachedDetail?.cast?.some(person => person.character) || legacyCached?.cast?.some(person => person.character)) {
       setExternalDetailsLoading(false);
       return undefined;
     }

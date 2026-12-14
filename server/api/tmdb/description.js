@@ -97,7 +97,10 @@ export default async function handler(req, res) {
       profile: image(person.profile_path),
       source: 'tmdb',
     }));
-    if (!cast.length && requestedMediaType === 'tv') cast = await getTvmazeCast(title || best.name, year || String(best.first_air_date || '').slice(0,4));
+    if (requestedMediaType === 'tv' && (!cast.length || !cast.some(person => person.character))) {
+      const tvmazeCast = await getTvmazeCast(title || best.name, year || String(best.first_air_date || '').slice(0,4));
+      if (tvmazeCast.length && (!cast.length || tvmazeCast.some(person => person.character))) cast = tvmazeCast;
+    }
 
     const poster = image(best.poster_path || best.still_path, 'w500');
     const backdrop = image(best.backdrop_path, 'w780');
