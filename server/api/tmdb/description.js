@@ -3,17 +3,22 @@ const headersFor = token => ({ Authorization: `Bearer ${token}`, accept: 'applic
 const cleanTitle = value => String(value || '').replace(/\s+S\d+(?:\s+Eps?\s+\d+(?:[–-]\d+)?)?.*$/i, '').replace(/\s+Season\s+\d+.*$/i, '').trim();
 const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
-async function tmdbJson(url, headers) {
-  const response = await fetch(url, { headers });
-  if (!response.ok) return null;
+async function tmdbJson(url, headers, apiKey = '') {
+  const separator = url.includes('?') ? '&' : '?';
+  const target = apiKey ? `${url}${separator}api_key=${encodeURIComponent(apiKey)}` : url;
+  const response = await fetch(target, { headers });
+  if (!response.ok) {
+    console.warn('[tmdb description] provider request failed:', response.status, url.split('?')[0]);
+    return null;
+  }
   return response.json();
 }
-async function findTmdbMatch(title, year, mediaType, headers) {
+async function findTmdbMatch(title, year, mediaType, headers, apiKey = '') {
   if (!title) return null;
   const endpoint = mediaType === 'tv' ? 'tv' : 'movie';
   const params = new URLSearchParams({ query: cleanTitle(title), include_adult: 'false', language: 'en-US', page: '1' });
   if (year) params.set(mediaType === 'tv' ? 'first_air_date_year' : 'year', String(year).slice(0, 4));
-  const data = await tmdbJson(`https://api.themoviedb.org/3/search/${endpoint}?${params}`, headers);
+  const data = await tmdbJson(`https://api.themoviedb.org/3/search/${endpoint}?${params}`, headers, apiKey);
   const results = data?.results || [];
   const exact = results.filter(row => norm(row.name || row.title) === norm(cleanTitle(title)));
   const candidates = exact.length ? exact : results;
@@ -59,8 +64,8 @@ async function getTvmazeCast(title, year) {
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-  const token = process.env.TMDB_READ_ACCESS_TOKEN;
-  if (!token) return res.status(503).json({ error: 'TMDB is not configured' });
+  const token = process.env.TMDB_READ_ACCESS_TOKEN || process.env.TMDB_API_KEY || process.env.TMDB_KEY;
+  if (!token) return res.status(503).json({ error: 'TMDB credentials are missing. Add TMDB_READ_ACCESS_TOKEN or TMDB_API_KEY in Vercel environment variables.', code: 'TMDB_NOT_CONFIGURED' });
 
   const title = String(req.query.title || '').trim();
   const year = String(req.query.year || '').trim();
@@ -68,18 +73,21 @@ export default async function handler(req, res) {
   const requestedMediaType = String(req.query.mediaType || '').trim() === 'tv' ? 'tv' : 'movie';
   if (!title && !tmdbId) return res.status(400).json({ error: 'Missing title or tmdbId' });
 
-  const headers = headersFor(token);
+  const isReadToken = String(token).length > 100 || String(token).includes('.');
+  const headers = isReadToken ? headersFor(token) : { accept: 'application/json' };
+  const apiKey = isReadToken ? '' : token;
+  const requestTmdb = (url) => tmdbJson(url, headers, apiKey);
   try {
     let best = null;
     if (tmdbId && /^\d+$/.test(tmdbId)) {
-      best = await tmdbJson(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US&append_to_response=credits,external_ids`, headers);
+      best = await requestTmdb(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US&append_to_response=credits,external_ids`);
       if (best) best = { ...best, media_type: requestedMediaType };
     }
     // A stale/wrong ID must not permanently hide cast. Retry with a title/year match.
     if ((!best || !(best.credits?.cast || []).length) && title) {
-      const match = await findTmdbMatch(title, year, requestedMediaType, headers);
+      const match = await findTmdbMatch(title, year, requestedMediaType, headers, apiKey);
       if (match) {
-        const full = await tmdbJson(`https://api.themoviedb.org/3/${requestedMediaType}/${match.id}?language=en-US&append_to_response=credits,external_ids`, headers);
+        const full = await requestTmdb(`https://api.themoviedb.org/3/${requestedMediaType}/${match.id}?language=en-US&append_to_response=credits,external_ids`);
         if (full) best = { ...match, ...full, media_type: requestedMediaType };
       }
     }
@@ -87,7 +95,7 @@ export default async function handler(req, res) {
 
     let tmdbCast = best.credits?.cast || [];
     if (!tmdbCast.length) {
-      const credits = await tmdbJson(`https://api.themoviedb.org/3/${requestedMediaType}/${best.id}/credits?language=en-US`, headers);
+      const credits = await requestTmdb(`https://api.themoviedb.org/3/${requestedMediaType}/${best.id}/credits?language=en-US`);
       tmdbCast = credits?.cast || [];
     }
     let cast = tmdbCast.slice(0, 24).map(person => ({

@@ -6,11 +6,13 @@ const COMPANY_FILTERS = {
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed', results: [] });
-  const token = process.env.TMDB_READ_ACCESS_TOKEN;
-  if (!token) return res.status(503).json({ error: 'TMDB is not configured', results: [] });
+  const token = process.env.TMDB_READ_ACCESS_TOKEN || process.env.TMDB_API_KEY || process.env.TMDB_KEY;
+  if (!token) return res.status(503).json({ error: 'TMDB credentials are missing. Add TMDB_READ_ACCESS_TOKEN or TMDB_API_KEY in Vercel environment variables.', code: 'TMDB_NOT_CONFIGURED', results: [] });
   const category = String(req.query.category || 'trending').toLowerCase();
   const page = Math.min(20, Math.max(1, Number(req.query.page) || 1));
-  const headers = { Authorization: `Bearer ${token}`, accept: 'application/json' };
+  const isReadToken = String(token).length > 100 || String(token).includes('.');
+  const headers = { accept: 'application/json', ...(isReadToken ? { Authorization: `Bearer ${token}` } : {}) };
+  const authQuery = isReadToken ? '' : `&api_key=${encodeURIComponent(token)}`;
   const base = 'https://api.themoviedb.org/3';
   const common = { language: 'en-US', page: String(page), include_adult: 'false' };
   const requests = [];
@@ -34,8 +36,8 @@ export default async function handler(req, res) {
   try {
     const batches = await Promise.all(requests.map(async ([type, endpoint, extra = common]) => {
       const params = new URLSearchParams(extra);
-      const response = await fetch(`${endpoint}?${params}`, { headers });
-      if (!response.ok) throw new Error(`TMDB ${type} catalogue request failed`);
+      const response = await fetch(`${endpoint}?${params}${authQuery}`, { headers });
+      if (!response.ok) { const detail = await response.text().catch(() => ''); throw new Error(`TMDB ${type} catalogue request failed (${response.status}) ${detail.slice(0, 180)}`); }
       const data = await response.json();
       return (data.results || []).filter(item => ['movie','tv'].includes(type === 'mixed' ? item.media_type : type)).map(item => {
         const mediaType = type === 'mixed' ? item.media_type : type;
@@ -57,6 +59,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ results, category, page });
   } catch (error) {
     console.error('[tmdb] catalogue error:', error);
-    return res.status(502).json({ error: 'Could not load the catalogue', results: [] });
+    return res.status(502).json({ error: error?.message || 'Could not load the catalogue', code: 'TMDB_CATALOGUE_FAILED', results: [] });
   }
 }
