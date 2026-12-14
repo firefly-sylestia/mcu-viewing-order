@@ -18,7 +18,7 @@ const CATEGORIES = [
 export default function OnlineStreaming({ onBack, onPlay }) {
   const [category, setCategory] = useState('trending');
   const [page, setPage] = useState(1);
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(() => { try { const saved = JSON.parse(localStorage.getItem('inc-online-catalogue:trending:1') || 'null'); return Array.isArray(saved?.results) ? saved.results : []; } catch { return []; } });
   const [searchResults, setSearchResults] = useState([]);
   const [query, setQuery] = useState('');
   const [searchLoading, setSearchLoading] = useState(false);
@@ -35,12 +35,24 @@ export default function OnlineStreaming({ onBack, onPlay }) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    let cached = null;
+    const cacheKey = `inc-online-catalogue:${category}:${page}`;
+    try { cached = JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch {}
+    if (cached?.results?.length) setItems(previous => page === 1 ? cached.results : [...previous, ...cached.results.filter(item => !previous.some(old => old.type === item.type && old.id === item.id))]);
+    setLoading(!cached?.results?.length);
     setError('');
-    fetch(apiUrl(`/api/tmdb/catalogue?category=${encodeURIComponent(category)}&page=${page}`), { cache: 'force-cache' })
-      .then(response => response.ok ? response.json() : Promise.reject(new Error('Catalogue is temporarily unavailable.')))
-      .then(data => { if (!cancelled) setItems(previous => page===1 ? (Array.isArray(data.results)?data.results:[]) : [...previous,...(data.results||[]).filter(item=>!previous.some(old=>old.type===item.type&&old.id===item.id))]); })
-      .catch(reason => { if (!cancelled) { setItems([]); setError(reason.message || 'Could not load titles.'); } })
+    fetch(apiUrl(`/api/tmdb/catalogue?category=${encodeURIComponent(category)}&page=${page}`), { cache: 'no-store' })
+      .then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `Catalogue request failed (HTTP ${response.status}).`);
+        return data;
+      })
+      .then(data => { if (!cancelled) {
+        const results = Array.isArray(data.results) ? data.results : [];
+        try { localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), results })); } catch {}
+        setItems(previous => page === 1 ? results : [...previous, ...results.filter(item => !previous.some(old => old.type === item.type && old.id === item.id))]);
+      }})
+      .catch(reason => { if (!cancelled) setError(reason.message || 'Could not load titles.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [category, page, refreshToken]);
