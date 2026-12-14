@@ -1,5 +1,5 @@
-const image = (path, size = 'w185') => path ? \`https://image.tmdb.org/t/p/\${size}\${path}\` : null;
-const headersFor = token => ({ Authorization: \`Bearer \${token}\`, accept: 'application/json' });
+const image = (path, size = 'w185') => path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
+const headersFor = token => ({ Authorization: `Bearer ${token}`, accept: 'application/json' });
 const cleanTitle = value => String(value || '').replace(/\s+S\d+(?:\s+Eps?\s+\d+(?:[–-]\d+)?)?.*$/i, '').replace(/\s+Season\s+\d+.*$/i, '').trim();
 const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
@@ -13,7 +13,7 @@ async function findTmdbMatch(title, year, mediaType, headers) {
   const endpoint = mediaType === 'tv' ? 'tv' : 'movie';
   const params = new URLSearchParams({ query: cleanTitle(title), include_adult: 'false', language: 'en-US', page: '1' });
   if (year) params.set(mediaType === 'tv' ? 'first_air_date_year' : 'year', String(year).slice(0, 4));
-  const data = await tmdbJson(\`https://api.themoviedb.org/3/search/\${endpoint}?\${params}\`, headers);
+  const data = await tmdbJson(`https://api.themoviedb.org/3/search/${endpoint}?${params}`, headers);
   const results = data?.results || [];
   const exact = results.filter(row => norm(row.name || row.title) === norm(cleanTitle(title)));
   const candidates = exact.length ? exact : results;
@@ -27,7 +27,7 @@ async function findTmdbMatch(title, year, mediaType, headers) {
 }
 async function getTvmazeCast(title, year) {
   try {
-    const response = await fetch(\`https://api.tvmaze.com/search/shows?q=\${encodeURIComponent(cleanTitle(title))}\`);
+    const response = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(cleanTitle(title))}`);
     if (!response.ok) return [];
     const matches = await response.json();
     const normalized = norm(cleanTitle(title));
@@ -41,7 +41,7 @@ async function getTvmazeCast(title, year) {
     });
     const showId = ranked[0]?.show?.id;
     if (!showId) return [];
-    const detailResponse = await fetch(\`https://api.tvmaze.com/shows/\${showId}?embed=cast\`);
+    const detailResponse = await fetch(`https://api.tvmaze.com/shows/${showId}?embed=cast`);
     if (!detailResponse.ok) return [];
     const detail = await detailResponse.json();
     return (detail?._embedded?.cast || []).slice(0, 24).map(entry => ({
@@ -72,14 +72,14 @@ export default async function handler(req, res) {
   try {
     let best = null;
     if (tmdbId && /^\d+$/.test(tmdbId)) {
-      best = await tmdbJson(\`https://api.themoviedb.org/3/\${requestedMediaType}/\${tmdbId}?language=en-US&append_to_response=credits,external_ids\`, headers);
+      best = await tmdbJson(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US&append_to_response=credits,external_ids`, headers);
       if (best) best = { ...best, media_type: requestedMediaType };
     }
     // A stale/wrong ID must not permanently hide cast. Retry with a title/year match.
     if ((!best || !(best.credits?.cast || []).length) && title) {
       const match = await findTmdbMatch(title, year, requestedMediaType, headers);
       if (match) {
-        const full = await tmdbJson(\`https://api.themoviedb.org/3/\${requestedMediaType}/\${match.id}?language=en-US&append_to_response=credits,external_ids\`, headers);
+        const full = await tmdbJson(`https://api.themoviedb.org/3/${requestedMediaType}/${match.id}?language=en-US&append_to_response=credits,external_ids`, headers);
         if (full) best = { ...match, ...full, media_type: requestedMediaType };
       }
     }
@@ -87,7 +87,7 @@ export default async function handler(req, res) {
 
     let tmdbCast = best.credits?.cast || [];
     if (!tmdbCast.length) {
-      const credits = await tmdbJson(\`https://api.themoviedb.org/3/\${requestedMediaType}/\${best.id}/credits?language=en-US\`, headers);
+      const credits = await tmdbJson(`https://api.themoviedb.org/3/${requestedMediaType}/${best.id}/credits?language=en-US`, headers);
       tmdbCast = credits?.cast || [];
     }
     let cast = tmdbCast.slice(0, 24).map(person => ({
@@ -123,8 +123,8 @@ export default async function handler(req, res) {
       originalLanguage: best.original_language || null,
       status: best.status || null,
       homepage: best.homepage || null,
-      tmdbUrl: \`https://www.themoviedb.org/\${mediaType}/\${best.id}\`,
-      imdbUrl: imdbId ? \`https://www.imdb.com/title/\${imdbId}/\` : null,
+      tmdbUrl: `https://www.themoviedb.org/${mediaType}/${best.id}`,
+      imdbUrl: imdbId ? `https://www.imdb.com/title/${imdbId}/` : null,
       cast,
       castSource,
       crew: (best.credits?.crew || []).filter(person => ['Director','Writer','Screenplay','Creator'].includes(person.job)).slice(0, 12).map(person => ({ id: person.id, name: person.name, role: person.job })),
