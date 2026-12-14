@@ -89,31 +89,37 @@ async function getTmdbEvents(now, token, category) {
 }
 
 async function getTvmazeScheduleEvents(now) {
-  const today = new Date(now * 1000);
-  const dates = Array.from({length:14},(_,index)=>{
-    const date = new Date(today);
-    date.setUTCDate(date.getUTCDate()+index);
-    return date.toISOString().slice(0,10);
+  // One cached full-schedule request avoids fanning out 14 daily requests
+  // whenever multiple users open the calendar at the same time.
+  const response = await fetch('https://api.tvmaze.com/schedule/full');
+  if (!response.ok) throw new Error(`TVmaze full schedule failed (${response.status})`);
+  const rows = await response.json();
+  const today = new Date(now * 1000).toISOString().slice(0, 10);
+  const horizon = new Date((now + 90 * 86400) * 1000).toISOString().slice(0, 10);
+  return (rows || []).filter(row =>
+    row.airdate >= today &&
+    row.airdate <= horizon &&
+    row.show?.image?.medium &&
+    (!row.show.language || row.show.language === 'English')
+  ).map(row => {
+    const show = row.show;
+    const premiere = Number(row.season) === 1 && Number(row.number) === 1;
+    return {
+      id: `tvmaze-${show.id}-${row.id}`,
+      source: 'tvmaze',
+      category: 'hollywood',
+      kind: premiere ? 'premiere' : 'episode',
+      title: show.name,
+      date: row.airdate,
+      poster: show.image.medium,
+      label: premiere ? 'Series premiere' : `New episode · S${row.season || '?'} E${row.number || '?'}`,
+      url: row.url || show.url || null,
+      popularity: Number(show.rating?.average || 0),
+      overview: row.summary ? String(row.summary).replace(/<[^>]*>/g, '') : '',
+      mediaType: 'tv',
+    };
   });
-  const batches = await Promise.allSettled(dates.map(async date=>{
-    const response = await fetch(`https://api.tvmaze.com/schedule?country=US&date=${date}`);
-    if(!response.ok) throw new Error(`TVmaze schedule failed (${response.status})`);
-    const rows = await response.json();
-    return (rows||[]).filter(row=>row.show?.image?.medium && (!row.show.language || row.show.language === 'English')).map(row=>{
-      const show=row.show, episode=row;
-      const premiere=Number(episode.season)===1&&Number(episode.number)===1;
-      return {
-        id:`tvmaze-${show.id}-${episode.id}`,source:'tvmaze',category:'hollywood',kind:premiere?'premiere':'episode',
-        title:show.name,date:episode.airdate||date,poster:show.image.medium,
-        label:premiere?'Series premiere':`New episode · S${episode.season||'?'} E${episode.number||'?'}`,
-        url:episode.url||show.url||null,popularity:Number(show.rating?.average||0),
-        overview:episode.summary?String(episode.summary).replace(/<[^>]*>/g,''):'',mediaType:'tv',
-      };
-    });
-  }));
-  return batches.flatMap(result=>result.status==='fulfilled'?result.value:[]);
 }
-
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
   const now = Math.floor(Date.now() / 1000);
