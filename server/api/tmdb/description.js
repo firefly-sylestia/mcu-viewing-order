@@ -1,126 +1,111 @@
+const image = (path, size = 'w185') => path ? \`https://image.tmdb.org/t/p/\${size}\${path}\` : null;
+const headersFor = token => ({ Authorization: \`Bearer \${token}\`, accept: 'application/json' });
+const cleanTitle = value => String(value || '').replace(/\s+S\d+(?:\s+Eps?\s+\d+(?:[–-]\d+)?)?.*$/i, '').replace(/\s+Season\s+\d+.*$/i, '').trim();
+const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+async function tmdbJson(url, headers) {
+  const response = await fetch(url, { headers });
+  if (!response.ok) return null;
+  return response.json();
+}
+async function findTmdbMatch(title, year, mediaType, headers) {
+  if (!title) return null;
+  const endpoint = mediaType === 'tv' ? 'tv' : 'movie';
+  const params = new URLSearchParams({ query: cleanTitle(title), include_adult: 'false', language: 'en-US', page: '1' });
+  if (year) params.set(mediaType === 'tv' ? 'first_air_date_year' : 'year', String(year).slice(0, 4));
+  const data = await tmdbJson(\`https://api.themoviedb.org/3/search/\${endpoint}?\${params}\`, headers);
+  const results = data?.results || [];
+  const exact = results.filter(row => norm(row.name || row.title) === norm(cleanTitle(title)));
+  const candidates = exact.length ? exact : results;
+  return candidates.sort((a,b) => {
+    const dateA = String(a.first_air_date || a.release_date || '');
+    const dateB = String(b.first_air_date || b.release_date || '');
+    const yearA = year && dateA.startsWith(String(year).slice(0,4)) ? 1 : 0;
+    const yearB = year && dateB.startsWith(String(year).slice(0,4)) ? 1 : 0;
+    return yearB - yearA || (b.popularity || 0) - (a.popularity || 0);
+  })[0] || null;
+}
+async function getTvmazeCast(title, year) {
+  try {
+    const response = await fetch(\`https://api.tvmaze.com/search/shows?q=\${encodeURIComponent(cleanTitle(title))}\`);
+    if (!response.ok) return [];
+    const matches = await response.json();
+    const normalized = norm(cleanTitle(title));
+    const ranked = (matches || []).sort((a,b) => {
+      const exactA = norm(a.show?.name) === normalized ? 1 : 0;
+      const exactB = norm(b.show?.name) === normalized ? 1 : 0;
+      const y = String(year || '');
+      const yearA = y && String(a.show?.premiered || '').startsWith(y) ? 1 : 0;
+      const yearB = y && String(b.show?.premiered || '').startsWith(y) ? 1 : 0;
+      return exactB - exactA || yearB - yearA;
+    });
+    const showId = ranked[0]?.show?.id;
+    if (!showId) return [];
+    const detailResponse = await fetch(\`https://api.tvmaze.com/shows/\${showId}?embed=cast\`);
+    if (!detailResponse.ok) return [];
+    const detail = await detailResponse.json();
+    return (detail?._embedded?.cast || []).slice(0, 24).map(entry => ({
+      id: entry.person?.id || entry.character?.id || entry.person?.name,
+      name: entry.person?.name || 'Unknown performer',
+      character: entry.character?.name || '',
+      profile: entry.person?.image?.medium || entry.person?.image?.original || null,
+      source: 'tvmaze',
+    }));
+  } catch (error) {
+    console.warn('[tmdb description] TVmaze fallback failed:', error?.message || error);
+    return [];
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-  
   const token = process.env.TMDB_READ_ACCESS_TOKEN;
   if (!token) return res.status(503).json({ error: 'TMDB is not configured' });
 
-  const title = (req.query.title || '').toString().trim();
-  const year = (req.query.year || '').toString().trim();
-  const tmdbId = (req.query.tmdbId || '').toString().trim();
-  const requestedMediaType = (req.query.mediaType || '').toString().trim() === 'tv' ? 'tv' : 'movie';
-  const season = Number(req.query.season || 0);
+  const title = String(req.query.title || '').trim();
+  const year = String(req.query.year || '').trim();
+  const tmdbId = String(req.query.tmdbId || '').trim();
+  const requestedMediaType = String(req.query.mediaType || '').trim() === 'tv' ? 'tv' : 'movie';
+  if (!title && !tmdbId) return res.status(400).json({ error: 'Missing title or tmdbId' });
 
-  if (!title && !tmdbId) {
-    return res.status(400).json({ error: 'Missing title or tmdbId' });
-  }
-
-  let best = null;
-
+  const headers = headersFor(token);
   try {
-    if (tmdbId) {
-      // Fetch directly by TMDB ID
-      const detailRes = await fetch(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US&append_to_response=credits,external_ids`, {
-        headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
-      });
-      if (!detailRes.ok) {
-        return res.status(detailRes.status).json({ error: 'TMDB id lookup failed' });
-      }
-      const detail = await detailRes.json();
-      best = { ...detail, id: detail.id, media_type: requestedMediaType };
-    } else {
-      // Search by title and year using multi-search (works better for TV shows like Luke Cage, Jessica Jones)
-      const cleanTitle = title
-        .replace(/\s+S\d+(?:\s+Eps?\s+\d+(?:[–-]\d+)?)?.*$/i, '')
-        .replace(/\s+Season\s+\d+.*$/i, '')
-        .trim();
-      const params = new URLSearchParams({
-        query: cleanTitle,
-        include_adult: 'false',
-        language: 'en-US',
-        page: '1',
-      });
-      if (year) params.set('year', year);
-
-      const searchRes = await fetch(`https://api.themoviedb.org/3/search/multi?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
-      });
-      if (!searchRes.ok) {
-        return res.status(searchRes.status).json({ error: 'TMDB request failed' });
-      }
-      const data = await searchRes.json();
-      // Filter for media with posters, exclude people
-      let results = (data.results || [])
-        .filter(i => (i.media_type === 'movie' || i.media_type === 'tv') && (i.poster_path || i.still_path))
-        .sort((a, b) => (b.popularity || 0) - (a.popularity || 0)); // Sort by popularity for better matches
-
-      if (year) {
-        // First try exact year match with correct media type
-        const yearMatches = results.filter(i => {
-          const date = i.release_date || i.first_air_date || '';
-          return date.startsWith(year);
-        });
-        
-        if (yearMatches.length > 0) {
-          const exactType = yearMatches.find(i => i.media_type === requestedMediaType);
-          best = exactType || yearMatches[0];
-        } else {
-          // If no year match, try by media type at least
-          best = results.find(i => i.media_type === requestedMediaType) || results[0];
-        }
-      } else {
-        // No year specified - prioritize correct media type, then popularity
-        best = results.find(i => i.media_type === requestedMediaType) || results[0];
+    let best = null;
+    if (tmdbId && /^\d+$/.test(tmdbId)) {
+      best = await tmdbJson(\`https://api.themoviedb.org/3/\${requestedMediaType}/\${tmdbId}?language=en-US&append_to_response=credits,external_ids\`, headers);
+      if (best) best = { ...best, media_type: requestedMediaType };
+    }
+    // A stale/wrong ID must not permanently hide cast. Retry with a title/year match.
+    if ((!best || !(best.credits?.cast || []).length) && title) {
+      const match = await findTmdbMatch(title, year, requestedMediaType, headers);
+      if (match) {
+        const full = await tmdbJson(\`https://api.themoviedb.org/3/\${requestedMediaType}/\${match.id}?language=en-US&append_to_response=credits,external_ids\`, headers);
+        if (full) best = { ...match, ...full, media_type: requestedMediaType };
       }
     }
+    if (!best) return res.status(404).json({ error: 'No matching title found' });
 
-    if (!best) {
-      return res.status(404).json({ error: 'No results found' });
+    let tmdbCast = best.credits?.cast || [];
+    if (!tmdbCast.length) {
+      const credits = await tmdbJson(\`https://api.themoviedb.org/3/\${requestedMediaType}/\${best.id}/credits?language=en-US\`, headers);
+      tmdbCast = credits?.cast || [];
     }
+    let cast = tmdbCast.slice(0, 24).map(person => ({
+      id: person.id,
+      name: person.name,
+      character: person.character || '',
+      profile: image(person.profile_path),
+      source: 'tmdb',
+    }));
+    if (!cast.length && requestedMediaType === 'tv') cast = await getTvmazeCast(title || best.name, year || String(best.first_air_date || '').slice(0,4));
 
-    // Search results are lightweight; hydrate them with the full record and credits.
-    if (!tmdbId) {
-      const fullRes = await fetch(`https://api.themoviedb.org/3/${best.media_type}/${best.id}?language=en-US&append_to_response=credits,external_ids`, { headers: { Authorization: `Bearer ${token}`, accept: 'application/json' } });
-      if (fullRes.ok) best = { ...best, ...(await fullRes.json()), media_type: best.media_type };
-    }
-
-    let seasonDetail = null;
-    if (best.media_type === 'tv' && season > 0) {
-      const seasonRes = await fetch(`https://api.themoviedb.org/3/tv/${best.id}/season/${season}?language=en-US`, {
-        headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
-      });
-      if (seasonRes.ok) seasonDetail = await seasonRes.json();
-    }
-
-    const posterPath = seasonDetail?.poster_path || best.poster_path || best.still_path;
-    const poster = posterPath ? `https://image.tmdb.org/t/p/w500${posterPath}` : null;
-    const backdrop = best.backdrop_path ? `https://image.tmdb.org/t/p/w780${best.backdrop_path}` : null;
-
-    // Get runtime information
-    let runtime = null;
+    const poster = image(best.poster_path || best.still_path, 'w500');
+    const backdrop = image(best.backdrop_path, 'w780');
     const mediaType = best.media_type === 'tv' ? 'tv' : 'movie';
-    if (mediaType === 'movie') {
-      runtime = best.runtime || null;
-    } else if (mediaType === 'tv' && best.episode_run_time && best.episode_run_time.length > 0) {
-      runtime = best.episode_run_time[0];
-    }
-
-    // Fetch IMDb ID — movies include it in detail, TV shows need a separate external_ids call
-    let imdbId = null;
-    if (mediaType === 'movie') {
-      imdbId = best.imdb_id || best.external_ids?.imdb_id || null;
-    } else if (mediaType === 'tv') {
-      try {
-        const extRes = await fetch(`https://api.themoviedb.org/3/tv/${best.id}/external_ids`, {
-          headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
-        });
-        if (extRes.ok) {
-          const extData = await extRes.json();
-          imdbId = extData.imdb_id || best.external_ids?.imdb_id || null;
-        }
-      } catch {}
-    }
-
-    return res.status(200).json({
+    const runtime = mediaType === 'movie' ? best.runtime || null : best.episode_run_time?.[0] || null;
+    const imdbId = best.imdb_id || best.external_ids?.imdb_id || null;
+    const castSource = cast[0]?.source || (tmdbCast.length ? 'tmdb' : null);
+    const payload = {
       success: true,
       poster,
       backdrop,
@@ -130,7 +115,7 @@ export default async function handler(req, res) {
       voteCount: best.vote_count || 0,
       popularity: best.popularity || 0,
       releaseDate: best.release_date || best.first_air_date || null,
-      mediaType: mediaType,
+      mediaType,
       tmdbId: best.id,
       imdbId,
       runtime,
@@ -138,15 +123,18 @@ export default async function handler(req, res) {
       originalLanguage: best.original_language || null,
       status: best.status || null,
       homepage: best.homepage || null,
-      tmdbUrl: `https://www.themoviedb.org/${mediaType}/${best.id}`,
-      imdbUrl: imdbId ? `https://www.imdb.com/title/${imdbId}/` : null,
-      cast: (best.credits?.cast || []).slice(0, 24).map(person => ({ id: person.id, name: person.name, character: person.character || '', profile: person.profile_path ? `https://image.tmdb.org/t/p/w185${person.profile_path}` : null })),
+      tmdbUrl: \`https://www.themoviedb.org/\${mediaType}/\${best.id}\`,
+      imdbUrl: imdbId ? \`https://www.imdb.com/title/\${imdbId}/\` : null,
+      cast,
+      castSource,
       crew: (best.credits?.crew || []).filter(person => ['Director','Writer','Screenplay','Creator'].includes(person.job)).slice(0, 12).map(person => ({ id: person.id, name: person.name, role: person.job })),
       numberOfSeasons: best.number_of_seasons || null,
       numberOfEpisodes: best.number_of_episodes || null,
-    });
-  } catch (err) {
-    console.error('[v0] TMDB description error:', err);
-    return res.status(500).json({ error: 'Internal server error' });
+    };
+    res.setHeader('Cache-Control', 'public, s-maxage=604800, stale-while-revalidate=2592000');
+    return res.status(200).json(payload);
+  } catch (error) {
+    console.error('[tmdb] description error:', error);
+    return res.status(502).json({ error: 'Could not load title details' });
   }
 }

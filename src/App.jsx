@@ -2514,21 +2514,40 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
   const detailDownloadUrl = buildDownloadUrl({ mediaType: item.type === 'series' ? 'tv' : 'movie', tmdbId: item.tmdbId, season: item.season || 1, episode: item.epStart || 1 });
   const grabStartRef = useRef(null);
   useEffect(() => {
-    let cancelled=false;
-    setExternalDetails(null);
-    const mediaType=item.mediaType||(item.type==='series'?'tv':'movie');
-    const params=new URLSearchParams({mediaType});
-    if(item.tmdbId)params.set('tmdbId',String(item.tmdbId));
-    else {params.set('title',item.title||'');if(item.year)params.set('year',String(item.year).slice(0,4));}
-    if(!item.tmdbId&&!item.title){setExternalDetailsLoading(false);return undefined;}
-    setExternalDetailsLoading(true);
-    fetch(apiUrl(`/api/tmdb/description?${params.toString()}`),{cache:'force-cache'})
-      .then(response=>response.ok?response.json():null)
-      .then(data=>{if(!cancelled&&data?.success)setExternalDetails(data)})
-      .catch(()=>{})
-      .finally(()=>{if(!cancelled)setExternalDetailsLoading(false)});
-    return()=>{cancelled=true};
-  },[item.id,item.external,item.tmdbId,item.mediaType,item.type,item.title,item.year]);
+    let cancelled = false;
+    const mediaType = item.mediaType || (item.type === 'series' || item.type === 'tv' ? 'tv' : 'movie');
+    const normalizedTitle = String(item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const detailKey = \`detail:\${mediaType}:\${item.tmdbId || \`\${normalizedTitle}:\${String(item.year || '').slice(0, 4)}\`}\`;
+    const cachedDetail = getFromCache(detailKey);
+    const legacyCacheKey = metadataCacheKey({ tmdbId: item.tmdbId, season: item.season });
+    const legacyCached = legacyCacheKey ? getFromCache(legacyCacheKey) : null;
+    setExternalDetails(cachedDetail || (legacyCached ? { ...legacyCached, cast: legacyCached.cast || [] } : null));
+    setExternalDetailsLoading(!cachedDetail);
+    if (!item.tmdbId && !item.title) {
+      setExternalDetailsLoading(false);
+      return undefined;
+    }
+    const params = new URLSearchParams({ mediaType });
+    if (item.tmdbId) params.set('tmdbId', String(item.tmdbId));
+    else {
+      params.set('title', item.title || '');
+      if (item.year) params.set('year', String(item.year).slice(0, 4));
+    }
+    fetch(apiUrl(\`/api/tmdb/description?\${params.toString()}\`), { cache: 'force-cache' })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (cancelled || !data?.success) return;
+        setExternalDetails(data);
+        setCache(detailKey, data);
+        if (legacyCacheKey) {
+          const previous = getFromCache(legacyCacheKey) || {};
+          setCache(legacyCacheKey, { ...previous, overview: data.overview, cast: data.cast || [], crew: data.crew || [], runtime: data.runtime, genres: data.genres });
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setExternalDetailsLoading(false); });
+    return () => { cancelled = true; };
+  }, [item.id, item.external, item.tmdbId, item.mediaType, item.type, item.title, item.year, item.season]);
   useEffect(() => {
     if (item.external || (item.type !== 'series' && item.type !== 'tv')) {
       setDetailEpisodes([]);
@@ -3998,36 +4017,58 @@ function HomeContinueCard({ watchItem, onContinue }) {
   return <section className="inc-home-continue"><div className="inc-home-continue-art">{item.poster&&<img src={item.poster} alt=""/>}</div><div className="inc-home-continue-copy"><span>YOUR LAST SESSION</span><strong>{item.title}</strong><small>{item.type==='series'?'Season '+season+' · Episode '+episode:'Movie'} · {session.provider||'Last used source'}{mins?' · '+mins+' min watched':''}</small><div><i style={{width:progress+'%'}}/></div></div><button onClick={onContinue}><Play size={15} fill="currentColor"/> Continue</button></section>;
 }
 function UpcomingRail({items=[],onNavigate,onSelect,fullPage=false}){
- const [external,setExternal]=useState(()=>{try{const cached=JSON.parse(sessionStorage.getItem('inc-upcoming-cache-v2')||'null');return cached&&Date.now()-cached.savedAt<15*60*1000&&Array.isArray(cached.events)?cached.events:[]}catch{return[]}});
- const [filter,setFilter]=useState('all'),[subFilter,setSubFilter]=useState('all'),[genre,setGenre]=useState('all'),[sort,setSort]=useState('popular'),[page,setPage]=useState(1);
- const [loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0);
- useEffect(()=>{let dead=false;const controller=new AbortController();const load=async()=>{try{let response;for(let attempt=0;attempt<2;attempt++){try{response=await fetch(apiUrl('/api/tmdb/upcoming'),{signal:controller.signal,cache:'no-store'});if(response.ok)break;throw new Error('Release feed request failed')}catch(error){if(attempt===1)throw error;await new Promise(resolve=>setTimeout(resolve,650))}}const data=await response.json();const next=Array.isArray(data.events)?data.events:[];if(!dead){setExternal(next);setFailed(false);try{sessionStorage.setItem('inc-upcoming-cache-v2',JSON.stringify({savedAt:Date.now(),events:next}))}catch{}}}catch(error){if(!dead&&!controller.signal.aborted)setFailed(true)}finally{if(!dead)setLoading(false)}};load();return()=>{dead=true;controller.abort()}},[retry]);
- const today=new Date().toISOString().slice(0,10);
- const catalogue=useMemo(()=>items.filter(x=>x.releaseDate&&x.releaseDate>=today&&x.releaseStatus!=='released'&&['marvel','sony','xmen','dc'].includes(String(x.universe||'').toLowerCase())).map(x=>({...x,id:'catalogue-'+x.universe+'-'+x.id,category:String(x.universe).toLowerCase(),kind:x.type==='series'?'series':x.type==='special'?'special':'movie',date:x.releaseDate,label:x.releaseLabel||(x.type==='series'?'Series premiere':'Movie release'),poster:x.poster||'',sourceItem:x})),[items,today]);
- const events=useMemo(()=>{const merged=[...catalogue,...external];const seen=new Set();return merged.filter(x=>{if(!x.title||!x.date||x.date<today)return false;const key=[String(x.title).toLowerCase().replace(/[^a-z0-9]/g,''),x.date,x.kind].join('|');if(seen.has(key))return false;seen.add(key);return true})},[catalogue,external,today]);
- const categoryTabs=[['all','Everything'],['hollywood','Hollywood'],['anime','Anime'],['universes','Universes']];
- const universeTabs=[['all','All universes'],['marvel','Marvel'],['dc','DC'],['sony','Sony'],['xmen','X-Men']];
- const typeTabs=[['all','All'],['movie','Movies'],['series','Series'],['special','Specials'],['episode','Episodes'],['premiere','Premieres']];
- const genreTabs=['all','Action','Adventure','Animation','Comedy','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller'];
- const visible=useMemo(()=>{let rows=events.filter(x=>{const isUniverse=['marvel','dc','sony','xmen'].includes(x.category);if(filter==='hollywood'&&x.category!=='hollywood')return false;if(filter==='anime'&&x.category!=='anime')return false;if(filter==='universes'&&!isUniverse)return false;if(filter==='universes'&&subFilter!=='all'&&x.category!==subFilter)return false;if(filter!=='universes'&&subFilter!=='all'&&x.kind!==subFilter)return false;if(genre!=='all'&&!(x.genres||[]).some(g=>String(g).toLowerCase()===genre.toLowerCase()))return false;return true});rows.sort((a,b)=>sort==='popular'?((b.popularity||0)-(a.popularity||0))||String(a.date).localeCompare(String(b.date)):String(a.date).localeCompare(String(b.date))||String(a.title).localeCompare(String(b.title)));return fullPage?rows:rows.slice(0,3)},[events,filter,subFilter,genre,sort,fullPage]);
- const pageSize=20,pageCount=Math.max(1,Math.ceil(visible.length/pageSize)),currentPage=Math.min(page,pageCount),pageVisible=fullPage?visible.slice((currentPage-1)*pageSize,currentPage*pageSize):visible;
- useEffect(()=>{setPage(1)},[filter,subFilter,genre,sort]);
- const dateParts=d=>{if(!d||d==='TBA')return {month:'TBA',day:'—',year:''};const [y,m,day]=String(d).split('-').map(Number);const date=new Date(y,m-1,day);return {month:date.toLocaleDateString(undefined,{month:'short'}).toUpperCase(),day:String(day).padStart(2,'0'),year:String(y)}};
- const openEvent=x=>{if(x.sourceItem&&onSelect){onSelect(x.sourceItem);return;}if(!onSelect)return;const mediaType=x.mediaType||(x.kind==='series'?'tv':'movie');onSelect({id:`upcoming-${x.id}`,external:true,tmdbId:x.tmdbId||null,mediaType,type:mediaType==='tv'?'series':'film',title:x.title,year:x.date?String(x.date).slice(0,4):'',releaseDate:x.date,poster:x.poster||'',backdrop:x.backdrop||'',rating:x.rating||null,runtime:x.runtime||null,genres:x.genres||[],desc:x.overview||'',overview:x.overview||'',popularity:x.popularity||0,externalSourceUrl:x.url||null,source:x.source||'tmdb',category:x.category,accent:'#7c8ca8'});};
- const showGenres=filter==='hollywood'||filter==='anime';
- return <section className={`inc-upcoming${fullPage?' inc-upcoming-page':''}`}>
-  <div className={`inc-upcoming-head${fullPage?' inc-upcoming-head-full':''}`}>{fullPage&&<button className="inc-upcoming-back" onClick={onNavigate} aria-label="Back to previous page" title="Back"><ChevronLeft size={19}/></button>}<div><h2>{fullPage?'Release calendar':'Coming up'}</h2>{!fullPage&&<p>Popular releases arriving next.</p>}</div>{!fullPage&&<span className="inc-upcoming-count">{events.length} releases</span>}</div>
-  {fullPage&&<div className="inc-upcoming-controls">
-   <div className="inc-upcoming-filters" aria-label="Release category">{categoryTabs.map(([v,t])=><button key={v} aria-pressed={filter===v} className={filter===v?'active':''} onClick={()=>{setFilter(v);setSubFilter('all');setGenre('all')}}>{t}</button>)}</div>
-   {filter==='universes'?<div className="inc-upcoming-subfilters" aria-label="Universe">{universeTabs.map(([v,t])=><button key={v} aria-pressed={subFilter===v} className={subFilter===v?'active':''} onClick={()=>setSubFilter(v)}>{t}</button>)}</div>:<div className="inc-upcoming-subfilters" aria-label="Format">{typeTabs.map(([v,t])=><button key={v} aria-pressed={subFilter===v} className={subFilter===v?'active':''} onClick={()=>setSubFilter(v)}>{t}</button>)}</div>}
-   {showGenres&&<div className="inc-upcoming-subfilters inc-upcoming-genres" aria-label="Genre">{genreTabs.map(v=><button key={v} aria-pressed={genre===v} className={genre===v?'active':''} onClick={()=>setGenre(v)}>{v==='all'?'All genres':v}</button>)}</div>}
-   <div className="inc-upcoming-sort"><span>Sort by</span><button aria-pressed={sort==='date'} className={sort==='date'?'active':''} onClick={()=>setSort('date')}>Soonest</button><button aria-pressed={sort==='popular'} className={sort==='popular'?'active':''} onClick={()=>setSort('popular')}>Most popular</button></div>
-  </div>}
-  {loading&&!events.length?<div className="inc-upcoming-skeletons" aria-label="Loading upcoming releases">{Array.from({length:5},(_,i)=><div className="inc-upcoming-skeleton" key={i}><i/><i/><span><b/><em/></span><small/></div>)}</div>:visible.length?<><div className="inc-upcoming-list">{pageVisible.map(x=>{const date=dateParts(x.date);const categoryLabel=({anime:'Anime',hollywood:'Hollywood',marvel:'Marvel',sony:'Sony',xmen:'X-Men',dc:'DC'})[x.category]||'Release';return <article className="inc-upcoming-event" key={x.id} onClick={()=>openEvent(x)} role={x.sourceItem||x.url?'button':undefined} tabIndex={x.sourceItem||x.url?0:undefined} onKeyDown={e=>{if((e.key==='Enter'||e.key===' ')&&(x.sourceItem||x.url)){e.preventDefault();openEvent(x)}}}><div className="inc-upcoming-date" aria-label={x.date||'Date to be announced'}><span>{date.month}</span><strong>{date.day}</strong>{date.year&&<small>{date.year}</small>}</div><div className="inc-upcoming-art">{x.poster?<img src={x.poster} alt="" loading="lazy" decoding="async"/>:<Clapperboard size={20}/>}</div><div className="inc-upcoming-copy"><strong>{x.title}</strong><span>{categoryLabel} <i>·</i> {x.label||'Release date'}</span></div><small className="inc-upcoming-kind">{x.kind==='premiere'?'PREMIERE':x.kind==='episode'?'EPISODE':x.kind==='series'?'SERIES':x.kind==='special'?'SPECIAL':'FILM'}</small><ChevronRight className="inc-upcoming-chevron" size={16}/></article>})}</div>{fullPage&&pageCount>1&&<nav className="inc-upcoming-pagination" aria-label="Release calendar pages"><button type="button" onClick={()=>{setPage(p=>Math.max(1,p-1));document.querySelector('.inc-upcoming-page')?.scrollIntoView({behavior:'smooth',block:'start'})}} disabled={currentPage===1}><ChevronLeft size={16}/> Previous</button><span>Page <strong>{currentPage}</strong> of {pageCount} <i>·</i> {visible.length} releases</span><button type="button" onClick={()=>{setPage(p=>Math.min(pageCount,p+1));document.querySelector('.inc-upcoming-page')?.scrollIntoView({behavior:'smooth',block:'start'})}} disabled={currentPage===pageCount}>Next <ChevronRight size={16}/></button></nav>}</>:<div className="inc-upcoming-state">{failed&&!events.length?<><span>Release schedule couldn’t load.</span><button onClick={()=>{setLoading(true);setRetry(v=>v+1)}}>Try again</button></>:<>No upcoming releases match these filters.</>}</div>}
-  {loading&&events.length>0&&<div className="inc-upcoming-refresh" role="status">Updating release schedule…</div>}
-  {fullPage&&<div className="inc-upcoming-foot">Release dates can change. Hollywood listings are English-language productions; anime listings are Japanese productions. Chinese-language titles are intentionally excluded from the combined feed.</div>}
-  {!fullPage&&<button className="inc-upcoming-more" onClick={onNavigate}>Explore the full calendar <ChevronRight size={16}/></button>}
- </section>;
+  const [external,setExternal]=useState(()=>{try{const cached=JSON.parse(localStorage.getItem('inc-upcoming-cache-v3')||'null');return cached&&Array.isArray(cached.events)?cached.events:[]}catch{return[]}});
+  const [filter,setFilter]=useState('all'),[subFilter,setSubFilter]=useState('all'),[genre,setGenre]=useState('all'),[sort,setSort]=useState('popular'),[page,setPage]=useState(1);
+  const [loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0);
+  useEffect(()=>{
+    let dead=false;
+    const controller=new AbortController();
+    const load=async()=>{
+      try{
+        const response=await fetch(apiUrl('/api/tmdb/upcoming'),{signal:controller.signal,cache:'no-store'});
+        const data=await response.json().catch(()=>null);
+        if(!response.ok||!Array.isArray(data?.events))throw new Error(data?.error||'Release feed request failed');
+        const next=data.events;
+        if(!dead){
+          if(next.length){
+            setExternal(next);
+            try{localStorage.setItem('inc-upcoming-cache-v3',JSON.stringify({savedAt:Date.now(),events:next}))}catch{}
+          }
+          setFailed(false);
+        }
+      }catch(error){
+        if(!dead&&!controller.signal.aborted)setFailed(true);
+      }finally{if(!dead)setLoading(false)}
+    };
+    load();
+    return()=>{dead=true;controller.abort()};
+  },[retry]);
+  const today=new Date().toISOString().slice(0,10);
+  const catalogue=useMemo(()=>items.filter(x=>x.releaseDate&&x.releaseDate>=today&&x.releaseStatus!=='released'&&['marvel','sony','xmen','dc'].includes(String(x.universe||'').toLowerCase())).map(x=>({...x,id:'catalogue-'+x.universe+'-'+x.id,category:String(x.universe).toLowerCase(),kind:x.type==='series'?'series':x.type==='special'?'special':'movie',date:x.releaseDate,label:x.releaseLabel||(x.type==='series'?'Series premiere':'Movie release'),poster:x.poster||'',sourceItem:x})),[items,today]);
+  const events=useMemo(()=>{const merged=[...catalogue,...external];const seen=new Set();return merged.filter(x=>{if(!x.title||!x.date||x.date<today)return false;const key=[String(x.title).toLowerCase().replace(/[^a-z0-9]/g,''),x.date,x.kind].join('|');if(seen.has(key))return false;seen.add(key);return true})},[catalogue,external,today]);
+  const categoryTabs=[['all','Everything'],['hollywood','Hollywood'],['anime','Anime'],['universes','Universes']];
+  const universeTabs=[['all','All universes'],['marvel','Marvel'],['dc','DC'],['sony','Sony'],['xmen','X-Men']];
+  const typeTabs=[['all','All'],['movie','Movies'],['series','Series'],['special','Specials'],['episode','Episodes'],['premiere','Premieres']];
+  const genreTabs=['all','Action','Adventure','Animation','Comedy','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller'];
+  const visible=useMemo(()=>{let rows=events.filter(x=>{const isUniverse=['marvel','dc','sony','xmen'].includes(x.category);if(filter==='hollywood'&&x.category!=='hollywood')return false;if(filter==='anime'&&x.category!=='anime')return false;if(filter==='universes'&&!isUniverse)return false;if(filter==='universes'&&subFilter!=='all'&&x.category!==subFilter)return false;if(filter!=='universes'&&subFilter!=='all'&&x.kind!==subFilter)return false;if(genre!=='all'&&!(x.genres||[]).some(g=>String(g).toLowerCase()===genre.toLowerCase()))return false;return true});rows.sort((a,b)=>sort==='popular'?((b.popularity||0)-(a.popularity||0))||String(a.date).localeCompare(String(b.date)):String(a.date).localeCompare(String(b.date))||String(a.title).localeCompare(String(b.title)));return fullPage?rows:rows.slice(0,3)},[events,filter,subFilter,genre,sort,fullPage]);
+  const pageSize=20,pageCount=Math.max(1,Math.ceil(visible.length/pageSize)),currentPage=Math.min(page,pageCount),pageVisible=fullPage?visible.slice((currentPage-1)*pageSize,currentPage*pageSize):visible;
+  useEffect(()=>{setPage(1)},[filter,subFilter,genre,sort]);
+  const dateParts=d=>{if(!d||d==='TBA')return {month:'TBA',day:'—',year:''};const [y,m,day]=String(d).split('-').map(Number);const date=new Date(y,m-1,day);return {month:date.toLocaleDateString(undefined,{month:'short'}).toUpperCase(),day:String(day).padStart(2,'0'),year:String(y)}};
+  const openEvent=x=>{if(x.sourceItem&&onSelect){onSelect(x.sourceItem);return;}if(!onSelect)return;const mediaType=x.mediaType||(x.kind==='series'?'tv':'movie');onSelect({id:\`upcoming-\${x.id}\`,external:true,tmdbId:x.tmdbId||null,mediaType,type:mediaType==='tv'?'series':'film',title:x.title,year:x.date?String(x.date).slice(0,4):'',releaseDate:x.date,poster:x.poster||'',backdrop:x.backdrop||'',rating:x.rating||null,runtime:x.runtime||null,genres:x.genres||[],desc:x.overview||'',overview:x.overview||'',popularity:x.popularity||0,externalSourceUrl:x.url||null,source:x.source||'tmdb',category:x.category,accent:'#7c8ca8'});};
+  return <section className={\`inc-upcoming\${fullPage?' inc-upcoming-page':''}\`}>
+   <div className={\`inc-upcoming-head\${fullPage?' inc-upcoming-head-full':''}\`}>{fullPage&&<button className="inc-upcoming-back" onClick={onNavigate} aria-label="Back to previous page" title="Back"><ChevronLeft size={19}/></button>}<div><h2>{fullPage?'Release calendar':'Coming up'}</h2>{!fullPage&&<p>Popular releases arriving next.</p>}</div>{!fullPage&&<span className="inc-upcoming-count">{events.length} releases</span>}</div>
+   {fullPage&&<div className="inc-upcoming-controls">
+    <div className="inc-upcoming-filters" aria-label="Release category">{categoryTabs.map(([v,t])=><button key={v} aria-pressed={filter===v} className={filter===v?'active':''} onClick={()=>{setFilter(v);setSubFilter('all');setGenre('all')}}>{t}</button>)}</div>
+    {filter==='universes'?<div className="inc-upcoming-subfilters" aria-label="Universe">{universeTabs.map(([v,t])=><button key={v} aria-pressed={subFilter===v} className={subFilter===v?'active':''} onClick={()=>setSubFilter(v)}>{t}</button>)}</div>:<div className="inc-upcoming-subfilters" aria-label="Format">{typeTabs.map(([v,t])=><button key={v} aria-pressed={subFilter===v} className={subFilter===v?'active':''} onClick={()=>setSubFilter(v)}>{t}</button>)}</div>}
+    {showGenres&&<div className="inc-upcoming-subfilters inc-upcoming-genres" aria-label="Genre">{genreTabs.map(v=><button key={v} aria-pressed={genre===v} className={genre===v?'active':''} onClick={()=>setGenre(v)}>{v==='all'?'All genres':v}</button>)}</div>}
+    <div className="inc-upcoming-sort"><span>Sort by</span><button aria-pressed={sort==='date'} className={sort==='date'?'active':''} onClick={()=>setSort('date')}>Soonest</button><button aria-pressed={sort==='popular'} className={sort==='popular'?'active':''} onClick={()=>setSort('popular')}>Most popular</button></div>
+   </div>}
+   {loading&&!events.length?<div className="inc-upcoming-skeletons" aria-label="Loading upcoming releases">{Array.from({length:5},(_,i)=><div className="inc-upcoming-skeleton" key={i}><i/><i/><span><b/><em/></span><small/></div>)}</div>:visible.length?<><div className="inc-upcoming-list">{pageVisible.map(x=>{const date=dateParts(x.date);const categoryLabel=({anime:'Anime',hollywood:'Hollywood',marvel:'Marvel',sony:'Sony',xmen:'X-Men',dc:'DC'})[x.category]||'Release';return <article className="inc-upcoming-event" key={x.id} onClick={()=>openEvent(x)} role={x.sourceItem||x.url?'button':undefined} tabIndex={x.sourceItem||x.url?0:undefined} onKeyDown={e=>{if((e.key==='Enter'||e.key===' ')&&(x.sourceItem||x.url)){e.preventDefault();openEvent(x)}}}><div className="inc-upcoming-date" aria-label={x.date||'Date to be announced'}><span>{date.month}</span><strong>{date.day}</strong>{date.year&&<small>{date.year}</small>}</div><div className="inc-upcoming-art">{x.poster?<img src={x.poster} alt="" loading="lazy" decoding="async"/>:<Clapperboard size={20}/>}</div><div className="inc-upcoming-copy"><strong>{x.title}</strong><span>{categoryLabel} <i>·</i> {x.label||'Release date'}</span></div><small className="inc-upcoming-kind">{x.kind==='premiere'?'PREMIERE':x.kind==='episode'?'EPISODE':x.kind==='series'?'SERIES':x.kind==='special'?'SPECIAL':'FILM'}</small><ChevronRight className="inc-upcoming-chevron" size={16}/></article>})}</div>{fullPage&&pageCount>1&&<nav className="inc-upcoming-pagination" aria-label="Release calendar pages"><button type="button" onClick={()=>{setPage(p=>Math.max(1,p-1));document.querySelector('.inc-upcoming-page')?.scrollIntoView({behavior:'smooth',block:'start'})}} disabled={currentPage===1}><ChevronLeft size={16}/> Previous</button><span>Page <strong>{currentPage}</strong> of {pageCount} <i>·</i> {visible.length} releases</span><button type="button" onClick={()=>{setPage(p=>Math.min(pageCount,p+1));document.querySelector('.inc-upcoming-page')?.scrollIntoView({behavior:'smooth',block:'start'})}} disabled={currentPage===pageCount}>Next <ChevronRight size={16}/></button></nav>}</>:<div className="inc-upcoming-state">{failed&&!events.length?<><span>Release schedule couldn’t load.</span><button onClick={()=>{setLoading(true);setRetry(v=>v+1)}}>Try again</button></>:<>No upcoming releases match these filters.</>}</div>}
+   {loading&&events.length>0&&<div className="inc-upcoming-refresh" role="status">Updating release schedule…</div>}
+   {failed&&events.length>0&&<div className="inc-upcoming-refresh" role="status">Showing saved releases. Live refresh failed.</div>}
+   {fullPage&&<div className="inc-upcoming-foot">Release dates can change. Hollywood listings are English-language productions; anime listings are Japanese productions. Chinese-language titles are intentionally excluded from the combined feed.</div>}
+   {!fullPage&&<button className="inc-upcoming-more" onClick={onNavigate}>Explore the full calendar <ChevronRight size={16}/></button>}
+  </section>;
 }
 function Footer({ watchPage = false }) {
   const [open, setOpen] = useState(false);
