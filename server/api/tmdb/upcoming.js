@@ -99,7 +99,7 @@ async function getTvmazeScheduleEvents(now) {
     const response = await fetch(`https://api.tvmaze.com/schedule?country=US&date=${date}`);
     if(!response.ok) throw new Error(`TVmaze schedule failed (${response.status})`);
     const rows = await response.json();
-    return (rows||[]).filter(row=>row.show?.image?.medium).map(row=>{
+    return (rows||[]).filter(row=>row.show?.image?.medium && (!row.show.language || row.show.language === 'English')).map(row=>{
       const show=row.show, episode=row;
       const premiere=Number(episode.season)===1&&Number(episode.number)===1;
       return {

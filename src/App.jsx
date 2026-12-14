@@ -2523,6 +2523,10 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     const legacyCached = legacyCacheKey ? getFromCache(legacyCacheKey) : null;
     setExternalDetails(cachedDetail || (legacyCached ? { ...legacyCached, cast: legacyCached.cast || [] } : null));
     setExternalDetailsLoading(!cachedDetail);
+    if (cachedDetail?.cast?.length || legacyCached?.cast?.length) {
+      setExternalDetailsLoading(false);
+      return undefined;
+    }
     if (!item.tmdbId && !item.title) {
       setExternalDetailsLoading(false);
       return undefined;
