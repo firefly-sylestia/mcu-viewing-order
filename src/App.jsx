@@ -1237,6 +1237,10 @@ export default function App() {
       }
     };
 
+    // Prioritise Avengers: Doomsday so its live critic/audience ratings are
+    // requested even when the catalogue contains more than the first 24 titles.
+    gather(allItems.filter(item => /avengers:\s*doomsday/i.test(item.title || '')));
+
     if (section === 'home') {
       gather(heroItems);                                                        // Hero carousel
       gather(homeContinueWatchingItems);              // Continue watching
