@@ -6278,19 +6278,14 @@ button { border: 0; color: inherit; cursor: pointer; }
 }
 
 
-/* Full-page navigation: subtle 200ms fade and vertical settle.
-   No filter blur or horizontal movement, so the viewport edges never flash through. */
+/* Keep the page shell stationary and fully opaque during navigation.
+   Animating the shell exposed the document background at the viewport edges. */
 .nav-page-transition {
-  animation: navPageSoftEnter 200ms cubic-bezier(.22, .82, .22, 1) both;
-  will-change: opacity, transform;
-  backface-visibility: hidden;
-}
-@keyframes navPageSoftEnter {
-  0% { opacity: .94; transform: translate3d(0, 4px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nav-page-transition { animation: none !important; transform: none !important; opacity: 1 !important; }
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  will-change: auto;
 }
 
 
@@ -7079,12 +7074,14 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
   transition-timing-function: cubic-bezier(.2, .8, .2, 1) !important;
 }
 .nav-page-transition {
-  animation: navPageSoftEnter 200ms cubic-bezier(.22, .82, .22, 1) both !important;
-  will-change: opacity, transform;
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  will-change: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   :root .bottom-nav .nav-blob { transition: none !important; }
-  .nav-page-transition { animation: none !important; transform: none !important; opacity: 1 !important; }
 }
 
 
