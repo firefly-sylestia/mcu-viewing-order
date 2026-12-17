@@ -2931,7 +2931,7 @@
    =========================================================================== */
 
 /* ── Bottom navigation: a blob that glides between tabs and reacts to hold ─ */
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   --nav-index: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -2944,7 +2944,7 @@
   box-shadow: 0 26px 64px -36px rgba(0, 0, 0, .95), 0 2px 12px rgba(0, 0, 0, .38);
   overflow: hidden;
 }
-:root .movie-site .bottom-nav .nav-blob {
+:root .bottom-nav .nav-blob {
   position: absolute;
   top: 6px;
   bottom: 6px;
@@ -2958,7 +2958,7 @@
   pointer-events: none;
   z-index: 0;
 }
-:root .movie-site .bottom-nav button {
+:root .bottom-nav button {
   position: relative;
   z-index: 1;
   display: flex;
@@ -2974,13 +2974,13 @@
   color: rgba(255, 255, 255, .5);
   transition: color .24s ease, scale .2s cubic-bezier(.2, .8, .2, 1);
 }
-:root .movie-site .bottom-nav button.active { color: #fff !important; }
-:root[data-theme="light"] .movie-site .bottom-nav {
+:root .bottom-nav button.active { color: #fff !important; }
+:root[data-theme="light"] .bottom-nav {
   background: rgba(255, 255, 255, .92);
   box-shadow: 0 20px 48px -32px rgba(16, 24, 40, .5), 0 2px 10px rgba(16, 24, 40, .1);
 }
-:root[data-theme="light"] .movie-site .bottom-nav button { color: #5c6675; }
-:root[data-theme="light"] .movie-site .bottom-nav button.active { color: #fff !important; }
+:root[data-theme="light"] .bottom-nav button { color: #5c6675; }
+:root[data-theme="light"] .bottom-nav button.active { color: #fff !important; }
 
 /* ── Touch: real press glow instead of a dead tap ───────────────────────── */
 :root .movie-site button,
@@ -3214,7 +3214,7 @@
 /* ===========================================================================
    22. ROOMIER NAV + HOLD-AND-DRAG SWITCHING + LARGER X-MEN PILL
    =========================================================================== */
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   grid-template-columns: repeat(var(--nav-count, 5), minmax(0, 1fr));
   gap: 0;
   padding: 8px;
@@ -3225,7 +3225,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
-:root .movie-site .bottom-nav .nav-blob {
+:root .bottom-nav .nav-blob {
   top: 8px;
   bottom: 8px;
   left: 8px;
@@ -3233,32 +3233,32 @@
   transition: transform var(--nav-dur, .58s) cubic-bezier(.32, 1.22, .46, 1), background .3s ease, box-shadow .3s ease, filter .2s ease;
   will-change: transform;
 }
-:root .movie-site .bottom-nav button {
+:root .bottom-nav button {
   padding: 11px 6px;
   gap: 4px;
   touch-action: pan-y;
 }
-:root .movie-site .bottom-nav button span {
+:root .bottom-nav button span {
   font-size: 11.5px;
   font-weight: 650;
   letter-spacing: .01em;
 }
-:root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+:root .bottom-nav[data-holding="true"] .nav-blob {
   transform: translateX(calc(var(--nav-index) * 100%)) translateY(-7px) scale(1.05, 1.14);
   box-shadow: 0 22px 44px -18px color-mix(in srgb, var(--accent, #da1e37) 88%, transparent),
     0 0 34px -6px color-mix(in srgb, var(--accent, #da1e37) 62%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, .24);
   filter: brightness(1.12) saturate(1.08);
 }
-:root .movie-site .bottom-nav[data-holding="true"] button { color: rgba(255, 255, 255, .66); }
-:root .movie-site .bottom-nav[data-holding="true"] button.active { color: #fff !important; }
-:root[data-theme="light"] .movie-site .bottom-nav[data-holding="true"] button { color: #6b7583; }
-:root[data-theme="light"] .movie-site .bottom-nav[data-holding="true"] button.active { color: #fff !important; }
+:root .bottom-nav[data-holding="true"] button { color: rgba(255, 255, 255, .66); }
+:root .bottom-nav[data-holding="true"] button.active { color: #fff !important; }
+:root[data-theme="light"] .bottom-nav[data-holding="true"] button { color: #6b7583; }
+:root[data-theme="light"] .bottom-nav[data-holding="true"] button.active { color: #fff !important; }
 @media (max-width: 420px) {
-  :root .movie-site .bottom-nav { padding: 7px; min-height: 62px; border-radius: 24px; }
-  :root .movie-site .bottom-nav .nav-blob { top: 7px; bottom: 7px; left: 7px; width: calc((100% - 14px) / var(--nav-count, 5)); }
-  :root .movie-site .bottom-nav button { padding: 10px 4px; }
-  :root .movie-site .bottom-nav button span { font-size: 10.5px; }
+  :root .bottom-nav { padding: 7px; min-height: 62px; border-radius: 24px; }
+  :root .bottom-nav .nav-blob { top: 7px; bottom: 7px; left: 7px; width: calc((100% - 14px) / var(--nav-count, 5)); }
+  :root .bottom-nav button { padding: 10px 4px; }
+  :root .bottom-nav button span { font-size: 10.5px; }
 }
 
 /* X-Men mark was still reading smaller than its neighbours */
@@ -3287,29 +3287,29 @@
     0 0 30px -8px color-mix(in srgb, var(--accent, #da1e37) 72%, transparent);
   filter: brightness(1.07);
 }
-:root .movie-site .bottom-nav button.is-pressed { scale: .94; }
+:root .bottom-nav button.is-pressed { scale: .94; }
 
 /* ── Bottom nav: real breathing room ───────────────────────────────────── */
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   padding: 8px;
   min-height: 72px;
   border-radius: 30px;
 }
-:root .movie-site .bottom-nav .nav-blob {
+:root .bottom-nav .nav-blob {
   top: 8px;
   bottom: 8px;
   left: 8px;
   width: calc((100% - 16px) / var(--nav-count, 5));
 }
-:root .movie-site .bottom-nav button { padding: 12px 8px; gap: 6px; }
-:root .movie-site .bottom-nav button span { font-size: 11.5px; letter-spacing: .005em; }
-:root .movie-site .bottom-nav button svg { width: 24px; height: 24px; }
+:root .bottom-nav button { padding: 12px 8px; gap: 6px; }
+:root .bottom-nav button span { font-size: 11.5px; letter-spacing: .005em; }
+:root .bottom-nav button svg { width: 24px; height: 24px; }
 :root .movie-site { padding-bottom: 104px; }
 @media (max-width: 420px) {
-  :root .movie-site .bottom-nav { padding: 7px; min-height: 68px; }
-  :root .movie-site .bottom-nav .nav-blob { top: 7px; bottom: 7px; left: 7px; width: calc((100% - 14px) / var(--nav-count, 5)); }
-  :root .movie-site .bottom-nav button { padding: 11px 5px; gap: 5px; }
-  :root .movie-site .bottom-nav button svg { width: 22px; height: 22px; }
+  :root .bottom-nav { padding: 7px; min-height: 68px; }
+  :root .bottom-nav .nav-blob { top: 7px; bottom: 7px; left: 7px; width: calc((100% - 14px) / var(--nav-count, 5)); }
+  :root .bottom-nav button { padding: 11px 5px; gap: 5px; }
+  :root .bottom-nav button svg { width: 22px; height: 22px; }
   :root .movie-site { padding-bottom: 96px; }
 }
 
@@ -3478,16 +3478,16 @@
 }
 
 /* Nav: real gaps between tabs, with the blob stepping by width + gap. */
-:root .movie-site .bottom-nav { --nav-gap: 6px; gap: var(--nav-gap); }
-:root .movie-site .bottom-nav .nav-blob {
+:root .bottom-nav { --nav-gap: 6px; gap: var(--nav-gap); }
+:root .bottom-nav .nav-blob {
   width: calc((100% - 16px - (var(--nav-count, 5) - 1) * var(--nav-gap)) / var(--nav-count, 5));
   transform: translateX(calc(var(--nav-index) * (100% + var(--nav-gap))));
 }
-:root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+:root .bottom-nav[data-holding="true"] .nav-blob {
   transform: translateX(calc(var(--nav-index) * (100% + var(--nav-gap)))) translateY(-7px) scale(1.05, 1.14);
 }
 @media (max-width: 420px) {
-  :root .movie-site .bottom-nav { --nav-gap: 4px; }
+  :root .bottom-nav { --nav-gap: 4px; }
 }
 
 /* Hero: reserved space so a long title can never resize the stage. */
@@ -3533,7 +3533,7 @@
 }
 
 /* Cheaper chrome: smaller blur radii keep scrolling and open/close smooth. */
-:root .movie-site .bottom-nav { backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+:root .bottom-nav { backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
 :root .movie-site .site-header { backdrop-filter: blur(14px) saturate(135%); -webkit-backdrop-filter: blur(14px) saturate(135%); }
 :root .detail-overlay { backdrop-filter: blur(12px) saturate(115%); -webkit-backdrop-filter: blur(12px) saturate(115%); }
 
@@ -3695,33 +3695,33 @@
    =========================================================================== */
 
 /* Nav: short pill instead of a tall slab — no squish, real pill radius. */
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   padding: 6px;
   min-height: 0;
   border-radius: 999px;
   --nav-gap: 5px;
 }
-:root .movie-site .bottom-nav .nav-blob {
+:root .bottom-nav .nav-blob {
   top: 6px;
   bottom: 6px;
   left: 6px;
   border-radius: 999px;
   width: calc((100% - 12px - (var(--nav-count, 5) - 1) * var(--nav-gap)) / var(--nav-count, 5));
 }
-:root .movie-site .bottom-nav button { padding: 9px 8px; gap: 4px; border-radius: 999px; }
-:root .movie-site .bottom-nav button span { font-size: 10.5px; line-height: 1; }
-:root .movie-site .bottom-nav button svg { width: 21px; height: 21px; }
+:root .bottom-nav button { padding: 9px 8px; gap: 4px; border-radius: 999px; }
+:root .bottom-nav button span { font-size: 10.5px; line-height: 1; }
+:root .bottom-nav button svg { width: 21px; height: 21px; }
 :root .movie-site { padding-bottom: 92px; }
 @media (max-width: 420px) {
-  :root .movie-site .bottom-nav { padding: 5px; --nav-gap: 4px; }
-  :root .movie-site .bottom-nav .nav-blob {
+  :root .bottom-nav { padding: 5px; --nav-gap: 4px; }
+  :root .bottom-nav .nav-blob {
     top: 5px;
     bottom: 5px;
     left: 5px;
     width: calc((100% - 10px - (var(--nav-count, 5) - 1) * var(--nav-gap)) / var(--nav-count, 5));
   }
-  :root .movie-site .bottom-nav button { padding: 8px 5px; }
-  :root .movie-site .bottom-nav button svg { width: 20px; height: 20px; }
+  :root .bottom-nav button { padding: 8px 5px; }
+  :root .bottom-nav button svg { width: 20px; height: 20px; }
   :root .movie-site { padding-bottom: 84px; }
 }
 
@@ -4046,13 +4046,13 @@
   box-shadow: 0 20px 36px -24px rgba(0, 0, 0, .9);
   filter: none;
 }
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   box-shadow: 0 26px 64px -42px rgba(0, 0, 0, .95), 0 2px 12px rgba(0, 0, 0, .34);
 }
-:root .movie-site .bottom-nav .nav-blob {
+:root .bottom-nav .nav-blob {
   box-shadow: 0 10px 22px -14px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .14);
 }
-:root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+:root .bottom-nav[data-holding="true"] .nav-blob {
   box-shadow: 0 22px 44px -26px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .18);
   filter: none;
 }
@@ -4092,7 +4092,7 @@
 :root .movie-site .search-links a:hover { box-shadow: none; }
 
 /* ── Nav: wider tabs, taller pill, same stepping blob maths ──────────────── */
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   width: min(560px, calc(100vw - 24px));
   padding: 7px;
   min-height: 62px;
@@ -4100,27 +4100,27 @@
   gap: var(--nav-gap);
   border-radius: 999px;
 }
-:root .movie-site .bottom-nav .nav-blob {
+:root .bottom-nav .nav-blob {
   top: 7px;
   bottom: 7px;
   left: 7px;
   width: calc((100% - 14px - (var(--nav-count, 5) - 1) * var(--nav-gap)) / var(--nav-count, 5));
 }
-:root .movie-site .bottom-nav button {
+:root .bottom-nav button {
   padding: 11px 14px;
   min-height: 48px;
   gap: 5px;
   border-radius: 999px;
 }
-:root .movie-site .bottom-nav button span { font-size: 11.5px; letter-spacing: .01em; }
-:root .movie-site .bottom-nav button svg { width: 23px; height: 23px; }
+:root .bottom-nav button span { font-size: 11.5px; letter-spacing: .01em; }
+:root .bottom-nav button svg { width: 23px; height: 23px; }
 :root .movie-site { padding-bottom: 100px; }
 @media (max-width: 560px) {
-  :root .movie-site .bottom-nav { width: calc(100vw - 16px); padding: 6px; min-height: 60px; }
-  :root .movie-site .bottom-nav .nav-blob { top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px - (var(--nav-count, 5) - 1) * var(--nav-gap)) / var(--nav-count, 5)); }
-  :root .movie-site .bottom-nav button { padding: 10px 8px; min-height: 46px; }
-  :root .movie-site .bottom-nav button span { font-size: 10.5px; }
-  :root .movie-site .bottom-nav button svg { width: 21px; height: 21px; }
+  :root .bottom-nav { width: calc(100vw - 16px); padding: 6px; min-height: 60px; }
+  :root .bottom-nav .nav-blob { top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px - (var(--nav-count, 5) - 1) * var(--nav-gap)) / var(--nav-count, 5)); }
+  :root .bottom-nav button { padding: 10px 8px; min-height: 46px; }
+  :root .bottom-nav button span { font-size: 10.5px; }
+  :root .bottom-nav button svg { width: 21px; height: 21px; }
 }
 
 /* ── Hero: text swaps, the trailer button never moves ────────────────────── */
@@ -4323,7 +4323,7 @@
 }
 
 /* Nav and page padding clear the gesture bar. */
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   bottom: calc(var(--safe-bottom) + 16px);
 }
 :root .movie-site {
@@ -6073,13 +6073,13 @@
 
 
 /* ── Clean edge for the icon-only bottom navigation ── */
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   position: fixed;
   isolation: isolate;
   border: 1px solid rgba(255,255,255,.18) !important;
   overflow: hidden;
 }
-:root .movie-site .bottom-nav button {
+:root .bottom-nav button {
   position: relative;
   z-index: 1;
   flex: 1 1 0;
@@ -6088,21 +6088,21 @@
   padding: 8px 0 !important;
   gap: 0 !important;
 }
-:root .movie-site .bottom-nav button span {
+:root .bottom-nav button span {
   display: none !important;
 }
-:root .movie-site .bottom-nav button svg {
+:root .bottom-nav button svg {
   display: block;
   width: 28px !important;
   height: 28px !important;
   flex: 0 0 28px;
 }
 @media (max-width: 560px) {
-  :root .movie-site .bottom-nav button {
+  :root .bottom-nav button {
     min-height: 46px;
     padding: 7px 0 !important;
   }
-  :root .movie-site .bottom-nav button svg {
+  :root .bottom-nav button svg {
     width: 27px !important;
     height: 27px !important;
     flex-basis: 27px;
@@ -6328,7 +6328,7 @@
 
 /* Reflective edge treatment belongs to the entire navigation bar, not the
    moving active tab. Keep the sheen subtle and visible along all four sides. */
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   border: 1px solid rgba(255, 255, 255, .16);
   box-shadow:
     0 26px 64px -42px rgba(0, 0, 0, .95),
@@ -6338,7 +6338,7 @@
     inset -1px 0 0 rgba(255, 255, 255, .10),
     inset 0 -1px 0 rgba(255, 255, 255, .07);
 }
-:root[data-theme="light"] .movie-site .bottom-nav {
+:root[data-theme="light"] .bottom-nav {
   border-color: rgba(255, 255, 255, .72);
   box-shadow:
     0 20px 48px -32px rgba(16, 24, 40, .5),
@@ -6351,15 +6351,15 @@
 
 
 /* Navigation finish: transparent active tab with a 20% white tint and gentle lift. */
-:root .movie-site .bottom-nav .nav-blob,
-:root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+:root .bottom-nav .nav-blob,
+:root .bottom-nav[data-holding="true"] .nav-blob {
   background: rgba(255, 255, 255, .30) !important;
   border: 0 !important;
   box-shadow: 0 4px 12px -3px rgba(0, 0, 0, .30), 0 1px 3px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .08) !important;
   filter: none !important;
 }
-:root[data-theme="light"] .movie-site .bottom-nav .nav-blob,
-:root[data-theme="light"] .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+:root[data-theme="light"] .bottom-nav .nav-blob,
+:root[data-theme="light"] .bottom-nav[data-holding="true"] .nav-blob {
   background: rgba(255, 255, 255, .30) !important;
   box-shadow: 0 4px 12px -3px rgba(16, 24, 40, .20), 0 1px 3px rgba(16, 24, 40, .12), inset 0 1px 0 rgba(255, 255, 255, .42) !important;
 }
@@ -9180,11 +9180,11 @@
 
 
 /* Fine-tuned motion: keep the held navigation indicator centred on the finger. */
-:root .movie-site .bottom-nav .nav-blob {
+:root .bottom-nav .nav-blob {
   transition: transform var(--nav-dur, .58s) cubic-bezier(.22, .78, .22, 1),
     background .3s ease, box-shadow .3s ease, filter .2s ease !important;
 }
-:root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+:root .bottom-nav[data-holding="true"] .nav-blob {
   transform: translateX(calc(var(--nav-index) * (100% + var(--nav-gap, 6px)))) scale(1.015, 1.035) !important;
 }
 
@@ -9377,20 +9377,20 @@
 }
 
 /* Stable bottom-nav indicator: keep its origin fixed and animate only its X offset. */
-:root .movie-site .bottom-nav .nav-blob,
-:root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+:root .bottom-nav .nav-blob,
+:root .bottom-nav[data-holding="true"] .nav-blob {
   left: 5px !important;
   width: calc((100% - 10px - (var(--nav-count, 5) - 1) * var(--nav-gap, 4px)) / var(--nav-count, 5)) !important;
   transform: translate3d(calc(var(--nav-index, 0) * (100% + var(--nav-gap, 4px))), 0, 0) !important;
   transition: transform 640ms cubic-bezier(.18, .82, .22, 1), background 260ms ease, box-shadow 260ms ease !important;
   will-change: transform;
 }
-:root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+:root .bottom-nav[data-holding="true"] .nav-blob {
   transition-duration: 120ms, 260ms, 260ms !important;
 }
 @media (max-width: 560px) {
-  :root .movie-site .bottom-nav .nav-blob,
-  :root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+  :root .bottom-nav .nav-blob,
+  :root .bottom-nav[data-holding="true"] .nav-blob {
     left: 4px !important;
     width: calc((100% - 8px - (var(--nav-count, 5) - 1) * var(--nav-gap, 3px)) / var(--nav-count, 5)) !important;
   }
@@ -9404,7 +9404,7 @@
   :root .movie-site .nav-page-transition {
     animation: navPageSlideIn 460ms cubic-bezier(.18, .82, .22, 1) both !important;
   }
-  :root .movie-site .bottom-nav .nav-blob {
+  :root .bottom-nav .nav-blob {
     transition: transform 640ms cubic-bezier(.18, .82, .22, 1) !important;
   }
 }
@@ -9412,7 +9412,7 @@
 .performance-mode .movie-site .nav-page-transition {
   animation: navPageSlideIn 460ms cubic-bezier(.18, .82, .22, 1) both !important;
 }
-.performance-mode .movie-site .bottom-nav .nav-blob {
+.performance-mode .bottom-nav .nav-blob {
   transition: transform 640ms cubic-bezier(.18, .82, .22, 1) !important;
 }
 
@@ -10040,7 +10040,7 @@
   position: relative !important;
   z-index: auto !important;
 }
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   z-index: 1000 !important;
 }
 
@@ -10097,16 +10097,16 @@
     animation-duration: 329ms !important;
   }
 }
-:root .movie-site .bottom-nav .nav-blob,
-:root .movie-site .bottom-nav[data-holding="true"] .nav-blob,
-.performance-mode .movie-site .bottom-nav .nav-blob {
+:root .bottom-nav .nav-blob,
+:root .bottom-nav[data-holding="true"] .nav-blob,
+.performance-mode .bottom-nav .nav-blob {
   transition-duration: 457ms, 186ms, 186ms !important;
 }
-:root .movie-site .bottom-nav[data-holding="true"] .nav-blob {
+:root .bottom-nav[data-holding="true"] .nav-blob {
   transition-duration: 86ms, 186ms, 186ms !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root .movie-site .bottom-nav .nav-blob {
+  :root .bottom-nav .nav-blob {
     transition-duration: 457ms !important;
   }
 }
@@ -13755,7 +13755,7 @@
   max-height:calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
 }
 /* Theatre mode must sit above the app chrome, not underneath it. */
-:root:has(.wt-page.wt-theatre-mode) .movie-site .bottom-nav,
+:root:has(.wt-page.wt-theatre-mode) .bottom-nav,
 :root:has(.wt-page.wt-theatre-mode) .site-header,
 :root:has(.wt-page.wt-theatre-mode) .mobile-nav,
 :root:has(.wt-page.wt-theatre-mode) .liquid-glass-nav,
@@ -14438,14 +14438,14 @@
   -webkit-backdrop-filter: none !important;
   transition: opacity 180ms ease-out, background-color 180ms ease-out !important;
 }
-:root.performance-mode .movie-site .bottom-nav {
+:root.performance-mode .bottom-nav {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background: rgba(16, 19, 27, .94) !important;
   box-shadow: 0 18px 42px -26px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.08) !important;
   opacity: 1 !important;
 }
-:root[data-theme="light"].performance-mode .movie-site .bottom-nav {
+:root[data-theme="light"].performance-mode .bottom-nav {
   background: rgba(255,255,255,.96) !important;
   box-shadow: 0 16px 38px -26px rgba(16,24,40,.34), inset 0 1px 0 rgba(255,255,255,.92) !important;
 }
@@ -14461,7 +14461,7 @@
   background: transparent !important;
   box-shadow: none !important;
 }
-:root.performance-mode .movie-site .bottom-nav .nav-blob {
+:root.performance-mode .bottom-nav .nav-blob {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   opacity: .9 !important;
@@ -14751,19 +14751,19 @@
 
 /* Smooth auto-hiding primary navigation. Keep it mounted so the glass and
    active indicator retain their state while the bar slides out of view. */
-:root .movie-site .bottom-nav {
+:root .bottom-nav {
   transition: transform 360ms cubic-bezier(.22,.75,.2,1), opacity 260ms ease,
     visibility 360ms;
   will-change: transform, opacity;
 }
-:root .movie-site .bottom-nav.nav-auto-hidden {
+:root .bottom-nav.nav-auto-hidden {
   transform: translate3d(0, calc(100% + 24px), 0);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root .movie-site .bottom-nav { transition: none; }
+  :root .bottom-nav { transition: none; }
 }
 
 
