@@ -1761,7 +1761,7 @@ export default function App() {
       </div>
 
       {warningToast && <div className="app-warning-toast" role="status"><ShieldAlert size={16} /><span>{warningToast}</span><button onClick={() => setWarningToast('')} aria-label="Dismiss warning"><X size={14} /></button></div>}
-      {section !== 'watch-together' && (
+      {section !== 'watch-together' && createPortal(
         <nav
           ref={navRef}
           className={`bottom-nav${navHidden ? ' nav-auto-hidden' : ''}`}
@@ -1782,7 +1782,8 @@ export default function App() {
               <Icon size={28} strokeWidth={2.1} /><span aria-hidden="true">{label}</span>
             </button>;
           })}
-        </nav>
+        </nav>,
+        document.body
       )}
 
       {selectedItem && <DetailView item={selectedItem} onClose={() => selectItem(null)} setStatus={setStatus} toggleBookmark={toggleBookmark} onStartWatch={startWatchWithConfirm} onOpenItem={selectItem} activeItems={roadmapItems} />}
