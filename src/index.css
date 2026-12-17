@@ -7064,13 +7064,13 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
 }
 
 
-/* ── Navigation motion tune: one quick, synchronized glide ─────────────── */
+/* ── Navigation motion tune: ultra-quick 50ms glide ─────────────────────── */
 :root .bottom-nav .nav-blob {
-  transition: transform 150ms cubic-bezier(.2, .78, .22, 1), background-color 150ms ease !important;
+  transition: transform 50ms cubic-bezier(.2, .78, .22, 1), background-color 50ms ease !important;
   will-change: transform;
 }
 :root .bottom-nav[data-holding="true"] .nav-blob {
-  transition-duration: 150ms !important;
+  transition-duration: 50ms !important;
   transition-timing-function: cubic-bezier(.2, .8, .2, 1) !important;
 }
 .nav-page-transition {
