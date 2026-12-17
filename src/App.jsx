@@ -1556,7 +1556,7 @@ export default function App() {
   return (
   <>
   <SeoHead section={section} selectedTitle={selectedTitle} />
-  <main className={`movie-site universe-${universe} page-${section}`} style={{ '--brand-accent': universeAccent, '--accent': universeAccent, '--theme-accent': universeAccent, '--top-atmosphere-art': headerArtwork ? `url("${headerArtwork}")` : 'none' }}>
+  <main key={section} className={`movie-site universe-${universe} page-${section} nav-page-transition`} data-direction={sectionDirection} style={{ '--brand-accent': universeAccent, '--accent': universeAccent, '--theme-accent': universeAccent, '--top-atmosphere-art': headerArtwork ? `url("${headerArtwork}")` : 'none' }}>
   <div className="site-glow" />
       {IS_NATIVE_APP && websitePromptOpen && createPortal(
         <div
@@ -1668,7 +1668,7 @@ export default function App() {
       </header>
       )}
 
-      <div key={`nav-page-${section}`} className="nav-page-transition" data-direction={sectionDirection}>
+      <div className="nav-page-content">
       {section === 'home' && !adBlockerDismissed && <AdBlockerDialog onDismiss={() => { setAdBlockerDismissed(true); localStorage.setItem('adblocker-dismissed', '1'); }} />}
       {section === 'home' && <>
         <section className="hero-layout" key={universe}>
