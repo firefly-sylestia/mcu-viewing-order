@@ -77,7 +77,7 @@ export default function OnlineStreaming({ onBack, onPlay }) {
       <div className="online-section-title"><div><span>THE COLLECTION</span><h2>{heading}</h2></div><small>{loading||searchLoading?'Loading…':`${visible.length} titles`}</small></div>
       {loading||searchLoading ? <div className="online-loading"><span/>Curating your catalogue…</div> : null}
       {!loading && error && items.length > 0 && query.trim().length < 2 && <div className="online-refresh-note" role="status"><span>Showing saved titles. Live refresh failed: {error}</span><button type="button" onClick={()=>setRefreshToken(value=>value+1)}>Retry</button></div>}
-      {!loading && error && items.length === 0 && query.trim().length < 2 ? <div className="online-empty"><Clapperboard size={24}/><p>{error}</p><button type="button" onClick={()=>setRefreshToken(value=>value+1)}>Try again</button></div> : visible.length ? <div className="online-grid">
+      {loading||searchLoading ? null : (!error && query.trim().length < 2 && items.length === 0) || (query.trim().length >= 2 && visible.length === 0) ? <div className="online-empty"><Tv size={24}/><p>No titles match that search.</p></div> : !loading && error && items.length === 0 && query.trim().length < 2 ? <div className="online-empty"><Clapperboard size={24}/><p>{error}</p><button type="button" onClick={()=>setRefreshToken(value=>value+1)}>Try again</button></div> : visible.length ? <div className="online-grid">
         {visible.map(item=><article className="online-title" key={`${item.type}-${item.id}`}>
           <button type="button" className="online-poster" onClick={()=>onPlay(item)} aria-label={`Watch ${item.title}`}>
             {item.poster?<img src={item.poster} alt="" loading="lazy"/>:<span><Film size={24}/></span>}
