@@ -6278,34 +6278,19 @@ button { border: 0; color: inherit; cursor: pointer; }
 }
 
 
-/* Full-shell navigation motion: a quick directional glide with a soft blur that clears before arrival. */
+/* Full-page navigation: subtle 200ms fade and vertical settle.
+   No filter blur or horizontal movement, so the viewport edges never flash through. */
 .nav-page-transition {
-  --nav-page-enter-x: 10px;
-  animation: navPageMotionBlur 200ms cubic-bezier(.22, .82, .22, 1) both;
-  transform-origin: center top;
-  will-change: opacity, transform, filter;
+  animation: navPageSoftEnter 200ms cubic-bezier(.22, .82, .22, 1) both;
+  will-change: opacity, transform;
   backface-visibility: hidden;
 }
-.nav-page-transition[data-direction="-1"] { --nav-page-enter-x: -10px; }
-@keyframes navPageMotionBlur {
-  0% {
-    opacity: .84;
-    filter: blur(2.2px);
-    transform: translate3d(var(--nav-page-enter-x), 0, 0) scale(.998);
-  }
-  62% {
-    opacity: 1;
-    filter: blur(.25px);
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    opacity: 1;
-    filter: blur(0);
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+@keyframes navPageSoftEnter {
+  0% { opacity: .94; transform: translate3d(0, 4px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-page-transition { animation: none !important; transform: none !important; filter: none !important; opacity: 1 !important; }
+  .nav-page-transition { animation: none !important; transform: none !important; opacity: 1 !important; }
 }
 
 
@@ -7094,14 +7079,12 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
   transition-timing-function: cubic-bezier(.2, .8, .2, 1) !important;
 }
 .nav-page-transition {
-  animation: navPageMotionBlur 200ms cubic-bezier(.22, .82, .22, 1) both !important;
-  will-change: opacity, transform, filter;
+  animation: navPageSoftEnter 200ms cubic-bezier(.22, .82, .22, 1) both !important;
+  will-change: opacity, transform;
 }
-.nav-page-transition[data-direction="-1"] { --nav-page-enter-x: -10px; }
-.nav-page-transition:not([data-direction="-1"]) { --nav-page-enter-x: 10px; }
 @media (prefers-reduced-motion: reduce) {
   :root .bottom-nav .nav-blob { transition: none !important; }
-  .nav-page-transition { animation: none !important; transform: none !important; filter: none !important; opacity: 1 !important; }
+  .nav-page-transition { animation: none !important; transform: none !important; opacity: 1 !important; }
 }
 
 
