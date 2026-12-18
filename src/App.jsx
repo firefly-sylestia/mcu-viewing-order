@@ -41,7 +41,7 @@ const parseHash = () => {
 
 const STATUS_LABELS = { unwatched: 'Unwatched', watching: 'Watching', watched: 'Watched', dropped: 'Dropped' };
 const STATUS = Object.keys(STATUS_LABELS);
-const marvelPalette = ['#641220', '#85182a', '#a11d33', '#b21e35', '#bd1f36', '#da1e37'];
+const marvelPalette = ['#40533a', '#526b47', '#668354', '#78945f', '#8aa66d', '#a0b87d'];
 const dcPalette = ['#061226', '#08204a', '#0b3a78', '#0d4f9c', '#1367c8', '#2f80ed'];
 const xmenPalette = ['#6a6a7a', '#828294', '#9a9aa8', '#b0b0ba', '#c4c4cc', '#d8d8de'];
 const sonyPalette = ['#16305c', '#1b3f7a', '#1f4f96', '#245fb4', '#2c72cf', '#3b8ae6'];
@@ -1546,7 +1546,7 @@ export default function App() {
   };
 
   const universeName = universe === 'marvel' ? 'MCU' : universe === 'xmen' ? 'X-Men' : universe === 'sony' ? 'Sony' : 'DC';
-  const universeAccent = universe === 'dc' ? '#2f80ed' : universe === 'marvel' ? '#e6394f' : '#78945a';
+  const universeAccent = universe === 'dc' ? '#2f80ed' : universe === 'marvel' ? '#8fae78' : '#78945a';
   const selectedTitle = selected?.title || safeWatchItem?.item?.title || '';
   const profileNameCleared = (() => { try { return localStorage.getItem(`incursion-profile-name-cleared:${user?.id || 'local'}`) === '1'; } catch { return false; } })();
   const statsDisplayName = (profileName || (profileNameCleared ? 'Your profile' : user?.displayName || user?.email?.split('@')[0] || getGuestIdentity().name)).trim();
