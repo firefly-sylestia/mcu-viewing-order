@@ -2,13 +2,13 @@
 // MCU films follow the published phase list; series, shorts and specials are grouped by release era because Marvel does not publish a complete phase assignment for every TV title.
 
 export const PHASES = [
-  { id: 1, name: 'Phase 1', color: '#85182a', glow: 'rgba(133,24,42,0.30)', tagline: 'Assembling the Avengers', summary: 'The MCU begins with the origin stories of Iron Man, Hulk, Thor and Captain America, culminating in the Avengers assembling to face Loki.' },
-  { id: 2, name: 'Phase 2', color: '#a11d33', glow: 'rgba(161,29,51,0.30)', tagline: 'Expanding the Universe', summary: 'The Avengers deal with the aftermath of New York, HYDRA infiltrates SHIELD, the Guardians arrive, and the team creates the threat of Ultron.' },
-  { id: 3, name: 'Phase 3', color: '#b21e35', glow: 'rgba(178,30,53,0.30)', tagline: 'The Infinity Saga Finale', summary: 'Civil War divides the Avengers, new heroes and worlds are introduced, and Thanos’ pursuit of the Infinity Stones leads to the Infinity Saga’s conclusion.' },
-  { id: 4, name: 'Phase 4', color: '#bd1f36', glow: 'rgba(189,31,54,0.30)', tagline: 'The Multiverse Begins', summary: 'After the Blip, new heroes emerge, legacy characters face major changes, and the multiverse becomes a central part of the MCU.' },
-  { id: 5, name: 'Phase 5', color: '#c71f37', glow: 'rgba(199,31,55,0.30)', tagline: 'The Multiverse Saga Expands', summary: 'The Multiverse Saga widens with new heroes, shifting alliances and increasingly far-reaching consequences across the MCU.' },
-  { id: 6, name: 'Phase 6', color: '#e01e37', glow: 'rgba(224,30,55,0.30)', tagline: 'The Multiverse Saga Finale', summary: 'The Fantastic Four join the story as the Multiverse Saga builds toward Avengers: Doomsday and Avengers: Secret Wars. The official Phase 6 film slate includes these three films.' },
-  { id: 7, name: 'Phase 7', color: '#8d79d6', glow: 'rgba(141,121,214,0.30)', tagline: 'Announced post-Secret Wars · unofficial grouping', summary: 'A practical grouping for announced projects scheduled after Avengers: Secret Wars. Marvel Studios has not formally announced or named Phase 7.' },
+  { id: 1, name: 'Phase 1', color: '#40583a', glow: 'rgba(111,143,87,0.26)', tagline: 'Assembling the Avengers', summary: 'The MCU begins with the origin stories of Iron Man, Hulk, Thor and Captain America, culminating in the Avengers assembling to face Loki.' },
+  { id: 2, name: 'Phase 2', color: '#526d45', glow: 'rgba(111,143,87,0.26)', tagline: 'Expanding the Universe', summary: 'The Avengers deal with the aftermath of New York, HYDRA infiltrates SHIELD, the Guardians arrive, and the team creates the threat of Ultron.' },
+  { id: 3, name: 'Phase 3', color: '#63804f', glow: 'rgba(111,143,87,0.26)', tagline: 'The Infinity Saga Finale', summary: 'Civil War divides the Avengers, new heroes and worlds are introduced, and Thanos’ pursuit of the Infinity Stones leads to the Infinity Saga’s conclusion.' },
+  { id: 4, name: 'Phase 4', color: '#75915b', glow: 'rgba(111,143,87,0.26)', tagline: 'The Multiverse Begins', summary: 'After the Blip, new heroes emerge, legacy characters face major changes, and the multiverse becomes a central part of the MCU.' },
+  { id: 5, name: 'Phase 5', color: '#86a36a', glow: 'rgba(111,143,87,0.26)', tagline: 'The Multiverse Saga Expands', summary: 'The Multiverse Saga widens with new heroes, shifting alliances and increasingly far-reaching consequences across the MCU.' },
+  { id: 6, name: 'Phase 6', color: '#9ab77c', glow: 'rgba(111,143,87,0.26)', tagline: 'The Multiverse Saga Finale', summary: 'The Fantastic Four join the story as the Multiverse Saga builds toward Avengers: Doomsday and Avengers: Secret Wars. The official Phase 6 film slate includes these three films.' },
+  { id: 7, name: 'Phase 7', color: '#aec58f', glow: 'rgba(111,143,87,0.26)', tagline: 'Announced post-Secret Wars · unofficial grouping', summary: 'A practical grouping for announced projects scheduled after Avengers: Secret Wars. Marvel Studios has not formally announced or named Phase 7.' },
 ];
 
 export const NO_PREREQ = new Set([
