@@ -188,7 +188,7 @@ const makeAccountIdentity = (user, profileName, profileAvatar) => {
 };
 
 
-export default function WatchTogether({ item, tmdbId, mediaType, season = 1, episode = 1, playerUrl, onEpisodeChange, onBeforeOpen, onWatchTogether, onRoomStateChange, onClose, startOpen = false, launchOnly = false, user, profileName, profileAvatar, selectableItems = [], requireMediaSelection = false }) {
+export default function WatchTogether({ item, tmdbId, mediaType, season = 1, episode = 1, playerUrl, onEpisodeChange, onBeforeOpen, onWatchTogether, onRoomStateChange, onClose, startOpen = false, launchOnly = false, user, profileName, profileAvatar, selectableItems = [], requireMediaSelection = false, defaultAccent = '#da1e37' }) {
   const [guestNameOverride, setGuestNameOverride] = useState('');
   const guest = useMemo(() => { const identity=user?.id?makeAccountIdentity(user,profileName,profileAvatar):{...makeGuest(),isGuest:true}; if(!user?.id&&guestNameOverride){identity.name=guestNameOverride;identity.avatar=blobatar(guestNameOverride);} return identity; }, [user?.id,user?.displayName,user?.email,user?.user_metadata?.display_name,user?.user_metadata?.full_name,user?.user_metadata?.avatar_url,user?.user_metadata?.picture,profileName,profileAvatar,guestNameOverride]);
   const [open, setOpen] = useState(startOpen);
@@ -346,11 +346,11 @@ export default function WatchTogether({ item, tmdbId, mediaType, season = 1, epi
     mediaType: selectedMedia?.mediaType || (selectedMedia?.type === 'series' ? 'tv' : null) || mediaType || 'movie',
     season: Number(selectedMedia?.season || season || 1),
     episode: Number(selectedMedia?.epStart || selectedMedia?.episode || episode || 1),
-    accent: selectedMedia?.accent || '#da1e37',
+    accent: selectedMedia?.accent || defaultAccent,
   }), [selectedMedia, tmdbId, mediaType, season, episode]);
   useEffect(() => { const term=mediaQuery.trim(); if(term.length<2){setTmdbMediaItems([]);setTmdbSearchLoading(false);return undefined;} let active=true;
     const timer=window.setTimeout(async()=>{setTmdbSearchLoading(true);try{const response=await fetch(apiUrl('/api/tmdb/search?q='+encodeURIComponent(term)));const data=await response.json();if(!response.ok)throw new Error(data.error||'TMDB search failed.');
-      if(active)setTmdbMediaItems((data.results||[]).map(result=>({id:'tmdb-'+result.type+'-'+result.id,tmdbId:result.id,title:result.title,type:result.type==='tv'?'series':'film',mediaType:result.type,poster:result.poster,year:result.year,accent:'#da1e37',overview:result.overview,rating:result.rating})));
+      if(active)setTmdbMediaItems((data.results||[]).map(result=>({id:'tmdb-'+result.type+'-'+result.id,tmdbId:result.id,title:result.title,type:result.type==='tv'?'series':'film',mediaType:result.type,poster:result.poster,year:result.year,accent:defaultAccent,overview:result.overview,rating:result.rating})));
     }catch{if(active)setTmdbMediaItems([]);}finally{if(active)setTmdbSearchLoading(false);}},280);
     return()=>{active=false;window.clearTimeout(timer);};
   },[mediaQuery]);
