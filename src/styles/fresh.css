@@ -18878,3 +18878,38 @@
   border: 1px solid rgba(61, 100, 55, .24) !important;
   box-shadow: 0 6px 16px rgba(65, 103, 57, .15), inset 0 1px 0 rgba(255,255,255,.18) !important;
 }
+
+
+/* Connected-story roadmap: compact, grouped paths with clear visual direction. */
+.movie-site .connected-stories-board { margin-top: 22px; }
+.movie-site .connected-stories-intro { max-width: 620px; margin: 7px 0 0; color: var(--fx-muted, #aab5a8); font-size: 12px; line-height: 1.55; }
+.movie-site .connected-stories-count { flex: 0 0 auto; align-self: center; color: var(--fx-accent, #829d68); font-size: 11px; font-weight: 800; }
+.movie-site .connected-story-groups { display: grid; gap: 14px; margin-top: 16px; }
+.movie-site .connected-story-group { min-width: 0; padding: 15px; border: 1px solid rgba(130,157,104,.18); border-radius: 16px; background: linear-gradient(145deg, rgba(32,57,39,.38), rgba(12,24,18,.48)); }
+.movie-site .connected-story-heading h3 { margin: 0; color: var(--fx-text, #edf2e7); font-size: 14px; font-weight: 800; letter-spacing: -.02em; }
+.movie-site .connected-story-heading p { margin: 5px 0 0; max-width: 720px; color: var(--fx-muted, #aab5a8); font-size: 11px; line-height: 1.5; }
+.movie-site .connected-story-items { display: flex; align-items: stretch; gap: 8px; margin-top: 12px; overflow-x: auto; padding: 2px 1px 7px; scrollbar-width: thin; }
+.movie-site .connected-story-item { display: flex; flex: 0 0 190px; min-width: 0; gap: 9px; align-items: center; padding: 8px; text-align: left; border-radius: 12px; border: 1px solid rgba(143,171,112,.17); background: rgba(255,255,255,.035); color: var(--fx-text, #edf2e7); cursor: pointer; transition: background .18s ease,border-color .18s ease,transform .18s ease; }
+.movie-site .connected-story-item:hover { transform: translateY(-1px); border-color: rgba(143,171,112,.42); background: rgba(104,139,82,.14); }
+.movie-site .connected-story-item.is-current { border-color: rgba(169,195,132,.58); background: rgba(104,139,82,.20); }
+.movie-site .connected-story-poster { display: grid; flex: 0 0 42px; width: 42px; aspect-ratio: 2/3; place-items: center; overflow: hidden; border-radius: 6px; background: rgba(112,143,84,.20); color: #dce8d2; font-size: 10px; font-weight: 800; }
+.movie-site .connected-story-poster img { width: 100%; height: 100%; object-fit: cover; }
+.movie-site .connected-story-copy { display: grid; min-width: 0; gap: 3px; }
+.movie-site .connected-story-copy small { color: var(--fx-muted, #aab5a8); font-size: 9px; line-height: 1.25; }
+.movie-site .connected-story-copy strong { color: var(--fx-text, #edf2e7); font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
+.movie-site .connected-story-arrow { align-self: center; flex: 0 0 auto; color: #9eb47b; font-size: 16px; font-weight: 800; }
+:root[data-theme="light"] .movie-site .connected-stories-intro { color: #60715e; }
+:root[data-theme="light"] .movie-site .connected-story-group { border-color: rgba(85,119,71,.17); background: linear-gradient(145deg,#ffffff 0%,#f3f7ef 54%,#e8f0e3 100%); box-shadow: 0 5px 16px rgba(54,85,49,.045); }
+:root[data-theme="light"] .movie-site .connected-story-heading h3 { color: #233e29; }
+:root[data-theme="light"] .movie-site .connected-story-heading p { color: #60715e; }
+:root[data-theme="light"] .movie-site .connected-story-item { color: #29452d; border-color: rgba(85,119,71,.16); background: rgba(255,255,255,.72); }
+:root[data-theme="light"] .movie-site .connected-story-item:hover { border-color: rgba(85,119,71,.38); background: #eaf2e5; }
+:root[data-theme="light"] .movie-site .connected-story-item.is-current { border-color: rgba(85,119,71,.48); background: #dce9d6; }
+:root[data-theme="light"] .movie-site .connected-story-poster { background: #dce9d6; color: #355c36; }
+:root[data-theme="light"] .movie-site .connected-story-copy small { color: #687b65; }
+:root[data-theme="light"] .movie-site .connected-story-copy strong { color: #29452d; }
+:root[data-theme="light"] .movie-site .connected-story-arrow { color: #557747; }
+@media(max-width:600px) {
+  .movie-site .connected-story-group { padding: 12px; }
+  .movie-site .connected-story-item { flex-basis: 170px; }
+}
