@@ -18913,3 +18913,266 @@
   .movie-site .connected-story-group { padding: 12px; }
   .movie-site .connected-story-item { flex-basis: 170px; }
 }
+
+
+/* Connected-story roadmap repair.
+   This board shares the legacy .rm-board/.rm-head classes; isolate it from
+   the numbered watch roadmap and hard-bound poster media so global detail
+   poster rules cannot expand thumbnails into full-size artwork. */
+.movie-site .connected-stories-board.rm-board {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 22px 0 0;
+  padding: clamp(14px, 2vw, 20px);
+  border: 1px solid color-mix(in srgb, var(--fx-muted) 16%, transparent);
+  border-radius: 20px;
+  background: var(--fx-surface);
+  color: var(--fx-text);
+  box-shadow: var(--fx-shadow-sm);
+}
+.movie-site .connected-stories-board .rm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.movie-site .connected-stories-board .rm-head-copy {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.movie-site .connected-stories-board .rm-head h2 {
+  margin: 0;
+  color: var(--fx-text);
+  font-size: clamp(19px, 2.2vw, 25px);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  overflow-wrap: normal;
+}
+.movie-site .connected-stories-board .connected-stories-intro {
+  max-width: 660px;
+  margin: 7px 0 0;
+  color: var(--fx-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.movie-site .connected-stories-board .connected-story-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 16px;
+}
+.movie-site .connected-stories-board .connected-story-group {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--fx-muted) 17%, transparent);
+  border-radius: 15px;
+  background: var(--fx-surface-2);
+}
+.movie-site .connected-stories-board .connected-story-heading h3 {
+  margin: 0;
+  color: var(--fx-text);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 800;
+}
+.movie-site .connected-stories-board .connected-story-heading p {
+  max-width: 720px;
+  margin: 5px 0 0;
+  color: var(--fx-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.movie-site .connected-stories-board .connected-story-items {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 1px 8px;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+.movie-site .connected-stories-board .connected-story-item {
+  box-sizing: border-box;
+  display: flex !important;
+  flex: 0 0 190px !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-start;
+  width: 190px !important;
+  min-width: 190px !important;
+  max-width: 190px !important;
+  min-height: 80px;
+  height: auto;
+  gap: 9px;
+  padding: 8px;
+  white-space: normal;
+  text-align: left;
+  color: var(--fx-text);
+  border: 1px solid color-mix(in srgb, var(--fx-muted) 20%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fx-surface) 88%, var(--fx-surface-3));
+  box-shadow: none;
+}
+.movie-site .connected-stories-board .connected-story-poster {
+  box-sizing: border-box;
+  display: grid !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 63px !important;
+  min-height: 63px !important;
+  max-height: 63px !important;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  place-items: center;
+  position: relative;
+  border-radius: 6px;
+  background: var(--fx-surface-3);
+}
+.movie-site .connected-stories-board .connected-story-poster img {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  flex: none !important;
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 63px !important;
+  min-height: 63px !important;
+  max-height: 63px !important;
+  margin: 0 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  transform: none !important;
+}
+.movie-site .connected-stories-board .connected-story-copy {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 3px;
+  overflow: hidden;
+}
+.movie-site .connected-stories-board .connected-story-copy small {
+  color: var(--fx-muted);
+  font-size: 9px;
+  line-height: 1.25;
+}
+.movie-site .connected-stories-board .connected-story-copy strong {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fx-text);
+  font-size: 11px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.movie-site .connected-stories-board .connected-story-arrow {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--fx-muted);
+  font-size: 16px;
+}
+.movie-site .connected-stories-board .connected-story-item:hover {
+  border-color: color-mix(in srgb, var(--fx-accent) 42%, var(--fx-muted));
+  background: var(--fx-surface-3);
+  transform: translateY(-1px);
+}
+.movie-site .connected-stories-board .connected-story-item.is-current {
+  border-color: color-mix(in srgb, var(--fx-accent) 62%, var(--fx-muted));
+  background: color-mix(in srgb, var(--fx-accent) 13%, var(--fx-surface));
+}
+.movie-site .connected-stories-board .connected-stories-count {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--fx-accent);
+  font-size: 11px;
+  font-weight: 800;
+}
+:root[data-theme="dark"] .movie-site .connected-stories-board .connected-story-group {
+  border-color: rgba(142, 173, 113, .22);
+  background: linear-gradient(145deg, rgba(35, 53, 39, .58), rgba(18, 27, 22, .82));
+}
+:root[data-theme="dark"] .movie-site .connected-stories-board .connected-story-item {
+  border-color: rgba(142, 173, 113, .2);
+  background: rgba(255, 255, 255, .045);
+  color: #edf3e8;
+}
+:root[data-theme="dark"] .movie-site .connected-stories-board .connected-story-item:hover {
+  border-color: rgba(169, 195, 132, .48);
+  background: rgba(104, 139, 82, .18);
+}
+:root[data-theme="dark"] .movie-site .connected-stories-board .connected-story-item.is-current {
+  border-color: rgba(169, 195, 132, .62);
+  background: rgba(104, 139, 82, .24);
+}
+:root[data-theme="dark"] .movie-site .connected-stories-board .connected-story-poster {
+  background: rgba(112, 143, 84, .22);
+  color: #dce8d2;
+}
+:root[data-theme="light"] .movie-site .connected-stories-board .connected-story-group {
+  border-color: rgba(85, 119, 71, .18);
+  background: linear-gradient(145deg, #fff 0%, #f6f8f3 100%);
+}
+:root[data-theme="light"] .movie-site .connected-stories-board .connected-story-item {
+  border-color: rgba(85, 119, 71, .18);
+  background: #fff;
+  color: #243b29;
+}
+:root[data-theme="light"] .movie-site .connected-stories-board .connected-story-item:hover {
+  background: #edf3e9;
+}
+:root[data-theme="light"] .movie-site .connected-stories-board .connected-story-item.is-current {
+  background: #e1ebdc;
+}
+:root[data-theme="light"] .movie-site .connected-stories-board .connected-story-poster {
+  background: #e1ebdc;
+  color: #355c36;
+}
+@media (max-width: 600px) {
+  .movie-site .connected-stories-board.rm-board { padding: 14px; }
+  .movie-site .connected-stories-board .connected-story-group { padding: 12px; }
+  .movie-site .connected-stories-board .connected-story-item {
+    flex-basis: 176px !important;
+    width: 176px !important;
+    min-width: 176px !important;
+    max-width: 176px !important;
+  }
+}
+
+/* Keep MCU detail controls on the current emerald theme in dark mode too.
+   The selectors are intentionally limited to detail controls, not global
+   buttons, so unrelated pages and universes retain their own palettes. */
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-actions-row > .detail-trailer,
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-actions-row > .detail-download,
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-actions-row > .detail-snap,
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-progress-actions > button,
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-download-row > button {
+  color: #e3ecd9 !important;
+  border: 1px solid rgba(142, 173, 113, .28) !important;
+  background: linear-gradient(145deg, rgba(48, 68, 49, .9), rgba(23, 35, 27, .96)) !important;
+  box-shadow: inset 0 1px 0 rgba(237, 246, 218, .08), 0 5px 16px rgba(0, 0, 0, .2) !important;
+}
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-actions-row > .detail-trailer:hover,
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-actions-row > .detail-download:hover,
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-actions-row > .detail-snap:hover,
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-progress-actions > button:hover,
+:root[data-theme="dark"] .movie-site:not(.universe-dc) .detail-download-row > button:hover {
+  background: linear-gradient(145deg, rgba(62, 88, 60, .96), rgba(29, 47, 34, .98)) !important;
+  border-color: rgba(169, 195, 132, .48) !important;
+}
