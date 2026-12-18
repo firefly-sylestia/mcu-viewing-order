@@ -347,7 +347,7 @@ export default function WatchTogether({ item, tmdbId, mediaType, season = 1, epi
     season: Number(selectedMedia?.season || season || 1),
     episode: Number(selectedMedia?.epStart || selectedMedia?.episode || episode || 1),
     accent: selectedMedia?.accent || defaultAccent,
-  }), [selectedMedia, tmdbId, mediaType, season, episode]);
+  }), [selectedMedia, tmdbId, mediaType, season, episode, defaultAccent]);
   useEffect(() => { const term=mediaQuery.trim(); if(term.length<2){setTmdbMediaItems([]);setTmdbSearchLoading(false);return undefined;} let active=true;
     const timer=window.setTimeout(async()=>{setTmdbSearchLoading(true);try{const response=await fetch(apiUrl('/api/tmdb/search?q='+encodeURIComponent(term)));const data=await response.json();if(!response.ok)throw new Error(data.error||'TMDB search failed.');
       if(active)setTmdbMediaItems((data.results||[]).map(result=>({id:'tmdb-'+result.type+'-'+result.id,tmdbId:result.id,title:result.title,type:result.type==='tv'?'series':'film',mediaType:result.type,poster:result.poster,year:result.year,accent:defaultAccent,overview:result.overview,rating:result.rating})));
