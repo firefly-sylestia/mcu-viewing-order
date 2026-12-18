@@ -2517,7 +2517,6 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
   const [externalDetailsLoading, setExternalDetailsLoading] = useState(false);
   const [downloadWarningOpen, setDownloadWarningOpen] = useState(false);
   const detailDownloadUrl = buildDownloadUrl({ mediaType: item.type === 'series' ? 'tv' : 'movie', tmdbId: item.tmdbId, season: item.season || 1, episode: item.epStart || 1 });
-  const grabStartRef = useRef(null);
   useEffect(() => {
     let cancelled = false;
     const mediaType = item.mediaType || (item.type === 'series' || item.type === 'tv' ? 'tv' : 'movie');
@@ -2579,22 +2578,6 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
       .finally(() => { if (!cancelled) setEpisodesLoading(false); });
     return () => { cancelled = true; };
   }, [item.id, item.tmdbId, item.type, item.season, item.epStart, item.epEnd]);
-  React.useEffect(() => {
-    const finish = (event) => {
-      const start = grabStartRef.current;
-      if (!start) return;
-      grabStartRef.current = null;
-      start.modal?.classList.remove('is-dragging');
-      start.modal?.style.setProperty('--sheet-drag', '0px');
-      if (event.type === 'pointerup' && start.delta > 96) onClose();
-    };
-    document.addEventListener('pointerup', finish);
-    document.addEventListener('pointercancel', finish);
-    return () => {
-      document.removeEventListener('pointerup', finish);
-      document.removeEventListener('pointercancel', finish);
-    };
-  }, [onClose]);
   // Spoilers stop shouting once the prerequisite is already watched.
   const prereqWatched = useMemo(() => {
     if (!guidance || !Array.isArray(activeItems) || !activeItems.length) return false;
@@ -2819,8 +2802,8 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
 
   const itemRoadmap = useMemo(() => getRoadmap(item, activeItems), [activeItems, item]);
 
-  return <div className={`detail-overlay${item.external?' is-fullscreen-detail':''}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <article role="dialog" aria-modal="true" aria-labelledby="detail-title" style={{ '--accent': item.accent }} className={`detail-modal${item.external?' is-fullscreen-detail-modal':''}`}>
+  return <div className="detail-overlay is-fullscreen-detail" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <article role="dialog" aria-modal="true" aria-labelledby="detail-title" style={{ '--accent': item.accent }} className="detail-modal is-fullscreen-detail-modal">
       {item.poster && <div className="detail-bg" aria-hidden="true"><img className="detail-backdrop" src={item.poster} alt="" width="300" height="450" decoding="async" /><div className="detail-backdrop-shade" /></div>}
       <div className="detail-modal-scroll" ref={modalRef}>
       <div className="detail-close-dock">
