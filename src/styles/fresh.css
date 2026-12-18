@@ -19716,3 +19716,40 @@
 :root[data-theme="light"] .detail-status-menu .status-option:hover,
 :root[data-theme="light"] .detail-status-menu .status-option.active { background:rgba(93,132,76,.12) !important; }
 @media(max-width:600px) { :root .detail-status-menu { width:min(252px,calc(100vw - 24px)); } }
+
+/* Detail-page watch status: restrained selector and compact 2x2 choice panel. */
+:root .detail-progress-actions .detail-status-select { flex:0 0 auto; min-width:0; }
+:root .detail-progress-actions .detail-status-select .status-trigger {
+ display:inline-flex !important; align-items:center; gap:8px; min-height:34px !important;
+ padding:0 5px !important; border:0 !important; border-radius:0 !important;
+ background:transparent !important; box-shadow:none !important; color:var(--text,inherit) !important;
+ font-size:11px !important; font-weight:650 !important; letter-spacing:.005em;
+}
+:root .detail-progress-actions .detail-status-select .status-trigger:hover { background:transparent !important; opacity:.82; }
+:root .detail-progress-actions .detail-status-select .status-dot { width:7px !important; height:7px !important; flex:0 0 7px; border-radius:50%; box-shadow:none !important; }
+:root .detail-progress-actions .detail-status-select .status-chevron { width:12px; height:12px; opacity:.48; }
+:root .detail-status-menu {
+ display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px !important;
+ padding:7px !important; border:1px solid rgba(132,145,126,.22) !important; border-radius:13px !important;
+ background:rgba(25,31,27,.94) !important; color:#edf2e9 !important;
+ box-shadow:0 14px 38px rgba(0,0,0,.28) !important; backdrop-filter:blur(22px) saturate(145%);
+ -webkit-backdrop-filter:blur(22px) saturate(145%);
+}
+:root .detail-status-menu .status-option {
+ display:flex !important; min-width:0; min-height:39px !important; align-items:center; gap:7px !important;
+ padding:7px 8px !important; border:0 !important; border-radius:8px !important;
+ background:transparent !important; color:inherit !important; box-shadow:none !important;
+}
+:root .detail-status-menu .status-option:hover,
+:root .detail-status-menu .status-option.active { background:rgba(151,177,127,.16) !important; }
+:root .detail-status-menu .status-option-icon { width:14px !important; height:14px !important; opacity:.82; }
+:root .detail-status-menu .status-option-label { font-size:10px !important; font-weight:650 !important; white-space:nowrap; }
+:root .detail-status-menu .status-option small { display:none !important; }
+:root[data-theme="light"] .detail-progress-actions .detail-status-select .status-trigger { color:#344153 !important; }
+:root[data-theme="light"] .detail-status-menu {
+ background:rgba(250,252,248,.96) !important; color:#263326 !important;
+ border-color:rgba(70,91,66,.17) !important; box-shadow:0 14px 36px rgba(38,54,36,.14) !important;
+}
+:root[data-theme="light"] .detail-status-menu .status-option:hover,
+:root[data-theme="light"] .detail-status-menu .status-option.active { background:rgba(93,132,76,.12) !important; }
+@media(max-width:600px) { :root .detail-status-menu { width:min(252px,calc(100vw - 24px)); } }
