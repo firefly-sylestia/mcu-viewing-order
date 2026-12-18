@@ -2623,228 +2623,191 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     if (snapping) return;
     setSnapping(true);
     setSnapError(null);
+    let posterUrl = null;
     try {
-      const scale = 2;
-      const W = 1000, H = 560, R = 28, pad = 44, gap = 40;
-      const posterW = 272, posterH = 408;
+      const W = 1080, H = 1350, scale = 2;
       const light = document.documentElement.getAttribute('data-theme') === 'light';
-      const ink = light ? '#10141b' : '#ffffff';
-      const muted = light ? '#54606f' : '#a7b1c0';
-      const surface = light ? '#ffffff' : '#0d1015';
-      const tile = light ? 'rgba(16, 24, 40, .05)' : 'rgba(255, 255, 255, .05)';
-      const accent = light ? (item.accent || '#da1e37') : lightenHex(item.accent || '#da1e37', 0.72);
-
+      const accent = item.accent || '#d6a45b';
+      const ink = '#ffffff';
+      const muted = 'rgba(255,255,255,.76)';
       let poster = null;
       if (item.poster) {
         try {
-          const resp = await fetch(item.poster);
-          if (resp.ok) {
-            const blobUrl = URL.createObjectURL(await resp.blob());
-            poster = await new Promise((resolve) => {
-              const img = new Image();
-              img.onload = () => resolve(img);
-              img.onerror = () => resolve(null);
-              img.src = blobUrl;
+          const response = await fetch(item.poster, { mode: 'cors' });
+          if (response.ok) {
+            posterUrl = URL.createObjectURL(await response.blob());
+            poster = await new Promise(resolve => {
+              const image = new Image();
+              image.onload = () => resolve(image);
+              image.onerror = () => resolve(null);
+              image.src = posterUrl;
             });
-            URL.revokeObjectURL(blobUrl);
           }
-        } catch { /* poster is optional */ }
+        } catch { /* Cross-origin artwork is optional; the card still renders. */ }
       }
 
       const canvas = document.createElement('canvas');
       canvas.width = W * scale;
       canvas.height = H * scale;
       const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
       ctx.scale(scale, scale);
-
-      // Base card, then the same blurred poster backdrop the dialog uses.
-      ctx.fillStyle = surface;
-      ctx.beginPath(); ctx.roundRect(0, 0, W, H, R); ctx.fill();
-      ctx.save();
-      ctx.beginPath(); ctx.roundRect(0, 0, W, H, R); ctx.clip();
-      if (poster) {
-        const iw = poster.naturalWidth || poster.width, ih = poster.naturalHeight || poster.height;
-        const ratio = Math.max((W * 1.25) / iw, (H * 1.25) / ih);
-        const dw = iw * ratio, dh = ih * ratio;
-        ctx.globalAlpha = light ? 0.3 : 0.55;
-        if ('filter' in ctx) ctx.filter = 'blur(46px) saturate(1.9) brightness(.92)';
-        ctx.drawImage(poster, (W - dw) / 2, (H - dh) / 2 - H * 0.1, dw, dh);
-        if ('filter' in ctx) ctx.filter = 'none';
-        ctx.globalAlpha = 1;
-      }
-      const shade = ctx.createLinearGradient(W * 0.32, 0, W, H);
-      if (light) {
-        shade.addColorStop(0, 'rgba(255, 255, 255, .93)');
-        shade.addColorStop(0.55, 'rgba(255, 255, 255, .955)');
-        shade.addColorStop(1, 'rgba(255, 255, 255, .985)');
-      } else {
-        shade.addColorStop(0, 'rgba(13, 16, 21, .86)');
-        shade.addColorStop(0.5, 'rgba(13, 16, 21, .93)');
-        shade.addColorStop(1, 'rgba(13, 16, 21, .975)');
-      }
-      ctx.fillStyle = shade;
-      ctx.fillRect(0, 0, W, H);
-      ctx.restore();
-
-      // Poster, matching the dialog's rounded poster block.
-      const px = pad, py = pad;
-      ctx.save();
-      ctx.beginPath(); ctx.roundRect(px, py, posterW, posterH, 20); ctx.clip();
-      if (poster) {
-        const iw = poster.naturalWidth || poster.width, ih = poster.naturalHeight || poster.height;
-        const ratio = Math.max(posterW / iw, posterH / ih);
-        const sw = posterW / ratio, sh = posterH / ratio;
-        ctx.drawImage(poster, (iw - sw) / 2, (ih - sh) / 2, sw, sh, px, py, posterW, posterH);
-      } else {
-        ctx.fillStyle = tile;
-        ctx.fillRect(px, py, posterW, posterH);
-      }
-      ctx.restore();
-
-      const cx = px + posterW + gap;
-      const cw = W - pad - cx;
-      const wrap = (text, font, maxWidth, maxLines) => {
+      const rounded = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      };
+      const cover = (image, x, y, w, h) => {
+        const iw = image.naturalWidth || image.width;
+        const ih = image.naturalHeight || image.height;
+        const ratio = Math.max(w / iw, h / ih);
+        const sw = w / ratio, sh = h / ratio;
+        ctx.drawImage(image, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
+      };
+      const fitText = (text, font, maxWidth, maxLines = 2) => {
         ctx.font = font;
-        const words = String(text).split(/\s+/).filter(Boolean);
+        const words = String(text || '').trim().split(/\s+/).filter(Boolean);
         const lines = [];
         let line = '';
         for (const word of words) {
-          const attempt = line ? `${line} ${word}` : word;
-          if (ctx.measureText(attempt).width <= maxWidth) { line = attempt; continue; }
-          if (line) lines.push(line);
-          line = word;
-          if (lines.length === maxLines) break;
+          const candidate = line ? line + ' ' + word : word;
+          if (ctx.measureText(candidate).width <= maxWidth) line = candidate;
+          else {
+            if (line) lines.push(line);
+            line = word;
+            if (lines.length >= maxLines) break;
+          }
         }
         if (line && lines.length < maxLines) lines.push(line);
-        if (lines.length === maxLines) {
+        if (lines.length === maxLines && words.length && lines.join(' ').length < String(text || '').trim().length) {
           let last = lines[maxLines - 1];
-          while (last.length > 1 && ctx.measureText(`${last}…`).width > maxWidth) last = last.slice(0, -1);
-          lines[maxLines - 1] = `${last.trim()}…`;
+          while (last && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+          lines[maxLines - 1] = last.trimEnd() + '…';
         }
         return lines;
       };
+      const universeLabel = item.external
+        ? ({ anime:'ANIME', hollywood:'HOLLYWOOD', marvel:'MARVEL', dc:'DC', sony:'SONY', xmen:'X-MEN' }[item.category] || 'COMING SOON')
+        : item.universe === 'marvel' ? 'MARVEL CINEMATIC UNIVERSE'
+        : item.universe === 'xmen' ? 'X-MEN UNIVERSE'
+        : item.universe === 'sony' ? 'SONY SPIDER-MAN UNIVERSE' : 'DC UNIVERSE';
+      const chapter = item.external ? (item.source === 'anilist' ? 'ANIME COLLECTION' : 'FEATURED TITLE') : 'THE SAGA · ' + String(item.order || item.id).padStart(2, '0');
 
-      const universeLabel = item.external ? ({anime:'Anime',hollywood:'Hollywood',marvel:'Marvel',dc:'DC',sony:'Sony',xmen:'X-Men'}[item.category] || 'Upcoming release') : item.universe === 'marvel' ? 'Marvel Cinematic Universe' : item.universe === 'xmen' ? 'X-Men Universe' : item.universe === 'sony' ? 'Sony Spider-Man Universe' : 'DC Universe';
-      const chapter = `#${String(item.order || item.id).padStart(2, '0')}`;
-
-      let y = py + 16;
-      ctx.font = '800 10.5px Inter, sans-serif';
-      ctx.fillStyle = light ? '#3b4553' : '#c3ccd8';
-      ctx.fillText(universeLabel.toUpperCase(), cx, y);
-      const chapterWidth = ctx.measureText(chapter).width;
-      ctx.fillStyle = accent;
-      ctx.fillText(chapter, W - pad - chapterWidth, y);
-      y += 16;
-
-      let titleSize = 54;
-      const titleFont = (size) => `900 ${size}px Inter, sans-serif`;
-      while (titleSize > 28) {
-        ctx.font = titleFont(titleSize);
-        const lines = wrap(item.title || '', titleFont(titleSize), cw, 2);
-        if (lines.length < 2 && ctx.measureText(item.title || '').width <= cw) break;
-        if (lines.length === 2 && ctx.measureText(lines[1].replace('…', '')).width < cw * 0.92) break;
-        titleSize -= 2;
+      // Full-bleed artwork atmosphere, with the same restrained cinematic blur used by the site.
+      ctx.fillStyle = '#090d14';
+      ctx.fillRect(0, 0, W, H);
+      if (poster) {
+        ctx.save();
+        ctx.globalAlpha = light ? .34 : .52;
+        if ('filter' in ctx) ctx.filter = 'blur(64px) saturate(1.45) brightness(.72)';
+        cover(poster, -90, -90, W + 180, H + 180);
+        ctx.restore();
       }
-      ctx.font = titleFont(titleSize);
+      const atmosphere = ctx.createLinearGradient(0, 0, 0, H);
+      atmosphere.addColorStop(0, 'rgba(5,9,15,.42)');
+      atmosphere.addColorStop(.38, 'rgba(5,9,15,.35)');
+      atmosphere.addColorStop(.68, 'rgba(5,9,15,.88)');
+      atmosphere.addColorStop(1, 'rgba(5,9,15,.98)');
+      ctx.fillStyle = atmosphere;
+      ctx.fillRect(0, 0, W, H);
+
+      // Fine frame and quiet brand line.
+      ctx.strokeStyle = 'rgba(255,255,255,.18)';
+      ctx.lineWidth = 2;
+      rounded(28, 28, W - 56, H - 56, 30);
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      rounded(76, 78, 54, 6, 3);
+      ctx.fill();
+
+      ctx.font = '800 22px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,.88)';
+      ctx.fillText('INCursion', 76, 132);
+      ctx.font = '700 17px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,.68)';
+      const labelWidth = ctx.measureText(universeLabel).width;
+      ctx.fillText(universeLabel, W - 76 - labelWidth, 132);
+
+      // Artwork is the hero: no competing info tiles or crowded rating strips.
+      const posterBox = { x: 218, y: 184, w: 644, h: 790 };
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.42)';
+      ctx.shadowBlur = 48;
+      ctx.shadowOffsetY = 24;
+      rounded(posterBox.x, posterBox.y, posterBox.w, posterBox.h, 22);
+      ctx.fillStyle = 'rgba(255,255,255,.08)';
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      rounded(posterBox.x, posterBox.y, posterBox.w, posterBox.h, 22);
+      ctx.clip();
+      if (poster) cover(poster, posterBox.x, posterBox.y, posterBox.w, posterBox.h);
+      else {
+        const fallback = ctx.createLinearGradient(posterBox.x, posterBox.y, posterBox.x + posterBox.w, posterBox.y + posterBox.h);
+        fallback.addColorStop(0, '#27384a');
+        fallback.addColorStop(1, '#111923');
+        ctx.fillStyle = fallback;
+        ctx.fillRect(posterBox.x, posterBox.y, posterBox.w, posterBox.h);
+        ctx.fillStyle = 'rgba(255,255,255,.8)';
+        ctx.font = '800 34px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.title || 'FEATURED TITLE', W / 2, posterBox.y + posterBox.h / 2);
+        ctx.textAlign = 'left';
+      }
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,255,255,.32)';
+      ctx.lineWidth = 2;
+      rounded(posterBox.x, posterBox.y, posterBox.w, posterBox.h, 22);
+      ctx.stroke();
+
+      // Editorial information block with deliberate hierarchy and generous spacing.
+      const infoTop = 1030;
+      ctx.fillStyle = accent;
+      ctx.font = '800 17px Inter, sans-serif';
+      ctx.fillText(chapter.toUpperCase(), 76, infoTop);
+      const title = item.title || 'Untitled';
+      let titleSize = 66;
+      let titleLines;
+      do {
+        titleLines = fitText(title, `900 ${titleSize}px Inter, sans-serif`, W - 152, 2);
+        if (titleLines.length <= 2 && titleSize <= 66) break;
+        titleSize -= 3;
+      } while (titleSize > 38);
+      ctx.font = `900 ${titleSize}px Inter, sans-serif`;
       ctx.fillStyle = ink;
-      const titleLines = wrap(item.title || '', titleFont(titleSize), cw, 2);
-      titleLines.forEach((line, index) => {
-        y += titleSize * (index === 0 ? 0.92 : 1.04);
-        ctx.fillText(line, cx, y);
-      });
-      y += 26;
+      titleLines.forEach((line, index) => ctx.fillText(line, 76, infoTop + 82 + index * (titleSize + 5)));
 
-      ctx.font = '600 13px Inter, sans-serif';
+      const metaBits = [item.year, runtimeLabel(item.runtime, item.type), item.type === 'series' || item.type === 'tv' ? 'Series' : item.type === 'special' ? 'Special' : item.type === 'short' ? 'One-Shot' : 'Film', item.phase ? `Phase ${item.phase}` : null].filter(Boolean);
+      const metaY = infoTop + 82 + titleLines.length * (titleSize + 5) + 18;
+      ctx.font = '600 23px Inter, sans-serif';
       ctx.fillStyle = muted;
-      const metaBits = [item.year, runtimeLabel(item.runtime, item.type), item.type === 'special' ? 'Special' : item.type === 'short' ? 'One-Shot' : item.type === 'series' ? 'Series' : 'Film'];
-      if (item.phase) metaBits.push(`Phase ${item.phase}`);
-      const meta = wrap(metaBits.filter(Boolean).join('  ·  '), '600 13px Inter, sans-serif', cw, 1)[0] || '';
-      ctx.fillText(meta, cx, y);
+      ctx.fillText(metaBits.join('   ·   '), 78, metaY);
 
-      const ratings = [
-        item.rating && { value: Number(item.rating).toFixed(1), label: 'TMDB', color: '#f2c94c' },
-        item.imdbRating && { value: item.imdbRating, label: 'IMDb', color: '#f5c518' },
-        item.tomatoRating && { value: item.tomatoRating, label: 'Tomato', color: getTomatoTier(item.tomatoRating).cls === 'rotten' ? '#4ade80' : '#e74c3c' },
-        item.metaRating && { value: String(parseInt(item.metaRating)), label: 'Meta', color: '#f59e0b' },
-      ].filter(Boolean);
-      if (ratings.length) {
-        y += 24;
-        let rx = cx;
-        for (const rating of ratings) {
-          ctx.font = '700 13px Inter, sans-serif';
-          const valueWidth = ctx.measureText(rating.value).width;
-          ctx.font = '600 10.5px Inter, sans-serif';
-          const labelWidth = ctx.measureText(rating.label.toUpperCase()).width;
-          const width = valueWidth + 5 + labelWidth;
-          if (rx + width > cx + cw) break;
-          ctx.font = '700 13px Inter, sans-serif';
-          ctx.fillStyle = rating.color;
-          ctx.fillText(rating.value, rx, y);
-          ctx.font = '600 10.5px Inter, sans-serif';
-          ctx.fillStyle = muted;
-          ctx.fillText(rating.label.toUpperCase(), rx + valueWidth + 5, y - 1);
-          rx += width + 18;
-        }
-      }
-
-      const factsHeight = 68;
-      const factsTop = H - pad - 26 - 12 - factsHeight;
-      y += 14;
-      const desc = item.desc || `Follow ${item.title} in the complete ${universeLabel} viewing order.`;
-      const descFont = '400 13.5px Inter, sans-serif';
-      const descLineHeight = 22;
-      const descLines = Math.max(1, Math.floor((factsTop - 14 - y) / descLineHeight));
-      ctx.font = descFont;
-      ctx.fillStyle = muted;
-      wrap(desc, descFont, cw, descLines).forEach((line) => {
-        y += descLineHeight;
-        ctx.fillText(line, cx, y);
-      });
-
-      const facts = [
-        { label: 'PHASE', value: item.phase ? `Phase ${item.phase}` : '—' },
-        { label: 'STATUS', value: STATUS_LABELS[item.userStatus] || 'Unwatched' },
-        { label: 'ORDER', value: `#${String(item.order || item.id).padStart(2, '0')} in the saga` },
-      ];
-      const factW = (cw - 16) / 3;
-      facts.forEach((fact, index) => {
-        const fx = cx + index * (factW + 8);
-        ctx.fillStyle = tile;
-        ctx.beginPath(); ctx.roundRect(fx, factsTop, factW, factsHeight, 14); ctx.fill();
-        ctx.fillStyle = light ? '#7c8698' : '#8690a0';
-        ctx.font = '700 9px Inter, sans-serif';
-        ctx.fillText(fact.label, fx + 12, factsTop + 22);
-        ctx.fillStyle = ink;
-        ctx.font = '800 12.5px Inter, sans-serif';
-        ctx.fillText(wrap(fact.value, '800 12.5px Inter, sans-serif', factW - 24, 1)[0], fx + 12, factsTop + 44);
-      });
-
-      const footY = H - pad;
-      ctx.strokeStyle = light ? 'rgba(16, 24, 40, .1)' : 'rgba(255, 255, 255, .08)';
+      const lineY = 1252;
+      ctx.strokeStyle = 'rgba(255,255,255,.22)';
       ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(pad, footY - 26); ctx.lineTo(W - pad, footY - 26); ctx.stroke();
-      ctx.font = '700 10.5px Inter, sans-serif';
-      ctx.fillStyle = light ? '#7c8698' : '#7d8794';
-      ctx.fillText(`${universeLabel.replace(/ .*/, '')} viewing order · ${item.year || ''}`.trim(), pad, footY - 6);
+      ctx.beginPath(); ctx.moveTo(76, lineY); ctx.lineTo(W - 76, lineY); ctx.stroke();
+      ctx.font = '700 16px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,.66)';
+      ctx.fillText('YOUR UNIVERSE. YOUR VIEWING JOURNEY.', 76, 1292);
       ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.arc(W - pad - 4, footY - 10, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W - 82, 1286, 6, 0, Math.PI * 2); ctx.fill();
 
-      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-      if (blob) {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${slugifyPosterName(item.title)}-card.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      }
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Image export failed');
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${slugifyPosterName(item.title)}-snap.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
       console.error('Snap failed:', err);
       setSnapError('Failed');
       setTimeout(() => setSnapError(null), 2500);
     } finally {
+      if (posterUrl) URL.revokeObjectURL(posterUrl);
       setSnapping(false);
     }
   };
