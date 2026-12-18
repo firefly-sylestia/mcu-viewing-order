@@ -209,15 +209,15 @@ export const SPOILER_GUIDANCE = {
   'Peter’s To-Do List': { label: 'Short placement', note: 'Watch after Spider-Man: Homecoming; it is a short set during Peter’s Homecoming-era story.', watchAfter: 'Spider-Man: Homecoming' },
   'Avengers: Endgame': { label: 'Saga spoiler', note: 'Watch Avengers: Infinity War immediately before this. It continues directly from the Snap cliffhanger.', watchAfter: 'Avengers: Infinity War' },
   'Avengers: Secret Wars': { label: 'Finale prerequisite', note: 'Watch Avengers: Doomsday first; Secret Wars is the concluding chapter of the two-part Avengers event.', watchAfter: 'Avengers: Doomsday' },
-  'Avengers: Infinity War': { label: 'Saga milestone', note: 'This begins the two-part Thanos finale. The earlier Avengers and Guardians films provide important character and Infinity Stone context.', watchAfter: 'Avengers: Age of Ultron' },
+  'Avengers: Infinity War': { label: 'Saga milestone', note: 'This begins the two-part Thanos finale. The earlier Avengers and Guardians films provide important character and Infinity Stone context.', watchTitles: ['Avengers: Age of Ultron', 'Guardians of the Galaxy Vol. 2'], watchAfter: 'Avengers: Age of Ultron' },
   'Spider-Man: Far From Home': { label: 'Endgame aftermath', note: 'Watch Avengers: Endgame first. The story directly follows its world-changing events and deals with their aftermath.', watchAfter: 'Avengers: Endgame' },
   'Spider-Man: No Way Home': { label: 'Multiverse prerequisite', note: 'Watch Far From Home first. For the major legacy reveals, watch the earlier live-action Spider-Man films before this.', watchAfter: 'Spider-Man: Far From Home' },
   'Doctor Strange: Multiverse of Madness': { label: 'Story prerequisite', note: 'Watch WandaVision and Spider-Man: No Way Home first. Both connect directly to major characters and story elements here.', watchAfter: 'WandaVision S1' },
-  'Thor: Love and Thunder': { label: 'Story prerequisite', note: 'Watch Thor: Ragnarok, Avengers: Infinity War, and Avengers: Endgame first. The film continues Thor’s story after those events.', watchAfter: 'Avengers: Endgame' },
-  'Guardians of the Galaxy Vol. 3': { label: 'Emotional prerequisite', note: 'Watch Guardians Vol. 1–2, Infinity War, Endgame, and the Holiday Special first. These establish the Guardians’ relationships and recent history.', watchAfter: 'Guardians Holiday Special' },
-  'The Marvels': { label: 'Character prerequisite', note: 'Watch Captain Marvel, WandaVision, and Ms. Marvel first. Carol Danvers, Monica Rambeau, and Kamala Khan’s stories converge here.', watchAfter: 'Ms. Marvel S1' },
+  'Thor: Love and Thunder': { label: 'Story prerequisite', note: 'Watch Thor: Ragnarok, Avengers: Infinity War, and Avengers: Endgame first. The film continues Thor’s story after those events.', watchTitles: ['Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame'], watchAfter: 'Avengers: Endgame' },
+  'Guardians of the Galaxy Vol. 3': { label: 'Emotional prerequisite', note: 'Watch Guardians Vol. 1–2, Infinity War, Endgame, and the Holiday Special first. These establish the Guardians’ relationships and recent history.', watchTitles: ['Guardians of the Galaxy', 'Guardians of the Galaxy Vol. 2', 'Avengers: Infinity War', 'Avengers: Endgame', 'The Guardians of the Galaxy Holiday Special'], watchAfter: 'The Guardians of the Galaxy Holiday Special' },
+  'The Marvels': { label: 'Character prerequisite', note: 'Watch Captain Marvel, WandaVision, and Ms. Marvel first. Carol Danvers, Monica Rambeau, and Kamala Khan’s stories converge here.', watchTitles: ['Captain Marvel', 'WandaVision S1', 'Ms. Marvel S1'], watchAfter: 'Ms. Marvel S1' },
   'Hawkeye S1': { label: 'Character spoiler', note: 'Watch Avengers: Endgame and Black Widow first; Yelena’s story continues from Black Widow’s post-credit scene.', watchAfter: 'Black Widow' },
-  'Ant-Man & the Wasp: Quantumania': { label: 'Kang introduction', note: 'Watch Ant-Man, Ant-Man & the Wasp, and Avengers: Endgame first. The film introduces a major new Kang storyline.', watchAfter: 'Avengers: Endgame' },
+  'Ant-Man & the Wasp: Quantumania': { label: 'Kang introduction', note: 'Watch Ant-Man, Ant-Man & the Wasp, and Avengers: Endgame first. The film introduces a major new Kang storyline.', watchTitles: ['Ant-Man', 'Ant-Man and the Wasp', 'Avengers: Endgame'], watchAfter: 'Avengers: Endgame' },
   'Deadpool & Wolverine': { label: 'Legacy prerequisite', note: 'For the full experience, watch Deadpool, Deadpool 2, and Logan first. Familiarity with the X-Men film universe adds context to its multiverse story.', watchAfter: 'Deadpool 2' },
   'Iron Man 2': { label: 'Avengers setup', note: 'This is part of the early Avengers buildup and introduces characters and technology that return in The Avengers.', watchAfter: 'Iron Man' },
   'Iron Man 3': { label: 'Avengers aftermath', note: 'Watch The Avengers first. This story follows Tony in the aftermath of the Battle of New York.', watchAfter: 'The Avengers' },
@@ -233,16 +233,59 @@ export const SPOILER_GUIDANCE = {
   'Guardians of the Galaxy Vol. 2': { label: 'Credits setup', note: 'Watch Guardians Vol. 1 first and stay through the credits; several scenes set up later Guardians stories.', watchAfter: 'Guardians of the Galaxy' },
 };
 
+const normalizeGuidanceTitle = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+const GUIDANCE_TITLE_ALIASES = {
+  'civil war': 'Captain America: Civil War',
+  'winter soldier': 'Captain America: The Winter Soldier',
+  'catws': 'Captain America: The Winter Soldier',
+  'infinity war': 'Avengers: Infinity War',
+  'endgame': 'Avengers: Endgame',
+  'age of ultron': 'Avengers: Age of Ultron',
+  'guardians vol 1': 'Guardians of the Galaxy',
+  'guardians vol 2': 'Guardians of the Galaxy Vol. 2',
+  'far from home': 'Spider-Man: Far From Home',
+  'no way home': 'Spider-Man: No Way Home',
+  'wandavision': 'WandaVision S1',
+  'doctor strange in the multiverse of madness': 'Doctor Strange in the Multiverse of Madness',
+  'ant man and the wasp': 'Ant-Man & the Wasp',
+  'ant man films': 'Ant-Man',
+  'avengers': 'The Avengers',
+  'captain america history': 'Captain America: The First Avenger',
+};
+
+const GUIDANCE_GENERIC_PREREQUISITES = /^(none|none standalone.*|none mostly standalone.*|none \(.*|general mcu knowledge.*|all .* films|all phase .*|all previous mcu films|phase .*|avengers movies|guardians films|multiverse concept|previous shield seasons)$/i;
+
+function resolveGuidanceTitles(prereq) {
+  if (!prereq || GUIDANCE_GENERIC_PREREQUISITES.test(String(prereq).trim())) return [];
+  const titles = [];
+  const parts = String(prereq).split(/,|\\band\\b/i).map(part => part.trim()).filter(Boolean);
+  for (const part of parts) {
+    const key = normalizeGuidanceTitle(part);
+    if (!key || GUIDANCE_GENERIC_PREREQUISITES.test(part)) continue;
+    const aliased = GUIDANCE_TITLE_ALIASES[key];
+    const match = RAW.find(entry => normalizeGuidanceTitle(entry.title) === normalizeGuidanceTitle(aliased || part));
+    if (match && !titles.includes(match.title)) titles.push(match.title);
+  }
+  return titles;
+}
+
 export function getTitleGuidance(item) {
   if (!item) return null;
   const specific = SPOILER_GUIDANCE[item.title];
-  if (specific) return specific;
-  if (item.prereq && !/^None( |$)/.test(item.prereq) && item.prereq !== 'General MCU knowledge') {
-    return { label: 'Watch before this', note: `For the intended story context, watch ${item.prereq} first.`, watchAfter: item.prereq };
+  if (specific) {
+    const watchTitles = specific.watchTitles || (specific.watchAfter ? [specific.watchAfter] : []);
+    return { ...specific, watchTitles };
   }
-  return null;
+  const watchTitles = resolveGuidanceTitles(item.prereq);
+  if (!watchTitles.length) return null;
+  return {
+    label: 'Watch before this',
+    note: `For the intended story context, watch ${watchTitles.join(', ')} first.`,
+    watchTitles,
+    watchAfter: watchTitles.join(', '),
+  };
 }
-
 export const MULTIVERSE_BRANCH_TAGS = { main: ['MCU Sacred Timeline'], whatif: ['What If Branch'], legacy: ['Legacy Universe Branch'] };
 
 
