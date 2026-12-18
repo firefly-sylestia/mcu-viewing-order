@@ -19753,3 +19753,162 @@
 :root[data-theme="light"] .detail-status-menu .status-option:hover,
 :root[data-theme="light"] .detail-status-menu .status-option.active { background:rgba(93,132,76,.12) !important; }
 @media(max-width:600px) { :root .detail-status-menu { width:min(252px,calc(100vw - 24px)); } }
+
+
+/* DOOMSDAY / MARVEL — one consistent forest-sage accent in both themes.
+   This is deliberately last so older red universe defaults cannot leak through. */
+:root:has(.movie-site.universe-marvel) {
+  --brand-accent: #8fae78 !important;
+  --theme-accent: #8fae78 !important;
+  --theme-accent-alt: #526b47 !important;
+  --fx-accent: #8fae78 !important;
+  --fx-danger: #8fae78 !important;
+  --accent: #8fae78 !important;
+  --accent-2: #526b47 !important;
+  --accent-glow: rgba(143,174,120,.25) !important;
+  --accent-glow-2: rgba(82,107,71,.20) !important;
+}
+:root:has(.movie-site.universe-marvel) .movie-site.universe-marvel {
+  --brand-accent: #8fae78 !important;
+  --theme-accent: #8fae78 !important;
+  --theme-accent-alt: #526b47 !important;
+  --fx-accent: #8fae78 !important;
+  --fx-danger: #8fae78 !important;
+  --accent: #8fae78 !important;
+  --accent-2: #526b47 !important;
+  --accent-glow: rgba(143,174,120,.25) !important;
+  --accent-glow-2: rgba(82,107,71,.20) !important;
+}
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel {
+  --brand-accent: #8fae78 !important;
+  --theme-accent: #8fae78 !important;
+  --fx-accent: #8fae78 !important;
+  --fx-danger: #8fae78 !important;
+  --accent: #8fae78 !important;
+  --accent-2: #526b47 !important;
+  --accent-glow: rgba(143,174,120,.25) !important;
+  --accent-glow-2: rgba(82,107,71,.20) !important;
+}
+
+/* Universe selectors and analytics hover states previously hard-coded to red. */
+:root:has(.movie-site.universe-marvel) .universe-tabs button[data-universe="marvel"],
+:root:has(.movie-site.universe-marvel) .movie-site .shared-switcher button[data-universe="marvel"] {
+  --uni: #8fae78 !important;
+}
+:root:has(.movie-site.universe-marvel) .movie-site.page-analytics .stats-universe-tabs button[data-universe="marvel"] {
+  --stats-hover: #8fae78 !important;
+}
+
+/* Replace red/danger decorative accents with restrained sage/neutral treatment. */
+:root:has(.movie-site.universe-marvel) .movie-site .list-row[data-state="dropped"]::before {
+  background: linear-gradient(180deg, #9bab8b, #667b58) !important;
+}
+:root:has(.movie-site.universe-marvel) .movie-site .wt-page .wt-room-actions .wt-end-room {
+  color: #a8b89a !important;
+}
+:root:has(.movie-site.universe-marvel) .movie-site .wt-owned-delete {
+  color: #a8b89a !important;
+  background: color-mix(in srgb, #8fae78 12%, var(--fx-surface)) !important;
+  box-shadow: 0 5px 14px rgba(82,107,71,.12) !important;
+}
+:root:has(.movie-site.universe-marvel) .movie-site .journey-inline-error {
+  border-color: color-mix(in srgb, #8fae78 24%, var(--theme-border)) !important;
+  background: color-mix(in srgb, #8fae78 7%, var(--fx-surface)) !important;
+}
+
+/* Controls: green is expressed as soft elevation, never a coloured outline. */
+:root:has(.movie-site.universe-marvel) .movie-site.universe-marvel :is(
+  .bookmark-chip,.list-bookmark,.bookmark-marvel-btn,.watched-chip,.watch-chip,
+  .list-watched,.status-trigger,.status-pill,.list-trailer,.trailer-chip,
+  .header-sort-btn,.header-filter-btn,.header-phase-btn,.pagination button,
+  .wh3-primary,.wh3-card-watch,.search-primary
+) {
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgba(82,107,71,.13), inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+:root:has(.movie-site.universe-marvel) .movie-site.universe-marvel :is(
+  .bookmark-chip.saved,.list-bookmark.saved,
+  .bookmark-marvel-btn[data-bookmarked="true"],
+  .header-sort-btn.active,.header-filter-btn.active,.header-phase-btn.active,
+  .wh3-primary,.wh3-card-watch,.search-primary
+) {
+  color: #f7fff1 !important;
+  background: linear-gradient(135deg, #8fae78, #526b47) !important;
+  border-color: transparent !important;
+  box-shadow: 0 9px 22px rgba(82,107,71,.30), 0 0 26px rgba(143,174,120,.13) !important;
+}
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel :is(
+  .detail-actions-row .detail-watch-now,
+  .detail-progress-actions .detail-bookmark.saved
+) {
+  color: #f7fff1 !important;
+  background: linear-gradient(135deg, #8fae78, #526b47) !important;
+  border-color: transparent !important;
+  box-shadow: 0 9px 24px rgba(82,107,71,.32), 0 0 28px rgba(143,174,120,.14) !important;
+}
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel :is(
+  .detail-actions-row .detail-trailer,.detail-actions-row .detail-download,
+  .detail-progress-actions > button,.detail-progress-actions .status-select,.detail-snap
+) {
+  border-color: rgba(143,174,120,.12) !important;
+  box-shadow: 0 6px 16px rgba(82,107,71,.12), inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+
+/* Viewing roadmap — thicker connector, clean gaps around each numbered node.
+   The opaque node + surface halo masks the rail instead of letting it cross digits. */
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-track {
+  position: relative !important;
+  isolation: isolate !important;
+}
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-track::before {
+  left: 14px !important;
+  top: 18px !important;
+  bottom: 18px !important;
+  width: 3px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(143,174,120,.30), rgba(143,174,120,.78) 48%, rgba(143,174,120,.30)) !important;
+  z-index: 0 !important;
+}
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-step {
+  position: relative !important;
+  z-index: 1 !important;
+}
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-node {
+  left: -1px !important;
+  top: 50% !important;
+  width: 30px !important;
+  height: 30px !important;
+  display: grid !important;
+  place-items: center !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #1b271d !important;
+  color: #c8d9b8 !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+  line-height: 1 !important;
+  z-index: 4 !important;
+  box-shadow: 0 0 0 7px #111a13, 0 7px 16px rgba(0,0,0,.28) !important;
+  isolation: isolate !important;
+}
+:root[data-theme="light"]:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-node {
+  background: #f0f6e9 !important;
+  color: #536d43 !important;
+  box-shadow: 0 0 0 7px #fff, 0 7px 16px rgba(82,107,71,.16) !important;
+}
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-step.is-active .rm-node,
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-step.is-watched .rm-node {
+  background: linear-gradient(145deg, #9fbd83, #607e50) !important;
+  color: #f8fff3 !important;
+  border: 0 !important;
+  box-shadow: 0 0 0 7px #111a13, 0 8px 20px rgba(82,107,71,.34), 0 0 28px rgba(143,174,120,.20) !important;
+}
+:root[data-theme="light"]:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-step.is-active .rm-node,
+:root[data-theme="light"]:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-step.is-watched .rm-node {
+  box-shadow: 0 0 0 7px #fff, 0 8px 20px rgba(82,107,71,.24), 0 0 26px rgba(143,174,120,.16) !important;
+}
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-step.is-active .rm-card {
+  background: color-mix(in srgb, #8fae78 9%, transparent) !important;
+  box-shadow: 0 8px 24px rgba(82,107,71,.13) !important;
+}
