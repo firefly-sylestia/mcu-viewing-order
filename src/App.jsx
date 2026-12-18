@@ -140,6 +140,7 @@ const posterFromManifest = (item, manifest) => {
     // Superman (2025): always use the verified bundled DC one-sheet, never
     // a stale TMDB/OMDb poster URL retained in local metadata.
     5022: '5022-superman-v2.jpg',
+    65: '065-avengers-doomsday-original.jpg',
   }[Number(item?.id)];
   const value = pinned || manifest?.byId?.[String(item.id)] || manifest?.byTitle?.[item.title] || manifest?.[String(item.id)];
   if (!value) return '';
@@ -799,7 +800,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetch(assetUrl('posters/posters.json'), { cache: 'force-cache' })
+    fetch(assetUrl('posters/posters.json?v=20261218-original-doomsday'), { cache: 'reload' })
       .then(response => response.ok ? response.json() : {})
       .then(data => setPosterMap(data || {}))
       .catch(() => setPosterMap({}));
@@ -2204,7 +2205,7 @@ const STATUS_META = {
   dropped: { detail: 'Stopped', icon: X },
 };
 
-function StatusSelect({ item, setStatus, compact = false }) {
+function StatusSelect({ item, setStatus, compact = false, detail = false }) {
   const [open, setOpen] = React.useState(false);
   const [menuRect, setMenuRect] = React.useState(null);
   const ref = useRef(null);
@@ -2217,7 +2218,7 @@ function StatusSelect({ item, setStatus, compact = false }) {
     if (!trigger) return;
     const rect = trigger.getBoundingClientRect();
     const width = Math.min(280, window.innerWidth - 24);
-    const height = 164;
+    const height = detail ? 116 : 164;
     const left = Math.max(12, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 12));
     const below = window.innerHeight - rect.bottom;
     const preferredTop = below >= height + 12 ? rect.bottom + 8 : rect.top - height - 8;
@@ -2253,7 +2254,7 @@ function StatusSelect({ item, setStatus, compact = false }) {
   }, [open, placeMenu]);
 
   const menu = open && menuRect ? createPortal(
-    <div ref={menuRef} className="status-dropdown status-dropdown-portal" style={{ left: menuRect.left, top: menuRect.top, width: menuRect.width, zIndex: 2147483000 }} role="listbox" aria-label={`Set status for ${item.title}`}>
+    <div ref={menuRef} className={`status-dropdown status-dropdown-portal ${detail ? "detail-status-menu" : ""}`} style={{ left: menuRect.left, top: menuRect.top, width: menuRect.width, zIndex: 2147483000 }} role="listbox" aria-label={`Set status for ${item.title}`}>
       {STATUS.map(status => {
         const Icon = STATUS_META[status].icon;
         return <button key={status} className={`status-option ${status} ${item.userStatus === status ? 'active' : ''}`} role="option" aria-selected={item.userStatus === status} onClick={() => { if (status === 'watched') hapticSuccess(); else hapticSelect(); setStatus(item, status); setOpen(false); }}>
@@ -2268,7 +2269,7 @@ function StatusSelect({ item, setStatus, compact = false }) {
   ) : null;
 
   return <>
-    <div className={`status-select ${item.userStatus} ${compact ? 'compact' : ''} ${open ? 'open' : ''}`} ref={ref}>
+    <div className={`status-select ${item.userStatus} ${compact ? 'compact' : ''} ${detail ? 'detail-status-select' : ''} ${open ? 'open' : ''}`} ref={ref}>
       <button ref={triggerRef} className="status-trigger" onClick={() => { hapticTap(); setOpen(value => !value); }} aria-haspopup="listbox" aria-expanded={open}>
         <span className="status-dot" aria-hidden="true" />
         <span className="status-label">{triggerLabel}</span>
@@ -2859,7 +2860,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
                )}
              </section>
            )}
-           <div className="detail-progress-actions">{!item.external&&<StatusSelect item={item} setStatus={setStatus} />}<button className={`detail-bookmark ${item.bookmarked ? 'saved' : ''}`} onClick={() => toggleBookmark(item)} aria-label={item.bookmarked ? 'Remove bookmark' : 'Save title'}><Bookmark size={19} fill={item.bookmarked ? 'currentColor' : 'none'} /></button>{!item.external&&<button className={`detail-snap${snapError ? ' snap-failed' : ''}`} onClick={snapCard} disabled={snapping} aria-label={`Snapshot ${item.title} as shareable card`}><Camera size={17} /><span>{snapping ? '…' : snapError || 'Snap'}</span></button>}</div>
+           <div className="detail-progress-actions">{!item.external&&<StatusSelect item={item} setStatus={setStatus} compact detail />}<button className={`detail-bookmark ${item.bookmarked ? 'saved' : ''}`} onClick={() => toggleBookmark(item)} aria-label={item.bookmarked ? 'Remove bookmark' : 'Save title'}><Bookmark size={19} fill={item.bookmarked ? 'currentColor' : 'none'} /></button>{!item.external&&<button className={`detail-snap${snapError ? ' snap-failed' : ''}`} onClick={snapCard} disabled={snapping} aria-label={`Snapshot ${item.title} as shareable card`}><Camera size={17} /><span>{snapping ? '…' : snapError || 'Snap'}</span></button>}</div>
           {!item.external && <ConnectedStoriesBoard item={item} items={connectedItems || activeItems} existingRoadmapIds={itemRoadmap?.siblings?.map(part => part.id) || []} onPlay={(target) => onOpenItem(target)} />}
           {!item.external&&itemRoadmap && (
             <RoadmapBoard
