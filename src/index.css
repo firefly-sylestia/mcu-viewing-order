@@ -8243,15 +8243,15 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
   }
 }
 
-/* DOOMSDAY THEME — unify Marvel dark-mode controls and detail actions */
+/* DOOMSDAY THEME — unified green/forest palette for Marvel dark mode */
 :root[data-theme="dark"] .movie-site.universe-marvel {
-  --accent: #e6394f;
-  --accent-2: #a9152b;
-  --theme-accent: #e6394f;
-  --theme-accent-alt: #a9152b;
-  --brand-accent: #e6394f;
-  --accent-glow: rgba(230,57,79,.24);
-  --accent-glow-2: rgba(169,21,43,.18);
+  --accent: #8fae78;
+  --accent-2: #526b47;
+  --theme-accent: #8fae78;
+  --theme-accent-alt: #526b47;
+  --brand-accent: #8fae78;
+  --accent-glow: rgba(143,174,120,.24);
+  --accent-glow-2: rgba(82,107,71,.20);
 }
 :root[data-theme="dark"] .movie-site.universe-marvel .bookmark-chip,
 :root[data-theme="dark"] .movie-site.universe-marvel .list-bookmark,
@@ -8267,42 +8267,42 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
 :root[data-theme="dark"] .movie-site.universe-marvel .header-filter-btn,
 :root[data-theme="dark"] .movie-site.universe-marvel .header-phase-btn,
 :root[data-theme="dark"] .movie-site.universe-marvel .pagination button {
-  color: #f1e9eb !important;
-  background: linear-gradient(145deg, rgba(54,22,29,.96), rgba(28,20,25,.98)) !important;
-  border: 1px solid rgba(230,57,79,.28) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.055), 0 5px 14px rgba(0,0,0,.22) !important;
+  color: #eaf0e5 !important;
+  background: linear-gradient(145deg, rgba(35,49,32,.97), rgba(20,29,22,.99)) !important;
+  border: 1px solid rgba(143,174,120,.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055), 0 5px 14px rgba(0,0,0,.24) !important;
 }
 :root[data-theme="dark"] .movie-site.universe-marvel .bookmark-chip.saved,
 :root[data-theme="dark"] .movie-site.universe-marvel .list-bookmark.saved,
 :root[data-theme="dark"] .movie-site.universe-marvel .bookmark-marvel-btn[data-bookmarked="true"] {
-  color: #fff5f6 !important;
-  background: linear-gradient(135deg, #e6394f, #941329) !important;
-  border-color: rgba(255,126,143,.62) !important;
-  box-shadow: 0 0 0 1px rgba(230,57,79,.22), 0 7px 18px rgba(135,15,35,.32) !important;
+  color: #f7fff1 !important;
+  background: linear-gradient(135deg, #8fae78, #526b47) !important;
+  border-color: rgba(190,220,165,.62) !important;
+  box-shadow: 0 0 0 1px rgba(143,174,120,.20), 0 7px 18px rgba(40,65,34,.34) !important;
 }
 :root[data-theme="dark"] .movie-site.universe-marvel .bookmark-chip:not(.saved),
 :root[data-theme="dark"] .movie-site.universe-marvel .list-bookmark:not(.saved),
 :root[data-theme="dark"] .movie-site.universe-marvel .bookmark-marvel-btn[data-bookmarked="false"] {
-  color: #ff9aa8 !important;
+  color: #b6ce9f !important;
 }
 :root[data-theme="dark"] .movie-site.universe-marvel .header-sort-btn.active,
 :root[data-theme="dark"] .movie-site.universe-marvel .header-filter-btn.active,
 :root[data-theme="dark"] .movie-site.universe-marvel .header-phase-btn.active {
-  color: #fff !important;
-  background: linear-gradient(135deg, #b51f36, #701324) !important;
-  border-color: rgba(255,130,148,.52) !important;
+  color: #f7fff1 !important;
+  background: linear-gradient(135deg, #718e5d, #3e5738) !important;
+  border-color: rgba(190,220,165,.52) !important;
 }
 :root[data-theme="dark"] .detail-modal.universe-marvel {
-  --accent: #e6394f !important;
-  --accent-2: #a9152b !important;
-  --accent-glow: rgba(230,57,79,.25) !important;
-  --brand-accent: #e6394f !important;
+  --accent: #8fae78 !important;
+  --accent-2: #526b47 !important;
+  --accent-glow: rgba(143,174,120,.25) !important;
+  --brand-accent: #8fae78 !important;
 }
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-actions-row .detail-watch-now {
-  color: #fff7f8 !important;
-  background: linear-gradient(135deg, #e6394f, #99152b) !important;
-  border: 1px solid rgba(255,130,148,.55) !important;
-  box-shadow: 0 8px 24px rgba(155,18,42,.28) !important;
+  color: #f7fff1 !important;
+  background: linear-gradient(135deg, #8fae78, #526b47) !important;
+  border: 1px solid rgba(190,220,165,.55) !important;
+  box-shadow: 0 8px 24px rgba(55,85,45,.30) !important;
 }
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-actions-row .detail-trailer,
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-actions-row .detail-download,
@@ -8310,25 +8310,25 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-progress-actions .status-select,
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-download,
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-snap {
-  color: #f0e8ea !important;
-  background: linear-gradient(145deg, rgba(55,24,31,.94), rgba(27,22,27,.98)) !important;
-  border: 1px solid rgba(230,57,79,.28) !important;
+  color: #eaf0e5 !important;
+  background: linear-gradient(145deg, rgba(39,53,35,.96), rgba(21,30,23,.99)) !important;
+  border: 1px solid rgba(143,174,120,.28) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.055) !important;
 }
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-progress-actions .detail-bookmark.saved {
-  color: #fff !important;
-  background: linear-gradient(135deg, #e6394f, #941329) !important;
-  border-color: rgba(255,126,143,.62) !important;
+  color: #f7fff1 !important;
+  background: linear-gradient(135deg, #8fae78, #526b47) !important;
+  border-color: rgba(190,220,165,.62) !important;
 }
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-actions-row .detail-trailer:hover,
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-actions-row .detail-download:hover,
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-progress-actions > button:hover,
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-snap:hover {
-  background: linear-gradient(145deg, rgba(83,29,40,.98), rgba(39,22,29,.98)) !important;
-  border-color: rgba(255,113,135,.48) !important;
+  background: linear-gradient(145deg, rgba(57,76,48,.98), rgba(29,43,30,.99)) !important;
+  border-color: rgba(190,220,165,.48) !important;
 }
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-chips > span,
 :root[data-theme="dark"] .detail-modal.universe-marvel .detail-facts > div {
-  background: rgba(38,25,30,.72) !important;
-  border-color: rgba(230,57,79,.18) !important;
+  background: rgba(31,45,31,.76) !important;
+  border-color: rgba(143,174,120,.18) !important;
 }
