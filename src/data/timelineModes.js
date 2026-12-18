@@ -211,6 +211,28 @@ export const DOOMSDAY_COUNTDOWN_TITLES = new Set([
   'Avengers: Doomsday',
 ]);
 
+// Legacy Fox X-Men continuity: include the films that establish the returning
+// mutant characters in Doomsday. These are universe-scoped so the 2028 MCU
+// X-Men reboot with the same display title is never mistaken for the 2000 film.
+export const DOOMSDAY_COUNTDOWN_XMEN_TITLES = new Set([
+  'X-Men',
+  'X2: X-Men United',
+  'X-Men: The Last Stand',
+  'X-Men Origins: Wolverine',
+  'X-Men: First Class',
+  'The Wolverine',
+  'X-Men: Days of Future Past',
+  'Deadpool',
+  'X-Men: Apocalypse',
+  'Logan',
+  'Deadpool 2',
+  'Dark Phoenix',
+]);
+
+export const DOOMSDAY_COUNTDOWN_XMEN_ORDER = new Map(
+  [...DOOMSDAY_COUNTDOWN_XMEN_TITLES].map((title, index) => [title, 100 + index]),
+);
+
 // A broader, clearly labelled editorial preparation path for Secret Wars.
 // Marvel has not published a separate official Secret Wars countdown playlist.
 export const SECRET_WARS_PREP_TITLES = new Set([
