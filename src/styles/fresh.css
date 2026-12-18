@@ -19850,8 +19850,8 @@
   .detail-actions-row .detail-trailer,.detail-actions-row .detail-download,
   .detail-progress-actions > button,.detail-progress-actions .status-select,.detail-snap
 ) {
-  border-color: rgba(143,174,120,.12) !important;
-  box-shadow: 0 6px 16px rgba(82,107,71,.12), inset 0 1px 0 rgba(255,255,255,.07) !important;
+  border-color: transparent !important;
+  box-shadow: 0 7px 18px rgba(82,107,71,.16), inset 0 1px 0 rgba(255,255,255,.07) !important;
 }
 
 /* Viewing roadmap — thicker connector, clean gaps around each numbered node.
@@ -19911,4 +19911,10 @@
 :root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-step.is-active .rm-card {
   background: color-mix(in srgb, #8fae78 9%, transparent) !important;
   box-shadow: 0 8px 24px rgba(82,107,71,.13) !important;
+}
+
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-chips > span,
+:root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-facts > div {
+  border-color: transparent !important;
+  box-shadow: 0 5px 14px rgba(82,107,71,.10) !important;
 }
