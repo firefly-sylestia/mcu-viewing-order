@@ -575,7 +575,6 @@ export const CONNECTED_STORY_ARCS = [
 
   { id:'agent-carter', title:'Agent Carter story', description:'Peggy Carter’s one-shot and two-season story.', itemIds:[101,102,1542] },
   { id:'what-if', title:'What If...? trilogy', description:'The Watcher’s three-season animated multiverse anthology.', itemIds:[34,35,36] },
-  { id:'wonder-man', title:'Wonder Man story', description:'The continuing Hollywood / superhero story.', itemIds:[57,64] },
   { id:'cloak-dagger', title:'Cloak & Dagger duology', description:'Tandy Bowen and Tyrone Johnson’s two-season story.', itemIds:[134,143] },
   { id:'runaways', title:'Runaways story', description:'The complete three-season story of the young heroes.', itemIds:[145,150] },
   { id:'legion', title:'Legion trilogy', description:'David Haller’s three-season psychological mutant story.', itemIds:[6014,6015,6016] },
