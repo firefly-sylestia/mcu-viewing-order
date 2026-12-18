@@ -8154,3 +8154,44 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
   .detail-modal .compact-story-explorer .story-path-content { padding:10px; gap:10px; }
   .detail-modal .compact-story-explorer .story-sequence-item { flex-basis:138px; }
 }
+
+
+/* DETAIL TOP BAR — edge-to-edge liquid glass, including the status-bar safe area. */
+.detail-modal.is-fullscreen-detail-modal .detail-close-dock {
+  position:sticky!important; top:0!important; z-index:50!important;
+  box-sizing:border-box!important; width:100%!important;
+  min-height:calc(66px + env(safe-area-inset-top, 0px))!important;
+  margin:0!important;
+  padding:env(safe-area-inset-top, 0px) clamp(18px,4vw,64px) 10px!important;
+  display:flex!important; align-items:flex-end!important; justify-content:flex-start!important;
+  background:rgba(13,19,29,.46)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(185%) contrast(108%)!important;
+  backdrop-filter:blur(30px) saturate(185%) contrast(108%)!important;
+  border:0!important;
+  border-bottom:1px solid rgba(255,255,255,.13)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  pointer-events:none!important;
+  isolation:isolate;
+}
+.detail-modal.is-fullscreen-detail-modal .detail-close-dock::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.075),transparent 42%,rgba(255,255,255,.025));
+}
+.detail-modal.is-fullscreen-detail-modal .detail-back-link {
+  pointer-events:auto!important; position:relative!important;
+  min-height:42px!important; padding:0 16px!important; gap:9px!important;
+  border:1px solid rgba(255,255,255,.22)!important; border-radius:13px!important;
+  background:rgba(255,255,255,.105)!important; color:#f7f9fc!important;
+  -webkit-backdrop-filter:blur(22px) saturate(180%)!important;
+  backdrop-filter:blur(22px) saturate(180%)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+.detail-modal.is-fullscreen-detail-modal .detail-back-link:hover {
+  background:rgba(255,255,255,.16)!important; border-color:rgba(255,255,255,.32)!important;
+}
+@media(max-width:760px) {
+  .detail-modal.is-fullscreen-detail-modal .detail-close-dock {
+    min-height:calc(62px + env(safe-area-inset-top, 0px))!important;
+    padding:env(safe-area-inset-top, 0px) 18px 9px!important;
+  }
+}
