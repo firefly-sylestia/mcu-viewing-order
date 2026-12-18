@@ -2856,46 +2856,14 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
 
   const itemRoadmap = useMemo(() => getRoadmap(item, activeItems), [activeItems, item]);
 
-  return <><style>{":root .detail-overlay{position:fixed!important;inset:0!important;z-index:2147482000!important;display:block!important;padding:0!important;overflow:hidden!important;background:var(--fx-page,#0b0f12)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important}\n:root .detail-modal{position:relative!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:100dvh!important;min-height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;box-shadow:none!important;animation:none!important;background:var(--fx-surface,#101713)!important;color:var(--fx-text,#edf3e8)!important}\n:root .detail-modal::after,:root .detail-bg,:root .detail-grabber{display:none!important}\n:root .detail-modal-scroll{width:100%!important;height:100%!important;max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:max(12px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom))!important}\n:root .detail-close-dock{position:sticky!important;top:0!important;z-index:30!important;display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;padding:10px clamp(16px,4vw,52px) 12px!important;background:var(--fx-surface,#101713)!important;border-bottom:1px solid color-mix(in srgb,var(--fx-muted,#89948a) 14%,transparent)}\n:root .detail-layout{display:grid!important;grid-template-columns:minmax(190px,270px) minmax(0,1fr)!important;align-items:start!important;gap:clamp(22px,4vw,52px)!important;width:min(1160px,100%)!important;margin:0 auto!important;padding:clamp(20px,4vw,46px) clamp(16px,4vw,52px) 60px!important}\n:root .detail-media{position:sticky!important;top:72px!important;align-self:start!important}\n:root .detail-poster{width:100%!important;max-width:270px!important;margin:0 auto!important;border-radius:16px!important;box-shadow:0 16px 36px rgba(0,0,0,.18)!important}\n:root .detail-content{display:flex!important;flex-direction:column!important;gap:14px!important;min-width:0!important;overflow:visible!important;padding:0!important}\n:root .detail-modal h1{font-size:clamp(29px,4vw,46px)!important;line-height:1.04!important}\n:root .connected-stories-board{display:block!important;width:100%!important;margin-top:10px!important;padding:0!important;overflow:hidden!important;border:1px solid color-mix(in srgb,var(--fx-muted,#89948a) 18%,transparent)!important;border-radius:15px!important;background:var(--fx-surface-2,rgba(128,140,128,.08))!important}\n:root .connected-stories-board .rm-head{display:flex!important;align-items:center!important;gap:10px!important;padding:14px!important}\n:root .connected-stories-board .rm-head-copy{flex:1!important;min-width:0!important}\n:root .connected-stories-board .rm-head h2{font-size:15px!important;margin:0!important}\n:root .connected-stories-board .connected-stories-intro{margin:3px 0 0!important;font-size:10px!important}\n:root .connected-story-groups{display:grid!important;gap:7px!important;padding:0 12px 12px!important;margin:0!important}\n:root .connected-story-group{padding:0!important;border:1px solid color-mix(in srgb,var(--fx-muted,#89948a) 15%,transparent)!important;border-radius:11px!important;overflow:hidden!important}\n:root .connected-story-group-trigger{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:48px!important;padding:10px 12px!important;border:0!important;background:transparent!important;color:var(--fx-text)!important;text-align:left!important}\n:root .connected-story-group-trigger strong{flex:1;font-size:12px}\n:root .connected-story-group-trigger span{color:var(--fx-muted);font-size:10px;white-space:nowrap}\n:root .connected-story-group-trigger svg,:root .detail-section-toggle svg{transition:transform .18s ease}\n:root .connected-story-group-trigger svg.is-open,:root .detail-section-toggle svg.is-open{transform:rotate(180deg)}\n:root .connected-story-items{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:0 10px 10px!important;margin:0!important}\n:root .connected-story-item{flex:0 0 160px!important;width:160px!important;min-width:160px!important;max-width:160px!important;min-height:64px!important;padding:7px!important;gap:8px!important}\n:root .connected-story-poster,:root .connected-story-poster img{width:34px!important;min-width:34px!important;max-width:34px!important;height:51px!important;min-height:51px!important;max-height:51px!important;flex-basis:34px!important;object-fit:cover!important}\n:root .connected-story-copy strong{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:10px!important;line-height:1.25!important}\n:root .connected-story-copy small{font-size:9px!important;color:var(--fx-muted)!important}\n:root .detail-section-toggle{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:9px;background:var(--fx-surface-2);color:var(--fx-text);font-size:10px;font-weight:750;white-space:nowrap}\n:root[data-theme=\"light\"] .detail-modal{background:#f8faf7!important;color:#1b2a20!important}\n:root[data-theme=\"dark\"] .detail-modal{background:#0d1510!important;color:#edf3e8!important}\n@media(max-width:760px){:root .detail-layout{grid-template-columns:minmax(0,1fr)!important;gap:16px!important;padding:18px 15px 42px!important}:root .detail-media{position:static!important}:root .detail-poster{width:min(36vw,142px)!important;max-width:142px!important;border-radius:11px!important}:root .detail-modal h1{font-size:clamp(27px,8vw,36px)!important}:root .detail-close-dock{padding-inline:14px!important}:root .detail-modal .detail-actions-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}:root .detail-modal .detail-actions-row>button{min-width:0!important;font-size:11px!important}}"}</style>
   return <div className={`detail-overlay${item.external?' is-fullscreen-detail':''}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <article role="dialog" aria-modal="true" aria-labelledby="detail-title" style={{ '--accent': item.accent }} className={`detail-modal${item.external?' is-fullscreen-detail-modal':''}`}>
       {item.poster && <div className="detail-bg" aria-hidden="true"><img className="detail-backdrop" src={item.poster} alt="" width="300" height="450" decoding="async" /><div className="detail-backdrop-shade" /></div>}
-      <span
-        className="detail-grabber"
-        aria-hidden="true"
-        onPointerDown={(event) => {
-          const modal = event.currentTarget.parentElement;
-          grabStartRef.current = { y: event.clientY, delta: 0, modal };
-          event.currentTarget.setPointerCapture?.(event.pointerId);
-          modal?.classList.add('is-dragging');
-        }}
-        onPointerMove={(event) => {
-          const start = grabStartRef.current;
-          if (!start) return;
-          start.delta = Math.min(Math.max(0, event.clientY - start.y), 170);
-          start.modal?.style.setProperty('--sheet-drag', `${start.delta}px`);
-        }}
-        onPointerUp={() => {
-          const start = grabStartRef.current;
-          if (!start) return;
-          grabStartRef.current = null;
-          start.modal?.classList.remove('is-dragging');
-          start.modal?.style.setProperty('--sheet-drag', '0px');
-          if (start.delta > 96) onClose();
-        }}
-        onPointerCancel={() => {
-          const start = grabStartRef.current;
-          grabStartRef.current = null;
-          start?.modal?.classList.remove('is-dragging');
-          start?.modal?.style.setProperty('--sheet-drag', '0px');
-        }}
-      />
       <div className="detail-modal-scroll" ref={modalRef}>
       <div className="detail-close-dock">
         <button className="detail-back-link" onClick={onClose} aria-label={item.external ? 'Back to release calendar' : 'Back'}>
           <ArrowLeft size={17} /><span>{item.external ? 'Release calendar' : 'Back'}</span>
         </button>
-        <button className="detail-close" onClick={onClose} aria-label="Close details"><X size={20} /></button>
       </div>
       <div className={`detail-layout${isTrailerExpanded ? ' has-trailer' : ''}`}>
         <div className="detail-media">
@@ -2967,7 +2935,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
         onWatchNow={() => { setSearchSheet(false); onStartWatch(item, item.tmdbId, item.type === 'series' ? 'tv' : 'movie'); }}
       />}
     </article>
-  </div></>;
+  </div>;
 }
 
 /* Watch Now hands off to the web instead of pretending to stream in place. */
@@ -3011,9 +2979,8 @@ function RoadmapBoard({ segments = [], complete = 0, total = 0, title = 'Viewing
     return list;
   }, [segments]);
   const percent = total ? Math.round((complete / total) * 100) : 0;
-  const [expanded, setExpanded] = useState(false);
 
-  return <section className="rm-board">
+  return <section className="rm-board detail-roadmap">
     <header className="rm-head">
       <div className="rm-head-copy">
         <p className="eyebrow">{eyebrow}</p>
@@ -3023,9 +2990,8 @@ function RoadmapBoard({ segments = [], complete = 0, total = 0, title = 'Viewing
         <span className="rm-meter-count"><b>{complete}</b>/{total} watched</span>
         <span className="rm-meter-track"><span style={{ width: `${percent}%` }} /></span>
       </div>
-      <button type="button" className="detail-section-toggle" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? "Hide" : "View sequence"} <ChevronDown size={16} className={expanded ? "is-open" : ""} /></button>
     </header>
-    {expanded && <ol className="rm-track">
+    <ol className="rm-track">
       {steps.map((step, index) => {
         const item = step.part;
         const watched = item.userStatus === 'watched';
@@ -3056,7 +3022,7 @@ function RoadmapBoard({ segments = [], complete = 0, total = 0, title = 'Viewing
           </div>)}
         </li>;
       })}
-    </ol>}
+    </ol>
     {footer}
   </section>;
 }
