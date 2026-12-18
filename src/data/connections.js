@@ -536,3 +536,51 @@ export const STORY_BRIDGES = [
     bridges: []
   }
 ];
+
+
+// Cross-franchise story collections. Editorial viewing paths, not claims that
+// every title shares one continuity. IDs refer to canonical catalog entries.
+export const CONNECTED_STORY_ARCS = [
+  { id:'iron-man', title:'Iron Man trilogy', description:'Tony Stark’s complete solo arc.', itemIds:[2,4,10] },
+  { id:'captain-america', title:'Captain America trilogy', description:'Steve Rogers, Bucky Barnes and the fracture of the Avengers.', itemIds:[1,9,16] },
+  { id:'avengers', title:'Avengers saga', description:'The team’s formation, collapse and final battle against Thanos.', itemIds:[6,13,22,24] },
+  { id:'thor', title:'Thor saga', description:'Thor’s journey from Asgardian prince to a battle-hardened Avenger.', itemIds:[5,7,21,38] },
+  { id:'guardians', title:'Guardians saga', description:'The team’s story, including the Holiday Special between Vol. 2 and Vol. 3.', itemIds:[8,11,30,39] },
+  { id:'ant-man', title:'Ant-Man trilogy', description:'Scott Lang, Hope van Dyne and the Quantum Realm.', itemIds:[15,20,32] },
+  { id:'spider-man-mcu', title:'MCU Spider-Man story', description:'Peter Parker’s MCU arc from Civil War through No Way Home.', itemIds:[16,19,27,28] },
+  { id:'spider-legacy', title:'Spider-Man multiverse connections', description:'Legacy films that directly feed into No Way Home and the wider multiverse crossover.', itemIds:[7001,7002,7003,7004,7005,28,37] },
+  { id:'venom', title:'Venom trilogy & crossover', description:'Eddie Brock’s three-film arc, with the No Way Home multiverse tag.', itemIds:[7008,7009,28,7013] },
+  { id:'wakanda', title:'Wakanda & Talokan', description:'From T’Challa’s introduction to Shuri, Namor and the global vibranium conflict.', itemIds:[16,18,22,24,40,53,54] },
+  { id:'captain-marvel', title:'The Marvels character crossover', description:'Carol Danvers, Monica Rambeau and Kamala Khan’s stories converge.', itemIds:[23,25,47,48] },
+  { id:'wanda', title:'Wanda / Scarlet Witch saga', description:'WandaVision, the Darkhold aftermath and Agatha’s continuation.', itemIds:[25,43,44,63] },
+  { id:'doctor-strange', title:'Doctor Strange & the multiverse', description:'The mystical story threads that lead into Multiverse of Madness.', itemIds:[14,22,24,28,43] },
+  { id:'loki', title:'Loki timeline', description:'The Avengers variant, the Endgame branch and the two-season TVA story.', itemIds:[6,24,31,33] },
+  { id:'yelena', title:'Yelena Belova story', description:'Black Widow’s post-credit setup continues in Hawkeye and leads into Thunderbolts*.', itemIds:[17,29,55] },
+  { id:'sam-bucky', title:'Sam Wilson & Bucky Barnes', description:'The Captain America legacy moves from the Avengers to the next Captain America and Thunderbolts*.', itemIds:[1,9,16,22,24,26,53,55] },
+  { id:'daredevil', title:'Defenders / Daredevil saga', description:'The street-level story into Echo and Born Again.', itemIds:[114,119,120,122,129,133,142,50,51,52,66] },
+  { id:'xmen-original', title:'Original X-Men trilogy', description:'The original team and the first major mutant conflict.', itemIds:[6001,6002,6003] },
+  { id:'xmen-first-class', title:'X-Men: First Class timeline', description:'The younger Xavier and Magneto era through the altered future.', itemIds:[6005,6007,6009,6012] },
+  { id:'wolverine', title:'Wolverine saga', description:'Logan’s origin, Japan chapter and final story.', itemIds:[6004,6006,6007,6010] },
+  { id:'deadpool', title:'Deadpool & Wolverine story', description:'Wade’s two solo films lead into the multiverse crossover.', itemIds:[6008,6011,37] },
+  { id:'raimi-spider', title:'Raimi Spider-Man trilogy', description:'Peter Parker’s original live-action trilogy.', itemIds:[7001,7002,7003] },
+  { id:'amazing-spider', title:'Amazing Spider-Man duology', description:'Andrew Garfield’s two-film story.', itemIds:[7004,7005] },
+  { id:'spider-verse', title:'Spider-Verse saga', description:'Miles Morales’ animated multiverse journey.', itemIds:[7006,7007] },
+  { id:'venom-trilogy', title:'Venom trilogy', description:'Eddie Brock and the symbiote’s complete solo story.', itemIds:[7008,7009,7013] },
+];
+
+// Focused Doomsday prerequisites based on characters and teams officially announced.
+// Each viewing path ends at Avengers: Doomsday (65); unrelated catalog titles stay out.
+export const DOOMSDAY_STORY_ARCS = [
+  { id:'doomsday-avengers', title:'Avengers & Steve Rogers', description:'The Avengers’ formation, the fracture of the team and the Infinity Saga finale.', itemIds:[1,6,9,13,16,22,24,65] },
+  { id:'doomsday-thor', title:'Thor’s journey', description:'The essential Thor chapters and Avengers events behind his return.', itemIds:[5,6,7,13,21,22,24,38,65] },
+  { id:'doomsday-new-avengers', title:'The New Avengers & Thunderbolts*', description:'Bucky, Yelena, Walker, Red Guardian, Ghost and Sentry: their introductions and the team formation.', itemIds:[9,16,17,20,22,24,26,29,53,55,65] },
+  { id:'doomsday-antman', title:'Ant-Man, Cassie & the Quantum Realm', description:'Scott, Hope and Cassie’s story, including the Quantum Realm chapter.', itemIds:[15,20,24,32,65] },
+  { id:'doomsday-wakanda', title:'Wakanda & Talokan', description:'Shuri, M’Baku, Namor and Namora’s shared story, plus the global vibranium and adamantium conflict.', itemIds:[16,18,22,24,40,53,65] },
+  { id:'doomsday-loki', title:'Loki & the multiverse', description:'Loki’s origin, the branch created by the Avengers’ time heist and the TVA story across both seasons.', itemIds:[6,24,31,33,65] },
+  { id:'doomsday-shangchi', title:'Shang-Chi', description:'Shang-Chi’s introduction and the Ten Rings mystery. No unannounced sequel is assumed.', itemIds:[42,65] },
+  { id:'doomsday-fantastic-four', title:'Fantastic Four & Doctor Doom', description:'The First Family’s introduction and the essential Reed Richards / Doom connection.', itemIds:[56,65] },
+  { id:'doomsday-xmen-original', title:'X-Men: original team', description:'The original-screen Xavier and Magneto era, relevant to the returning legacy cast.', itemIds:[6001,6002,6003,65] },
+  { id:'doomsday-xmen-young', title:'X-Men: younger team timeline', description:'The prequel-era stories for Cyclops, Mystique, Nightcrawler and Beast.', itemIds:[6005,6007,6009,6012,65] },
+  { id:'doomsday-gambit', title:'Gambit & the multiverse', description:'Deadpool & Wolverine is the catalogued appearance connecting Gambit to the crossover.', itemIds:[37,65] },
+  { id:'doomsday-peggy', title:'Peggy Carter', description:'Steve Rogers’ wartime chapter and Peggy’s Agent Carter stories.', itemIds:[1,101,102,1542,65] },
+];
