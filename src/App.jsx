@@ -1556,7 +1556,7 @@ export default function App() {
   return (
   <>
   <SeoHead section={section} selectedTitle={selectedTitle} />
-  <main key={section} className={`movie-site universe-${universe} page-${section} nav-page-transition`} data-direction={sectionDirection} style={{ '--brand-accent': universeAccent, '--accent': universeAccent, '--theme-accent': universeAccent, '--top-atmosphere-art': headerArtwork ? `url("${headerArtwork}")` : 'none' }}>
+  <main key={section} className={`movie-site universe-${universe} page-${section} nav-page-transition`} data-direction={sectionDirection} style={{ '--brand-accent': universeAccent, '--accent': universeAccent, '--theme-accent': universeAccent, '--top-atmosphere-art': universe === 'dc' ? (headerArtwork ? `url("${headerArtwork}")` : 'none') : 'url("/posters/065-avengers-doomsday.jpg")' }}>
   <div className="site-glow" />
       {IS_NATIVE_APP && websitePromptOpen && createPortal(
         <div
