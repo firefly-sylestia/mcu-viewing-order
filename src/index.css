@@ -7767,3 +7767,207 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
   border-color: rgba(76, 111, 66, .30) !important;
   box-shadow: 0 3px 12px rgba(69, 104, 61, .10) !important;
 }
+
+
+/* DOOMSDAY FINAL CONTROL PASS — scope every interactive accent, not only the hero buttons. */
+.movie-site:not(.universe-dc) {
+  --color-accent: #829d68 !important;
+  --color-primary: #829d68 !important;
+  --primary: #829d68 !important;
+  --primary-color: #829d68 !important;
+  --button-primary: #829d68 !important;
+  --focus-ring: rgba(169, 195, 132, .72) !important;
+  --success: #8da875 !important;
+  --warning: #c09a59 !important;
+  --info: #829d68 !important;
+  --danger: #a8875c !important;
+  --dc-blue: initial;
+  --xm-accent-blue: #829d68 !important;
+  --xm-accent-blue-bright: #a6bd83 !important;
+  --dc-hero-blue: #829d68 !important;
+  --dc-bright-blue: #a6bd83 !important;
+  --dc-sky-blue: #b7c895 !important;
+  --palette-primary: #829d68 !important;
+  --palette-secondary: #c09a59 !important;
+  --palette-highlight: #c9aa70 !important;
+  --palette-muted-accent: #35583c !important;
+  --palette-border: rgba(143, 171, 112, .28) !important;
+}
+.movie-site:not(.universe-dc) :is(
+  .header-phase-btn, .header-sort-btn, .header-filter-btn,
+  .header-quick-actions button, .header-status-pill,
+  .poster-button, .title-button, .card-actions button, .trailer-chip,
+  .bookmark-chip, .watched-chip, .watch-chip, .list-actions button,
+  .list-trailer, .list-bookmark, .list-watched, .status-trigger, .status-option,
+  .status-select, .filter-chip, .filter-sort-chip, .sort-direction-toggle,
+  .sort-option, .filter-clear-btn, .filter-results-btn, .filter-close-btn,
+  .confirm-btn, .detail-close-dock, .detail-actions-row button,
+  .detail-watch-now, .detail-progress-actions button,
+  .watch-v2 button, .watch-hub-v3 button, .wh3-discover-button,
+  .wh3-room-resume-action, .wh3-watch-now, .watch-native-btn,
+  .watch-native-embed-link, .watch-v2-season-switcher button,
+  .watch-v2-episode, .watch-v2-episode-play,
+  .roadmap-expand-btn, .rm-chip, .unb-actions button,
+  .stats-journey-launch-action, .home-watch-party-cta,
+  .carousel-nav button, .rail-density-toggle, .warning-info-button,
+  .list-view-toggle, .feature-meta-pill, .header-tools button,
+  .phase-menu-row button, .custom-dropdown-option, .footer-info-btn,
+  .ct-lead-actions button
+) {
+  accent-color: #829d68;
+}
+.movie-site:not(.universe-dc) :is(
+  .header-phase-btn.active, .header-sort-btn.active, .header-filter-btn.active,
+  .filter-chip.selected, .filter-sort-chip.selected, .sort-option.selected,
+  .sort-direction-toggle.active, .status-option.active, .custom-dropdown-option.active,
+  .watch-v2-episode.active, .watch-v2-season-switcher button.active,
+  .list-view-toggle.active, .rail-density-toggle.active,
+  .header-status-pill.watching, .bookmark-chip.saved, .list-bookmark.saved,
+  .watch-v2-icon-action.saved, .watch-chip.watched, .watched-chip.watched,
+  .list-watched.watched, .list-state.watched, .status-select.watched,
+  .status-select.watching, .watch-chip.resuming, .watch-chip.resume-chip
+) {
+  color: #e4ecd8 !important;
+  background-color: rgba(75, 111, 68, .42) !important;
+  border-color: rgba(151, 180, 117, .48) !important;
+  box-shadow: inset 0 1px 0 rgba(220, 234, 190, .07), 0 3px 14px rgba(40, 75, 42, .16) !important;
+}
+.movie-site:not(.universe-dc) :is(
+  .list-trailer, .trailer-chip.primary, .detail-watch-now,
+  .watch-native-btn, .wh3-discover-button, .wh3-watch-now,
+  .watch-v2-done, .filter-results-btn, .confirm-btn-primary,
+  .home-watch-party-cta, .stats-journey-launch-action,
+  .primary-btn, .btn-primary, .button-primary, .fab-primary,
+  .action-primary, .watch-button, .detail-progress-actions .primary
+) {
+  color: #101910 !important;
+  background: linear-gradient(145deg, #a9bd83 0%, #78945f 52%, #56764d 100%) !important;
+  border: 1px solid rgba(197, 215, 157, .5) !important;
+  box-shadow: 0 7px 20px rgba(61, 99, 53, .22), inset 0 1px 0 rgba(235, 245, 215, .2) !important;
+}
+.movie-site:not(.universe-dc) :is(
+  .header-phase-btn, .header-sort-btn, .header-filter-btn,
+  .poster-button, .title-button, .trailer-chip, .bookmark-chip,
+  .watched-chip, .watch-chip, .list-actions button, .status-trigger,
+  .filter-chip, .filter-sort-chip, .sort-direction-toggle, .sort-option,
+  .filter-clear-btn, .filter-close-btn, .confirm-btn-secondary,
+  .detail-close-dock, .detail-actions-row button, .detail-progress-actions button,
+  .watch-v2 button, .watch-hub-v3 button, .watch-v2-episode,
+  .roadmap-expand-btn, .rm-chip, .carousel-nav button, .rail-density-toggle,
+  .list-view-toggle, .phase-menu-row button, .custom-dropdown-option
+) {
+  border-color: rgba(143, 171, 112, .20) !important;
+}
+.movie-site:not(.universe-dc) :is(
+  .bookmark-chip.saved, .list-bookmark.saved, .watch-v2-icon-action.saved
+) {
+  background: rgba(111, 143, 82, .25) !important;
+  color: #c4d8a5 !important;
+}
+.movie-site:not(.universe-dc) :is(
+  .header-status-pill.next, .header-status-pill.watching,
+  .status-option, .status-select, .status-trigger, .status-dot,
+  .list-state, .watch-chip
+) {
+  --status-accent: #91a875 !important;
+}
+.movie-site:not(.universe-dc) :is(
+  .header-status-pill.next, .header-status-pill.watching
+) {
+  background: rgba(110, 143, 82, .20) !important;
+  color: #c9d9b5 !important;
+}
+.movie-site:not(.universe-dc) :is(
+  .header-phase-dropdown, .status-dropdown, .status-dropdown-portal,
+  .filter-overlay .filter-screen, .custom-dropdown, .header-filter-menu
+) {
+  border-color: rgba(143, 171, 112, .22) !important;
+}
+.movie-site:not(.universe-dc) :is(
+  input[type="checkbox"], input[type="radio"], input[type="range"]
+) {
+  accent-color: #829d68 !important;
+}
+.movie-site:not(.universe-dc) :is(
+  button, [role="button"], a, input, select, textarea
+):focus-visible {
+  outline-color: rgba(176, 199, 137, .88) !important;
+  --focus-ring: rgba(176, 199, 137, .88) !important;
+}
+.movie-site:not(.universe-dc) .site-glow {
+  background:
+    radial-gradient(ellipse at 18% 34%, rgba(103, 145, 79, .17), transparent 36%),
+    radial-gradient(ellipse at 82% 12%, rgba(184, 151, 83, .09), transparent 32%) !important;
+}
+
+/* Light mode: sage controls, readable forest text, muted gold secondary details. */
+:root[data-theme="light"] .movie-site:not(.universe-dc) {
+  --color-accent: #557747 !important;
+  --color-primary: #557747 !important;
+  --primary: #557747 !important;
+  --primary-color: #557747 !important;
+  --button-primary: #557747 !important;
+  --focus-ring: rgba(85, 119, 71, .42) !important;
+  --success: #557747 !important;
+  --warning: #98713c !important;
+  --info: #557747 !important;
+  --danger: #98713c !important;
+  --xm-accent-blue: #557747 !important;
+  --xm-accent-blue-bright: #72915e !important;
+  --dc-hero-blue: #557747 !important;
+  --dc-bright-blue: #72915e !important;
+  --dc-sky-blue: #8aa875 !important;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc) :is(
+  .header-phase-btn.active, .header-sort-btn.active, .header-filter-btn.active,
+  .filter-chip.selected, .filter-sort-chip.selected, .sort-option.selected,
+  .sort-direction-toggle.active, .status-option.active, .custom-dropdown-option.active,
+  .watch-v2-episode.active, .watch-v2-season-switcher button.active,
+  .list-view-toggle.active, .rail-density-toggle.active,
+  .header-status-pill.watching, .header-status-pill.next,
+  .bookmark-chip.saved, .list-bookmark.saved, .watch-v2-icon-action.saved,
+  .watch-chip.watched, .watched-chip.watched, .list-watched.watched,
+  .list-state.watched, .status-select.watched, .status-select.watching,
+  .watch-chip.resuming, .watch-chip.resume-chip
+) {
+  color: #29452d !important;
+  background: #dce9d6 !important;
+  border-color: rgba(76, 111, 66, .32) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 3px 12px rgba(69,104,61,.08) !important;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc) :is(
+  .list-trailer, .detail-watch-now, .watch-native-btn, .wh3-discover-button,
+  .wh3-watch-now, .watch-v2-done, .filter-results-btn, .confirm-btn-primary,
+  .home-watch-party-cta, .stats-journey-launch-action,
+  .primary-btn, .btn-primary, .button-primary, .fab-primary,
+  .action-primary, .watch-button
+) {
+  color: #fff !important;
+  background: linear-gradient(145deg, #6e925c 0%, #557747 58%, #3f653e 100%) !important;
+  border-color: rgba(61, 100, 55, .3) !important;
+  box-shadow: 0 6px 16px rgba(65,103,57,.16), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc) :is(
+  .header-phase-btn, .header-sort-btn, .header-filter-btn,
+  .poster-button, .title-button, .trailer-chip, .bookmark-chip,
+  .watched-chip, .watch-chip, .list-actions button, .status-trigger,
+  .filter-chip, .filter-sort-chip, .sort-direction-toggle, .sort-option,
+  .filter-clear-btn, .filter-close-btn, .confirm-btn-secondary,
+  .detail-close-dock, .detail-actions-row button, .detail-progress-actions button,
+  .watch-v2 button, .watch-hub-v3 button, .watch-v2-episode,
+  .roadmap-expand-btn, .rm-chip, .carousel-nav button, .rail-density-toggle,
+  .list-view-toggle, .phase-menu-row button, .custom-dropdown-option
+) {
+  border-color: rgba(76, 111, 66, .17) !important;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc) :is(
+  .header-status-pill.next, .header-status-pill.watching
+) {
+  background: rgba(85, 119, 71, .12) !important;
+  color: #45643c !important;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc) :is(
+  button, [role="button"], a, input, select, textarea
+):focus-visible {
+  outline-color: rgba(85, 119, 71, .68) !important;
+}
