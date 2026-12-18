@@ -8195,3 +8195,38 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
     padding:env(safe-area-inset-top, 0px) 18px 9px!important;
   }
 }
+
+
+/* Keep the catalogue order and filter controls visible and evenly sized. */
+@media (max-width: 1060px) {
+  .site-header .header-bar .header-tools {
+    order: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(76px, .72fr);
+    align-items: stretch;
+    gap: 7px;
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+    justify-content: stretch;
+  }
+  .site-header .header-tools > * { min-width: 0; width: 100%; flex: initial; }
+  .site-header .header-tools .header-phase-btn,
+  .site-header .header-tools .header-sort-btn,
+  .site-header .header-tools .header-filter-btn {
+    width: 100%; min-width: 0; max-width: none; height: 42px;
+    justify-content: center; padding: 0 9px; gap: 6px;
+  }
+  .site-header .header-tools .header-phase-btn > span,
+  .site-header .header-tools .header-sort-label {
+    min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .site-header .header-tools .header-filter-label { display: inline; }
+}
+@media (max-width: 420px) {
+  .site-header .header-bar .header-tools { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(70px, .72fr); gap: 6px; }
+  .site-header .header-tools .header-phase-btn,
+  .site-header .header-tools .header-sort-btn,
+  .site-header .header-tools .header-filter-btn { padding: 0 7px; font-size: 11px; }
+  .site-header .header-tools .header-sort-label { max-width: 58px; }
+}
