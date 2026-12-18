@@ -19643,3 +19643,39 @@
   .movie-site .compact-story-explorer { margin-top: 14px; }
   .movie-site .story-sequence-item { flex-basis: 132px; }
 }
+
+
+/* The detail roadmap is a compact horizontal timeline, not a tall stack of cards. */
+.movie-site .detail-roadmap { padding: 0; }
+.movie-site .detail-roadmap .rm-head { margin-bottom: 10px; }
+.movie-site .detail-roadmap .rm-track { display: flex; align-items: flex-start; gap: 8px; overflow-x: auto; margin: 0; padding: 4px 1px 12px; list-style: none; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.movie-site .detail-roadmap .rm-step { display: flex; flex: 0 0 154px; flex-direction: column; min-width: 0; margin: 0; padding: 0; }
+.movie-site .detail-roadmap .rm-node { position: static; display: grid; width: 19px; height: 19px; margin: 0 0 5px 4px; place-items: center; border-radius: 50%; font-size: 8px; }
+.movie-site .detail-roadmap .rm-card { display: flex; width: 100%; min-height: 58px; align-items: center; gap: 7px; padding: 4px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; text-align: left; }
+.movie-site .detail-roadmap .rm-card:hover,
+.movie-site .detail-roadmap .rm-step.is-active .rm-card { background: color-mix(in srgb, var(--accent, #829d68) 13%, transparent); box-shadow: none; }
+.movie-site .detail-roadmap .rm-poster { flex: 0 0 34px; width: 34px; height: 51px; border-radius: 4px; overflow: hidden; }
+.movie-site .detail-roadmap .rm-poster img { width: 100%; height: 100%; object-fit: cover; }
+.movie-site .detail-roadmap .rm-copy { display: grid; min-width: 0; gap: 2px; }
+.movie-site .detail-roadmap .rm-state { font-size: 8px; line-height: 1.2; }
+.movie-site .detail-roadmap .rm-title { display: -webkit-box; overflow: hidden; font-size: 10px; line-height: 1.25; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.movie-site .detail-roadmap .rm-meta { font-size: 8px; line-height: 1.2; }
+.movie-site .detail-roadmap .rm-arrow { display: none; }
+.movie-site .detail-roadmap .rm-branch { margin: 5px 0 0; padding: 5px 0 0; border: 0; border-top: 1px solid rgba(130,145,125,.16); border-radius: 0; background: transparent; }
+.movie-site .detail-roadmap .rm-branch-label { display: block; margin: 0 0 4px; font-size: 8px; letter-spacing: .02em; text-transform: uppercase; }
+.movie-site .detail-roadmap .rm-branch-items { display: flex; gap: 5px; overflow-x: auto; padding: 1px 0 4px; }
+.movie-site .detail-roadmap .rm-chip { display: flex; flex: 0 0 120px; min-width: 0; align-items: center; gap: 5px; padding: 3px; border: 0; border-radius: 6px; background: transparent; text-align: left; }
+.movie-site .detail-roadmap .rm-chip:hover { background: rgba(130,145,125,.12); }
+.movie-site .detail-roadmap .rm-chip-poster { flex: 0 0 22px; width: 22px; height: 33px; border-radius: 3px; overflow: hidden; }
+.movie-site .detail-roadmap .rm-chip-poster img { width: 100%; height: 100%; object-fit: cover; }
+.movie-site .detail-roadmap .rm-chip-copy { display: grid; min-width: 0; gap: 2px; }
+.movie-site .detail-roadmap .rm-chip-copy strong { display: -webkit-box; overflow: hidden; font-size: 8px; line-height: 1.2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.movie-site .detail-roadmap .rm-chip-copy small { display: none; }
+:root[data-theme="light"] .movie-site .detail-roadmap .rm-card { color: #20291f; }
+:root[data-theme="light"] .movie-site .detail-roadmap .rm-card:hover,
+:root[data-theme="light"] .movie-site .detail-roadmap .rm-step.is-active .rm-card { background: rgba(112,145,89,.13); }
+:root[data-theme="light"] .movie-site .detail-roadmap .rm-chip { color: #263024; }
+@media (max-width: 600px) {
+  .movie-site .detail-roadmap .rm-step { flex-basis: 138px; }
+  .movie-site .detail-roadmap .rm-chip { flex-basis: 108px; }
+}
