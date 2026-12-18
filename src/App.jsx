@@ -141,6 +141,7 @@ const posterFromManifest = (item, manifest) => {
     // a stale TMDB/OMDb poster URL retained in local metadata.
     5022: '5022-superman-v2.jpg',
     65: '065-avengers-doomsday-original.jpg',
+    65: '065-avengers-doomsday-original.jpg',
   }[Number(item?.id)];
   const value = pinned || manifest?.byId?.[String(item.id)] || manifest?.byTitle?.[item.title] || manifest?.[String(item.id)];
   if (!value) return '';
