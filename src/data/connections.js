@@ -588,14 +588,14 @@ export const CONNECTED_STORY_ARCS = [
 export const DOOMSDAY_STORY_ARCS = [
   { id:'doomsday-avengers', title:'Avengers & Steve Rogers', description:'The Avengers’ formation, the fracture of the team and the Infinity Saga finale.', itemIds:[1,6,9,13,16,22,24,65] },
   { id:'doomsday-thor', title:'Thor’s journey', description:'The essential Thor chapters and Avengers events behind his return.', itemIds:[5,6,7,13,21,22,24,38,65] },
-  { id:'doomsday-new-avengers', title:'The New Avengers & Thunderbolts*', description:'Bucky, Yelena, Walker, Red Guardian, Ghost and Sentry: their introductions and the team formation.', itemIds:[9,16,17,20,22,24,26,29,53,55,65] },
+  { id:'doomsday-new-avengers', title:'The New Avengers & Thunderbolts*', description:'Bucky, Yelena, Walker, Red Guardian, Ghost and Sentry: their introductions and the team formation.', itemIds:[1,6,9,15,16,17,20,22,24,26,29,53,55,65] },
   { id:'doomsday-antman', title:'Ant-Man, Cassie & the Quantum Realm', description:'Scott, Hope and Cassie’s story, including the Quantum Realm chapter.', itemIds:[15,20,24,32,65] },
   { id:'doomsday-wakanda', title:'Wakanda & Talokan', description:'Shuri, M’Baku, Namor and Namora’s shared story, plus the global vibranium and adamantium conflict.', itemIds:[16,18,22,24,40,53,65] },
   { id:'doomsday-loki', title:'Loki & the multiverse', description:'Loki’s origin, the branch created by the Avengers’ time heist and the TVA story across both seasons.', itemIds:[6,24,31,33,65] },
   { id:'doomsday-shangchi', title:'Shang-Chi', description:'Shang-Chi’s introduction and the Ten Rings mystery. No unannounced sequel is assumed.', itemIds:[42,65] },
   { id:'doomsday-fantastic-four', title:'Fantastic Four & Doctor Doom', description:'The First Family’s introduction and the essential Reed Richards / Doom connection.', itemIds:[56,65] },
-  { id:'doomsday-xmen-original', title:'X-Men: original team', description:'The original-screen Xavier and Magneto era, relevant to the returning legacy cast.', itemIds:[6001,6002,6003,65] },
-  { id:'doomsday-xmen-young', title:'X-Men: younger team timeline', description:'The prequel-era stories for Cyclops, Mystique, Nightcrawler and Beast.', itemIds:[6005,6007,6009,6012,65] },
+  { id:'doomsday-xmen-original', title:'X-Men: original team', description:'The original-screen Xavier and Magneto era, relevant to the returning legacy cast.', itemIds:[6001,6002,6003,6007,65] },
+  { id:'doomsday-xmen-young', title:'X-Men: prequel-era context', description:'Optional wider mutant-timeline context; these films feature younger versions of the returning legacy characters.', itemIds:[6005,6007,6009,6012,65] },
   { id:'doomsday-gambit', title:'Gambit & the multiverse', description:'Deadpool & Wolverine is the catalogued appearance connecting Gambit to the crossover.', itemIds:[37,65] },
-  { id:'doomsday-peggy', title:'Peggy Carter', description:'Steve Rogers’ wartime chapter and Peggy’s Agent Carter stories.', itemIds:[1,101,102,1542,65] },
+  { id:'doomsday-peggy', title:'Peggy Carter', description:'Steve Rogers’ wartime chapter and Peggy’s Agent Carter stories.', itemIds:[1,101,102,1542,6,24,65] },
 ];
