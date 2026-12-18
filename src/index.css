@@ -7623,3 +7623,147 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
   --ambient-glow: rgba(96,124,73,.08) !important;
   --color-accent: #607c49 !important;
 }
+
+
+/* ── DOOMSDAY identity: cinematic forest, emerald and aged gold ── */
+.movie-site:not(.universe-dc) {
+  --brand-accent: #829d68 !important;
+  --accent: #829d68 !important;
+  --accent-2: #4e704d !important;
+  --theme-accent: #829d68 !important;
+  --theme-accent-alt: #c09a59 !important;
+  --classic-crimson: #829d68 !important;
+  --ruby-red: #55764d !important;
+  --night-bordeaux: #14291e !important;
+  --burgundy: #1d3828 !important;
+  --burgundy-2: #294833 !important;
+  --color-accent: #829d68 !important;
+  --accent-glow: rgba(130, 157, 104, .32) !important;
+  --accent-glow-2: rgba(71, 111, 76, .26) !important;
+  --ambient-glow: rgba(63, 117, 76, .16) !important;
+  --edge-highlight: rgba(184, 198, 144, .16) !important;
+  --surface-1: rgba(12, 24, 18, .90) !important;
+  --surface-2: color-mix(in srgb, #244331 66%, #101713) !important;
+  --surface-3: color-mix(in srgb, #31583d 48%, #101713) !important;
+  --palette-surface: color-mix(in srgb, #1a3325 76%, #0b120e) !important;
+  --palette-surface-strong: color-mix(in srgb, #31563b 62%, #101713) !important;
+  --palette-border: rgba(143, 171, 112, .25) !important;
+  --palette-primary: #829d68 !important;
+  --palette-secondary: #c09a59 !important;
+  --palette-muted-accent: #35583c !important;
+  --palette-highlight: #d0ad69 !important;
+  --palette-highlight-soft: rgba(208, 173, 105, .18) !important;
+  --palette-on-accent: #101811 !important;
+  --cinema-red: #829d68 !important;
+  --border-active: rgba(160, 190, 126, .48) !important;
+  --row-top-tint: color-mix(in srgb, #829d68 28%, transparent) !important;
+  --row-top-tint-soft: color-mix(in srgb, #c09a59 15%, transparent) !important;
+}
+.movie-site:not(.universe-dc) {
+  isolation: isolate;
+  background-color: #09130e;
+}
+.movie-site:not(.universe-dc)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgba(5, 15, 10, .76) 0%, rgba(8, 19, 13, .80) 48%, rgba(5, 13, 9, .94) 100%),
+    var(--top-atmosphere-art);
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: .30;
+  transform: translateZ(0);
+}
+.movie-site:not(.universe-dc) > * { position: relative; z-index: 1; }
+.movie-site:not(.universe-dc) > .site-glow { z-index: 0; pointer-events: none; }
+.movie-site:not(.universe-dc) :is(button, [role="button"], .btn, .button, .fpill, .phase-chip, .dock-btn, .nav-item, .tab-button) {
+  --button-accent: #829d68;
+  accent-color: #829d68;
+}
+.movie-site:not(.universe-dc) :is(.primary-btn, .btn-primary, .button-primary, .fab-primary, .action-primary, .watch-button, .selected, [aria-pressed="true"]) {
+  border-color: rgba(153, 181, 119, .52) !important;
+}
+.movie-site:not(.universe-dc) :is(button, .btn, .button, .fpill, .phase-chip, .dock-btn, .nav-item, .tab-button):focus-visible,
+.movie-site:not(.universe-dc) a:focus-visible,
+.movie-site:not(.universe-dc) input:focus-visible,
+.movie-site:not(.universe-dc) select:focus-visible,
+.movie-site:not(.universe-dc) textarea:focus-visible {
+  outline: 2px solid rgba(176, 199, 137, .86) !important;
+  outline-offset: 2px;
+}
+.movie-site:not(.universe-dc) :is(.fpill.active, .phase-chip.active, .dock-btn.active, .nav-item.active, .tab-button.active, [aria-pressed="true"]) {
+  color: #e8efd9 !important;
+  background: color-mix(in srgb, #58764b 42%, rgba(24, 43, 30, .88)) !important;
+  border-color: rgba(151, 180, 117, .48) !important;
+  box-shadow: 0 4px 18px rgba(77, 119, 73, .18), inset 0 1px 0 rgba(220, 234, 190, .08) !important;
+}
+.movie-site:not(.universe-dc) :is(.primary-btn, .btn-primary, .button-primary, .fab-primary, .action-primary) {
+  color: #101910 !important;
+  background: linear-gradient(145deg, #a4b77c, #718e59) !important;
+  border: 1px solid rgba(197, 215, 157, .52) !important;
+  box-shadow: 0 8px 22px rgba(72, 108, 62, .24) !important;
+}
+.movie-site:not(.universe-dc) :is(.secondary-btn, .btn-secondary, .button-secondary) {
+  color: #dbe6d0 !important;
+  background: rgba(47, 76, 52, .46) !important;
+  border: 1px solid rgba(139, 167, 111, .28) !important;
+}
+.movie-site:not(.universe-dc) .hero-backdrop-image {
+  box-shadow: 0 0 0 1px rgba(150, 180, 115, .22), 0 18px 44px rgba(0, 0, 0, .38) !important;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc) {
+  --brand-accent: #557747 !important;
+  --accent: #557747 !important;
+  --accent-2: #385d3b !important;
+  --theme-accent: #557747 !important;
+  --theme-accent-alt: #9a753e !important;
+  --classic-crimson: #557747 !important;
+  --ruby-red: #6f8e5a !important;
+  --night-bordeaux: #e1eadc !important;
+  --burgundy: #d4e2d0 !important;
+  --burgundy-2: #c7d9c3 !important;
+  --color-accent: #557747 !important;
+  --accent-glow: rgba(85, 119, 71, .18) !important;
+  --accent-glow-2: rgba(154, 117, 62, .12) !important;
+  --ambient-glow: rgba(85, 119, 71, .08) !important;
+  --edge-highlight: rgba(85, 119, 71, .14) !important;
+  --surface-1: rgba(246, 250, 243, .92) !important;
+  --surface-2: color-mix(in srgb, #e4eddf 88%, #c3d5bd) !important;
+  --surface-3: #f8fbf6 !important;
+  --palette-surface: #eef4eb !important;
+  --palette-surface-strong: #dfeadb !important;
+  --palette-border: rgba(76, 111, 66, .22) !important;
+  --palette-primary: #557747 !important;
+  --palette-secondary: #9a753e !important;
+  --palette-muted-accent: #d4e2d0 !important;
+  --palette-highlight: #9a753e !important;
+  --palette-highlight-soft: rgba(154, 117, 62, .12) !important;
+  --palette-on-accent: #ffffff !important;
+  --cinema-red: #557747 !important;
+  --border-active: rgba(76, 111, 66, .34) !important;
+  --row-top-tint: color-mix(in srgb, #557747 18%, transparent) !important;
+  --row-top-tint-soft: color-mix(in srgb, #9a753e 10%, transparent) !important;
+  background-color: #edf3e9;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc)::before {
+  background-image:
+    linear-gradient(180deg, rgba(239, 246, 235, .82), rgba(245, 249, 242, .88) 54%, rgba(247, 250, 245, .95)),
+    var(--top-atmosphere-art);
+  opacity: .17;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc) :is(.primary-btn, .btn-primary, .button-primary, .fab-primary, .action-primary) {
+  color: #fff !important;
+  background: linear-gradient(145deg, #688b57, #456b43) !important;
+  border-color: rgba(61, 100, 55, .28) !important;
+  box-shadow: 0 7px 18px rgba(65, 103, 57, .16) !important;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc) :is(.fpill.active, .phase-chip.active, .dock-btn.active, .nav-item.active, .tab-button.active, [aria-pressed="true"]) {
+  color: #29452d !important;
+  background: #dce9d6 !important;
+  border-color: rgba(76, 111, 66, .30) !important;
+  box-shadow: 0 3px 12px rgba(69, 104, 61, .10) !important;
+}
