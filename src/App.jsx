@@ -7,7 +7,7 @@ import { XMEN_RAW, XMEN_PHASES } from './data/xmenData';
 import { SONY_RAW, SONY_PHASES } from './data/sonyData';
 import { getTrailerByTitle, trailerEmbedUrl } from './data/trailerData';
 import { STORY_BRIDGES, CONNECTED_STORY_ARCS, DOOMSDAY_STORY_ARCS } from './data/connections';
-import { STORY_ORDER_OVERRIDES, DOOMSDAY_COUNTDOWN_TITLES, SECRET_WARS_PREP_TITLES, DOOMSDAY_COUNTDOWN_ORDER, SECRET_WARS_PREP_ORDER, getTitleGuidance } from './data/timelineModes';
+import { STORY_ORDER_OVERRIDES, DOOMSDAY_COUNTDOWN_TITLES, DOOMSDAY_COUNTDOWN_XMEN_TITLES, DOOMSDAY_COUNTDOWN_ORDER, DOOMSDAY_COUNTDOWN_XMEN_ORDER, SECRET_WARS_PREP_TITLES, SECRET_WARS_PREP_ORDER, getTitleGuidance } from './data/timelineModes';
 import ProfilePage, { ProfileHeader, WatchTogetherStats, getGuestIdentity } from './components/ProfilePage';
 import AuthModal from './components/AuthModal';
 import SeoHead from './components/SeoHead';
@@ -884,14 +884,14 @@ export default function App() {
       if (typeFilter === 'Movies' && item.type !== 'film') return false;
       if (typeFilter === 'Series' && item.type !== 'series') return false;
       if (typeFilter === 'Specials' && item.type !== 'special') return false;
-      if (sortBy === 'doomsday-countdown' && !DOOMSDAY_COUNTDOWN_TITLES.has(item.title)) return false;
+      if (sortBy === 'doomsday-countdown' && !DOOMSDAY_COUNTDOWN_TITLES.has(item.title) && !(item.universe === 'xmen' && DOOMSDAY_COUNTDOWN_XMEN_TITLES.has(item.title))) return false;
       if (sortBy === 'secret-wars-prep' && !SECRET_WARS_PREP_TITLES.has(item.title)) return false;
       if (sortBy === 'essential' && !item.essential) return false;
       return effectiveRating(item) >= rating;
     });
     const timelineRank = (item) => {
       if (sortBy === 'chronological') return Number(item.storyYear || item.year || 9999) * 1000 + item.order;
-      if (sortBy === 'doomsday-countdown') return DOOMSDAY_COUNTDOWN_ORDER.get(item.title) ?? 99999;
+      if (sortBy === 'doomsday-countdown') return item.universe === 'xmen' ? (DOOMSDAY_COUNTDOWN_XMEN_ORDER.get(item.title) ?? 99999) : (DOOMSDAY_COUNTDOWN_ORDER.get(item.title) ?? 99999);
       if (sortBy === 'secret-wars-prep') return SECRET_WARS_PREP_ORDER.get(item.title) ?? 99999;
       return item.order;
     };
