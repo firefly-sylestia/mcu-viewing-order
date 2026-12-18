@@ -542,11 +542,13 @@ export const STORY_BRIDGES = [
 // every title shares one continuity. IDs refer to canonical catalog entries.
 export const CONNECTED_STORY_ARCS = [
   { id:'iron-man', title:'Iron Man trilogy', description:'Tony Stark’s complete solo arc.', itemIds:[2,4,10] },
-  { id:'captain-america', title:'Captain America trilogy', description:'Steve Rogers, Bucky Barnes and the fracture of the Avengers.', itemIds:[1,6,9,13,16,22,24] },
+  { id:'captain-america', title:'Steve Rogers & Avengers saga', description:'The wider story around Steve Rogers, Bucky Barnes and the fracture of the Avengers.', itemIds:[1,6,9,13,16,22,24] },
+  { id:'captain-america-trilogy', title:'Captain America trilogy', description:'Steve Rogers’ three solo chapters, in story order.', itemIds:[1,9,16] },
   { id:'avengers', title:'Avengers saga', description:'The team’s formation, collapse and final battle against Thanos.', itemIds:[6,13,22,24] },
   { id:'thor', title:'Thor saga', description:'Thor’s journey from Asgardian prince to a battle-hardened Avenger.', itemIds:[5,6,7,13,21,22,24,38] },
   { id:'guardians', title:'Guardians saga', description:'The team’s story, including the Holiday Special between Vol. 2 and Vol. 3.', itemIds:[8,11,22,24,30,38,39] },
-  { id:'ant-man', title:'Ant-Man trilogy', description:'Scott Lang, Hope van Dyne and the Quantum Realm.', itemIds:[15,16,20,24,31,32] },
+  { id:'ant-man', title:'Quantum Realm & Ant-Man story', description:'The wider Quantum Realm thread, including the Avengers and TVA connections.', itemIds:[15,16,20,24,31,32] },
+  { id:'ant-man-trilogy', title:'Ant-Man trilogy', description:'Scott Lang and Hope van Dyne’s three-film story.', itemIds:[15,20,32] },
   { id:'spider-man-mcu', title:'MCU Spider-Man story', description:'Peter Parker’s MCU arc from Civil War through No Way Home.', itemIds:[16,19,22,24,27,28,43,62] },
   { id:'spider-legacy', title:'Spider-Man multiverse connections', description:'Legacy films that directly feed into No Way Home and the wider multiverse crossover.', itemIds:[7001,7002,7003,7004,7005,28,37] },
   { id:'venom', title:'Venom trilogy & crossover', description:'Eddie Brock’s three-film arc, with the No Way Home multiverse tag.', itemIds:[7008,7009,28,7013] },
