@@ -2945,7 +2945,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
              </section>
            )}
            <div className="detail-progress-actions">{!item.external&&<StatusSelect item={item} setStatus={setStatus} />}<button className={`detail-bookmark ${item.bookmarked ? 'saved' : ''}`} onClick={() => toggleBookmark(item)} aria-label={item.bookmarked ? 'Remove bookmark' : 'Save title'}><Bookmark size={19} fill={item.bookmarked ? 'currentColor' : 'none'} /></button>{!item.external&&<button className={`detail-snap${snapError ? ' snap-failed' : ''}`} onClick={snapCard} disabled={snapping} aria-label={`Snapshot ${item.title} as shareable card`}><Camera size={17} /><span>{snapping ? '…' : snapError || 'Snap'}</span></button>}</div>
-          {!item.external && <ConnectedStoriesBoard item={item} items={connectedItems || activeItems} onPlay={(target) => onOpenItem(target)} />}
+          {!item.external && <ConnectedStoriesBoard item={item} items={connectedItems || activeItems} existingRoadmapIds={itemRoadmap?.siblings?.map(part => part.id) || []} onPlay={(target) => onOpenItem(target)} />}
           {!item.external&&itemRoadmap && (
             <RoadmapBoard
               segments={itemRoadmap.segments}
@@ -3059,10 +3059,11 @@ function RoadmapBoard({ segments = [], complete = 0, total = 0, title = 'Viewing
 }
 
 /* Curated cross-franchise collections and the focused Doomsday prerequisite guide. */
-function ConnectedStoriesBoard({ item, items = [], onPlay }) {
+function ConnectedStoriesBoard({ item, items = [], onPlay, existingRoadmapIds = [] }) {
   const isDoomsday = Number(item?.id) === 65;
   const definitions = isDoomsday ? DOOMSDAY_STORY_ARCS : CONNECTED_STORY_ARCS.filter(arc => arc.itemIds.includes(Number(item?.id)));
-  const arcs = definitions.map(arc => ({ ...arc, entries: arc.itemIds.map(id => items.find(candidate => Number(candidate.id) === Number(id))).filter(Boolean) })).filter(arc => arc.entries.length > 1);
+  const existingIds = new Set(existingRoadmapIds.map(Number));
+  const arcs = definitions.map(arc => ({ ...arc, entries: arc.itemIds.map(id => items.find(candidate => Number(candidate.id) === Number(id))).filter(Boolean) })).filter(arc => arc.entries.length > 1 && !(existingIds.size > 1 && arc.itemIds.length === existingIds.size && arc.itemIds.every(id => existingIds.has(Number(id)))));
   if (!arcs.length) return null;
   return <section className="rm-board connected-stories-board">
     <header className="rm-head">
