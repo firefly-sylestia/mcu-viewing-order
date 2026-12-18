@@ -2721,14 +2721,14 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
 
       ctx.font = '800 22px Inter, sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,.88)';
-      ctx.fillText('INCursion', 76, 132);
+      ctx.fillText('INCURSION', 76, 132);
       ctx.font = '700 17px Inter, sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,.68)';
       const labelWidth = ctx.measureText(universeLabel).width;
       ctx.fillText(universeLabel, W - 76 - labelWidth, 132);
 
       // Artwork is the hero: no competing info tiles or crowded rating strips.
-      const posterBox = { x: 218, y: 184, w: 644, h: 790 };
+      const posterBox = { x: 255, y: 174, w: 570, h: 700 };
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,.42)';
       ctx.shadowBlur = 48;
@@ -2760,7 +2760,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
       ctx.stroke();
 
       // Editorial information block with deliberate hierarchy and generous spacing.
-      const infoTop = 1030;
+      const infoTop = 922;
       ctx.fillStyle = accent;
       ctx.font = '800 17px Inter, sans-serif';
       ctx.fillText(chapter.toUpperCase(), 76, infoTop);
@@ -2782,7 +2782,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
       ctx.fillStyle = muted;
       ctx.fillText(metaBits.join('   ·   '), 78, metaY);
 
-      const lineY = 1252;
+      const lineY = 1250;
       ctx.strokeStyle = 'rgba(255,255,255,.22)';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(76, lineY); ctx.lineTo(W - 76, lineY); ctx.stroke();
