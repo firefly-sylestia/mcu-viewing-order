@@ -2973,41 +2973,55 @@ function RoadmapBoard({ segments = [], complete = 0, total = 0, title = 'Viewing
   </section>;
 }
 
-/* Curated cross-franchise collections and the focused Doomsday prerequisite guide. */
+/* Compact connected-story explorer: one selected path, with nested arcs kept inside it. */
 function ConnectedStoriesBoard({ item, items = [], onPlay, existingRoadmapIds = [] }) {
-  const [expanded, setExpanded] = useState(false);
-  const [openArc, setOpenArc] = useState(null);
   const isDoomsday = Number(item?.id) === 65;
   const definitions = isDoomsday ? DOOMSDAY_STORY_ARCS : CONNECTED_STORY_ARCS.filter(arc => arc.itemIds.includes(Number(item?.id)));
   const existingIds = new Set(existingRoadmapIds.map(Number));
-  const arcs = definitions.map(arc => ({ ...arc, entries: arc.itemIds.map(id => items.find(candidate => Number(candidate.id) === Number(id))).filter(Boolean) })).filter(arc => arc.entries.length > 1 && !(existingIds.size > 1 && arc.itemIds.length === existingIds.size && arc.itemIds.every(id => existingIds.has(Number(id)))));
+  const arcs = definitions.map(arc => ({
+    ...arc,
+    entries: arc.itemIds.map(id => items.find(candidate => Number(candidate.id) === Number(id))).filter(Boolean),
+  })).filter(arc => arc.entries.length > 1 && !(existingIds.size > 1 && arc.itemIds.length === existingIds.size && arc.itemIds.every(id => existingIds.has(Number(id)))));
+  const [activeArcId, setActiveArcId] = useState(null);
+  const [activeNestedId, setActiveNestedId] = useState(null);
+  const activeArc = arcs.find(arc => arc.id === activeArcId) || arcs[0];
   if (!arcs.length) return null;
-  return <section className="rm-board connected-stories-board">
+  const nestedArcs = !isDoomsday && activeArc
+    ? arcs.filter(arc => arc.id !== activeArc.id && arc.itemIds.length < activeArc.itemIds.length && arc.itemIds.every(id => activeArc.itemIds.includes(id)) && /trilogy|duology|trilogy|duology/i.test(arc.title))
+    : [];
+  const nestedArc = nestedArcs.find(arc => arc.id === activeNestedId) || null;
+  const visibleEntries = nestedArc?.entries || activeArc?.entries || [];
+  return <section className="rm-board connected-stories-board compact-story-explorer">
     <header className="rm-head">
       <div className="rm-head-copy">
         <p className="eyebrow">{isDoomsday ? 'Focused crossover guide' : 'Story connections'}</p>
         <h2>{isDoomsday ? 'Doomsday viewing roadmap' : 'Connected stories'}</h2>
-        <p className="connected-stories-intro">{arcs.length} curated paths to explore</p>
       </div>
-      <button type="button" className="detail-section-toggle" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? "Hide paths" : "Explore paths"} <ChevronDown size={16} className={expanded ? "is-open" : ""} /></button>
+      <span className="connected-stories-count">{arcs.length} paths</span>
     </header>
-    {expanded && <div className="connected-story-groups">
-      {arcs.map(arc => <section className="connected-story-group" key={arc.id}>
-        <button type="button" className="connected-story-group-trigger" aria-expanded={openArc === arc.id} onClick={() => setOpenArc(v => v === arc.id ? null : arc.id)}><strong>{arc.title}</strong><span>{arc.entries.length} titles</span><ChevronDown size={16} className={openArc === arc.id ? "is-open" : ""} /></button>
-        {openArc === arc.id && <div className="connected-story-items">
-          {arc.entries.map((entry, index) => <React.Fragment key={entry.id}>
-            <button type="button" className={`connected-story-item${Number(entry.id) === Number(item.id) ? ' is-current' : ''}`} onClick={() => onPlay(entry)} title={`Open ${entry.title}`}>
-              <span className="connected-story-poster">{entry.poster ? <img src={entry.poster} alt="" loading="lazy" decoding="async" /> : <span>{String(entry.title || '?').split(/\s+/).slice(0,2).map(word => word[0]).join('')}</span>}</span>
-              <span className="connected-story-copy">
-                <small>{Number(entry.id) === 65 ? 'Crossover event' : `Part ${index + 1}`}</small>
-                <strong>{entry.title}</strong>
-                <small>{entry.year || (entry.type === 'series' ? 'Series' : 'Film')}</small>
-              </span>
-            </button>
-            {index < arc.entries.length - 1 ? <span className="connected-story-arrow" aria-hidden="true">→</span> : null}
-          </React.Fragment>)}
-        </div>}
-      </section>)}
+    <nav className="story-path-nav" aria-label="Connected story paths">
+      {arcs.map((arc, index) => <button type="button" key={arc.id} className={`story-path-tab${activeArc.id === arc.id ? ' is-active' : ''}`} aria-pressed={activeArc.id === arc.id} onClick={() => { setActiveArcId(arc.id); setActiveNestedId(null); }}>
+        <span>{arc.title}</span><small>{arc.entries.length}</small>
+      </button>)}
+    </nav>
+    {activeArc && <div className="story-path-content">
+      <div className="story-path-description">
+        <strong>{activeArc.title}</strong>
+        {activeArc.description && <p>{activeArc.description}</p>}
+      </div>
+      {nestedArcs.length > 0 && <div className="story-nested-nav" aria-label="Sequences within this story">
+        <span className="story-nested-label">Within this story</span>
+        {nestedArcs.map(arc => <button type="button" key={arc.id} className={`story-nested-tab${nestedArc?.id === arc.id ? ' is-active' : ''}`} aria-pressed={nestedArc?.id === arc.id} onClick={() => setActiveNestedId(v => v === arc.id ? null : arc.id)}>{arc.title}</button>)}
+      </div>}
+      <div className="story-sequence-strip" aria-label={nestedArc ? nestedArc.title : activeArc.title}>
+        {visibleEntries.map((entry, index) => <React.Fragment key={entry.id}>
+          <button type="button" className={`story-sequence-item${Number(entry.id) === Number(item.id) ? ' is-current' : ''}`} onClick={() => onPlay(entry)} title={`Open ${entry.title}`}>
+            <span className="story-sequence-poster">{entry.poster ? <img src={entry.poster} alt="" loading="lazy" decoding="async" /> : <span>{String(entry.title || '?').split(/\s+/).slice(0,2).map(word => word[0]).join('')}</span>}</span>
+            <span className="story-sequence-copy"><small>{Number(entry.id) === 65 ? 'Crossover' : `Part ${index + 1}`}</small><strong>{entry.title}</strong><small>{entry.year || (entry.type === 'series' ? 'Series' : 'Film')}</small></span>
+          </button>
+          {index < visibleEntries.length - 1 && <span className="story-sequence-arrow" aria-hidden="true">›</span>}
+        </React.Fragment>)}
+      </div>
     </div>}
   </section>;
 }
