@@ -8199,3 +8199,46 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
     padding:env(safe-area-inset-top, 0px) 18px 9px!important;
   }
 }
+
+
+/* Final mobile overlay positioning: keep both Sort and Filter fully visible above app chrome. */
+@media (max-width: 640px) {
+  .filter-overlay,
+  .filter-overlay:has(.sort-sheet) {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483000 !important;
+    display: grid !important;
+    place-items: center !important;
+    align-content: center !important;
+    justify-content: center !important;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+    overflow-y: auto !important;
+  }
+  .filter-overlay .filter-screen.web-filter,
+  .filter-overlay .filter-screen.web-filter.sort-sheet,
+  .filter-overlay .filter-screen.web-filter.filters-sheet {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    align-self: center !important;
+    justify-self: center !important;
+    margin: auto !important;
+    width: min(100%, 430px) !important;
+    max-width: 430px !important;
+    height: auto !important;
+    max-height: calc(100dvh - max(28px, env(safe-area-inset-top) + env(safe-area-inset-bottom))) !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+  }
+  .filter-overlay .filter-screen.web-filter .filter-body {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+}
