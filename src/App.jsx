@@ -6,7 +6,7 @@ import { DC_RAW, DC_PHASES } from './data/dcData';
 import { XMEN_RAW, XMEN_PHASES } from './data/xmenData';
 import { SONY_RAW, SONY_PHASES } from './data/sonyData';
 import { getTrailerByTitle, trailerEmbedUrl } from './data/trailerData';
-import { STORY_BRIDGES } from './data/connections';
+import { STORY_BRIDGES, CONNECTED_STORY_ARCS, DOOMSDAY_STORY_ARCS } from './data/connections';
 import { STORY_ORDER_OVERRIDES, DOOMSDAY_COUNTDOWN_TITLES, SECRET_WARS_PREP_TITLES, DOOMSDAY_COUNTDOWN_ORDER, SECRET_WARS_PREP_ORDER, getTitleGuidance } from './data/timelineModes';
 import ProfilePage, { ProfileHeader, WatchTogetherStats, getGuestIdentity } from './components/ProfilePage';
 import AuthModal from './components/AuthModal';
@@ -1786,7 +1786,7 @@ export default function App() {
         document.body
       )}
 
-      {selectedItem && typeof document !== 'undefined' && createPortal(<DetailView item={selectedItem} onClose={() => selectItem(null)} setStatus={setStatus} toggleBookmark={toggleBookmark} onStartWatch={startWatchWithConfirm} onOpenItem={selectItem} activeItems={roadmapItems} />, document.body)}
+      {selectedItem && typeof document !== 'undefined' && createPortal(<DetailView item={selectedItem} onClose={() => selectItem(null)} setStatus={setStatus} toggleBookmark={toggleBookmark} onStartWatch={startWatchWithConfirm} onOpenItem={selectItem} activeItems={roadmapItems} connectedItems={allEnrichedItems} />, document.body)}
       {trailer && <TrailerModal trailer={trailer} onClose={() => setTrailer(null)} />}
       {filtersOpen && <Filters genre={genre} setGenre={setGenre} rating={rating} setRating={setRating} ageRatingFilter={ageRatingFilter} setAgeRatingFilter={setAgeRatingFilter} universe={universe} typeFilter={typeFilter} setTypeFilter={setTypeFilter} genres={genres} count={activeItems.length} onClose={() => setFiltersOpen(false)} />}
       {sortOpen && <SortSheet universe={universe} sortBy={sortBy} setSortBy={setSortBy} sortDirection={sortDirection} setSortDirection={setSortDirection} count={activeItems.length} onClose={() => setSortOpen(false)} />}
@@ -2503,7 +2503,7 @@ function AnalyticsPanel({ stats, large = false, children, onOpenJourney }) {
   );
 }
 
-function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, onOpenItem, activeItems }) {
+function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, onOpenItem, activeItems, connectedItems }) {
   const universeLabel = item.external
     ? ({ anime: 'Anime', hollywood: 'Hollywood', marvel: 'Marvel', dc: 'DC', sony: 'Sony', xmen: 'X-Men' }[item.category] || 'Upcoming release')
     : universeFullName(item.universe);
@@ -2945,6 +2945,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
              </section>
            )}
            <div className="detail-progress-actions">{!item.external&&<StatusSelect item={item} setStatus={setStatus} />}<button className={`detail-bookmark ${item.bookmarked ? 'saved' : ''}`} onClick={() => toggleBookmark(item)} aria-label={item.bookmarked ? 'Remove bookmark' : 'Save title'}><Bookmark size={19} fill={item.bookmarked ? 'currentColor' : 'none'} /></button>{!item.external&&<button className={`detail-snap${snapError ? ' snap-failed' : ''}`} onClick={snapCard} disabled={snapping} aria-label={`Snapshot ${item.title} as shareable card`}><Camera size={17} /><span>{snapping ? '…' : snapError || 'Snap'}</span></button>}</div>
+          {!item.external && <ConnectedStoriesBoard item={item} items={connectedItems || activeItems} onPlay={(target) => onOpenItem(target)} />}
           {!item.external&&itemRoadmap && (
             <RoadmapBoard
               segments={itemRoadmap.segments}
@@ -3056,6 +3057,43 @@ function RoadmapBoard({ segments = [], complete = 0, total = 0, title = 'Viewing
     {footer}
   </section>;
 }
+
+/* Curated cross-franchise collections and the focused Doomsday prerequisite guide. */
+function ConnectedStoriesBoard({ item, items = [], onPlay }) {
+  const isDoomsday = Number(item?.id) === 65;
+  const definitions = isDoomsday ? DOOMSDAY_STORY_ARCS : CONNECTED_STORY_ARCS.filter(arc => arc.itemIds.includes(Number(item?.id)));
+  const arcs = definitions.map(arc => ({ ...arc, entries: arc.itemIds.map(id => items.find(candidate => Number(candidate.id) === Number(id))).filter(Boolean) })).filter(arc => arc.entries.length > 1);
+  if (!arcs.length) return null;
+  return <section className="rm-board connected-stories-board">
+    <header className="rm-head">
+      <div className="rm-head-copy">
+        <p className="eyebrow">{isDoomsday ? 'Focused crossover guide' : 'Story connections'}</p>
+        <h2>{isDoomsday ? 'Doomsday viewing roadmap' : 'Connected stories'}</h2>
+        <p className="connected-stories-intro">{isDoomsday ? 'Only the character arcs and films connected to the announced Doomsday cast. Follow the paths relevant to the heroes you want to know.' : 'Related films and series across the wider story, grouped into clear viewing paths.'}</p>
+      </div>
+      {isDoomsday ? <span className="connected-stories-count">{arcs.length} story paths</span> : null}
+    </header>
+    <div className="connected-story-groups">
+      {arcs.map(arc => <section className="connected-story-group" key={arc.id}>
+        <div className="connected-story-heading"><h3>{arc.title}</h3><p>{arc.description}</p></div>
+        <div className="connected-story-items">
+          {arc.entries.map((entry, index) => <React.Fragment key={entry.id}>
+            <button type="button" className={`connected-story-item${Number(entry.id) === Number(item.id) ? ' is-current' : ''}`} onClick={() => onPlay(entry)} title={`Open ${entry.title}`}>
+              <span className="connected-story-poster">{entry.poster ? <img src={entry.poster} alt="" loading="lazy" decoding="async" /> : <span>{String(entry.title || '?').split(/\s+/).slice(0,2).map(word => word[0]).join('')}</span>}</span>
+              <span className="connected-story-copy">
+                <small>{Number(entry.id) === 65 ? 'Crossover event' : `Part ${index + 1}`}</small>
+                <strong>{entry.title}</strong>
+                <small>{entry.year || (entry.type === 'series' ? 'Series' : 'Film')}</small>
+              </span>
+            </button>
+            {index < arc.entries.length - 1 ? <span className="connected-story-arrow" aria-hidden="true">→</span> : null}
+          </React.Fragment>)}
+        </div>
+      </section>)}
+    </div>
+  </section>;
+}
+
 /* Up next: one spotlight chapter plus the queue behind it, instead of a card grid. */
 function UpNextBoard({ items = [], setSelected, onStart }) {
   if (!items.length) return null;
