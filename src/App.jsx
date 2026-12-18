@@ -1790,8 +1790,14 @@ export default function App() {
 
       {selectedItem && typeof document !== 'undefined' && createPortal(<DetailView item={selectedItem} onClose={() => selectItem(null)} setStatus={setStatus} toggleBookmark={toggleBookmark} onStartWatch={startWatchWithConfirm} onOpenItem={selectItem} activeItems={roadmapItems} connectedItems={allEnrichedItems} />, document.body)}
       {trailer && <TrailerModal trailer={trailer} onClose={() => setTrailer(null)} />}
-      {filtersOpen && <Filters genre={genre} setGenre={setGenre} rating={rating} setRating={setRating} ageRatingFilter={ageRatingFilter} setAgeRatingFilter={setAgeRatingFilter} universe={universe} typeFilter={typeFilter} setTypeFilter={setTypeFilter} genres={genres} count={activeItems.length} onClose={() => setFiltersOpen(false)} />}
-      {sortOpen && <SortSheet universe={universe} sortBy={sortBy} setSortBy={setSortBy} sortDirection={sortDirection} setSortDirection={setSortDirection} count={activeItems.length} onClose={() => setSortOpen(false)} />}
+      {filtersOpen && typeof document !== 'undefined' && createPortal(
+        <Filters genre={genre} setGenre={setGenre} rating={rating} setRating={setRating} ageRatingFilter={ageRatingFilter} setAgeRatingFilter={setAgeRatingFilter} universe={universe} typeFilter={typeFilter} setTypeFilter={setTypeFilter} genres={genres} count={activeItems.length} onClose={() => setFiltersOpen(false)} />,
+        document.body
+      )}
+      {sortOpen && typeof document !== 'undefined' && createPortal(
+        <SortSheet universe={universe} sortBy={sortBy} setSortBy={setSortBy} sortDirection={sortDirection} setSortDirection={setSortDirection} count={activeItems.length} onClose={() => setSortOpen(false)} />,
+        document.body
+      )}
       {installDialogOpen && !appInstalled && <InstallAppDialog onInstall={installApp} canInstall={!!installPromptEvent} onDismiss={dismissInstallDialog} onHelp={() => setInstallHelpOpen(true)} />}
       {installHelpOpen && <InstallHelpDialog onClose={() => setInstallHelpOpen(false)} />}
       {authOpen && <AuthModal onClose={() => setAuthOpen(false)} onLogin={login} onSignup={signup} onResetPassword={resetPassword} onUpdatePassword={updatePassword} configured={configured} recovery={recovery} />}
