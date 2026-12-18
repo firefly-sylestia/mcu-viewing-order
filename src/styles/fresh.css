@@ -19332,3 +19332,110 @@
     max-width: 168px !important;
   }
 }
+
+
+/* DETAIL VIEW POLISH — theme-aware surfaces, soft sequence controls and rounded roadmap cards.
+   Kept portal-safe because the detail workspace is mounted directly under body. */
+:root .detail-modal.is-fullscreen-detail-modal .detail-section-toggle {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  gap:8px !important; min-height:40px !important; padding:0 16px !important;
+  border:1px solid color-mix(in srgb,var(--fx-muted,#8993a0) 22%,transparent) !important;
+  border-radius:999px !important; background:color-mix(in srgb,var(--fx-surface-2,#252d38) 78%,transparent) !important;
+  color:var(--fx-text,#f3f5f8) !important; font:700 12px/1 inherit !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 5px 18px rgba(0,0,0,.08) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(135%) !important; backdrop-filter:blur(16px) saturate(135%) !important;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease !important;
+}
+:root .detail-modal.is-fullscreen-detail-modal .detail-section-toggle:hover {
+  background:color-mix(in srgb,var(--fx-surface-3,#303a48) 86%,transparent) !important;
+  border-color:color-mix(in srgb,var(--accent,#d5b16b) 42%,var(--fx-muted,#8993a0)) !important;
+  transform:translateY(-1px);
+}
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-card {
+  grid-template-columns:42px minmax(0,1fr) auto !important;
+  gap:12px !important; padding:10px 12px !important; border:1px solid color-mix(in srgb,var(--fx-muted,#9299a5) 18%,transparent) !important;
+  border-radius:15px !important; background:color-mix(in srgb,var(--fx-surface-2,#252a32) 72%,transparent) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 5px 18px rgba(0,0,0,.07) !important;
+}
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-card:hover {
+  background:color-mix(in srgb,var(--fx-surface-3,#303744) 78%,transparent) !important;
+  border-color:color-mix(in srgb,var(--accent,#d5b16b) 38%,var(--fx-muted,#9299a5)) !important;
+}
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-poster { border-radius:9px !important; }
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-step.is-active .rm-card {
+  border-color:color-mix(in srgb,var(--accent,#d5b16b) 48%,transparent) !important;
+  border-left:3px solid var(--accent,#d5b16b) !important; padding-left:10px !important;
+  border-radius:15px !important;
+}
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-chip {
+  border:1px solid color-mix(in srgb,var(--fx-muted,#9299a5) 16%,transparent) !important;
+  border-radius:12px !important;
+}
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-chip-poster { border-radius:6px !important; }
+
+/* The full-screen detail used to force a charcoal canvas even when the app
+   was in light mode. Keep the poster-led atmosphere, but use readable light
+   glass surfaces and dark typography throughout the complete detail surface. */
+:root[data-theme="light"] .detail-overlay.is-fullscreen-detail {
+  background:rgba(238,242,246,.76) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.18) !important;
+  backdrop-filter:blur(24px) saturate(1.18) !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal {
+  background:#f3f5f7 !important; color:#202a36 !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-backdrop {
+  filter:blur(62px) saturate(1.12) brightness(1.12) !important; opacity:.24 !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-backdrop-shade {
+  background:linear-gradient(180deg,rgba(247,249,251,.58),rgba(247,249,251,.82) 42%,rgba(247,249,251,.96)) !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-close-dock {
+  background:linear-gradient(180deg,rgba(247,249,251,.92),rgba(247,249,251,.55)) !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-back-link {
+  color:#273342 !important; background:rgba(255,255,255,.72) !important;
+  border-color:rgba(61,76,96,.16) !important; box-shadow:0 5px 18px rgba(37,51,70,.08),inset 0 1px 0 #fff !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-content :is(h1,h2,h3),
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-content { color:#202a36 !important; }
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-description { color:#536173 !important; }
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-facts>div {
+  color:#344153 !important; background:rgba(255,255,255,.68) !important;
+  border-color:rgba(61,76,96,.12) !important; box-shadow:0 4px 14px rgba(37,51,70,.045) !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-chips>span {
+  color:#435164 !important; background:rgba(255,255,255,.68) !important; border-color:rgba(61,76,96,.13) !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-actions-row .detail-trailer,
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-actions-row .detail-download,
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-progress-actions>button,
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-progress-actions .status-select {
+  color:#344153 !important; background:rgba(255,255,255,.76) !important;
+  border-color:rgba(61,76,96,.16) !important; box-shadow:0 5px 16px rgba(37,51,70,.07),inset 0 1px 0 #fff !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-card {
+  color:#263344 !important; background:rgba(255,255,255,.74) !important;
+  border-color:rgba(61,76,96,.13) !important; box-shadow:0 5px 18px rgba(37,51,70,.055),inset 0 1px 0 #fff !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-card:hover {
+  background:rgba(255,255,255,.96) !important; border-color:rgba(85,119,71,.32) !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-title { color:#263344 !important; }
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-meta,
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-state { color:#687587 !important; }
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-node {
+  background:#e4eaf0 !important; color:#526174 !important; box-shadow:0 0 0 5px #f3f5f7 !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-chip {
+  color:#344153 !important; background:rgba(255,255,255,.78) !important; border-color:rgba(61,76,96,.13) !important;
+}
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-chip-copy strong { color:#263344 !important; }
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-chip-copy small { color:#687587 !important; }
+:root[data-theme="light"] .detail-modal.is-fullscreen-detail-modal .detail-section-toggle {
+  color:#344153 !important; background:rgba(255,255,255,.78) !important;
+  border-color:rgba(61,76,96,.16) !important; box-shadow:0 4px 14px rgba(37,51,70,.07),inset 0 1px 0 #fff !important;
+}
+@media(max-width:760px) {
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-card { grid-template-columns:38px minmax(0,1fr) auto !important; padding:9px 10px !important; border-radius:13px !important; }
+}
