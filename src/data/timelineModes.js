@@ -176,13 +176,40 @@ export const STORY_ORDER_OVERRIDES = new Map([
 
 // Disney+ Countdown to Avengers: Doomsday collection, updated November 2026.
 // Loki is split into its two app entries; VisionQuest is the latest addition.
+// Extended editorial Doomsday watch path. This intentionally goes beyond the
+// shorter Disney+ promotional collection: it includes key character introductions,
+// team/family setup, multiverse context, the confirmed crossover leads, and Doomsday
+// itself as the finale. Keep every title identical to its catalog entry.
 export const DOOMSDAY_COUNTDOWN_TITLES = new Set([
-  'X-Men', 'X2: X-Men United', 'Captain America: The First Avenger', 'The Avengers',
-  'Avengers: Infinity War', 'Avengers: Endgame', 'Loki S1', 'Loki S2',
-  'Shang-Chi & the Legend of the Ten Rings', 'Spider-Man: No Way Home',
-  'Doctor Strange: Multiverse of Madness', 'Black Panther: Wakanda Forever',
-  'Captain America: Brave New World', 'Deadpool & Wolverine', 'Thunderbolts*',
-  'Fantastic Four: First Steps', 'VisionQuest',
+  // Legacy mutant universe and the core Avengers foundation
+  'X-Men',
+  'Captain America: The First Avenger',
+  'The Avengers',
+  'Captain America: The Winter Soldier',
+  'Avengers: Age of Ultron',
+  // Returning Avengers and character introductions
+  'Ant-Man',
+  'Captain America: Civil War',
+  'Black Panther',
+  'Thor',
+  'Thor: Ragnarok',
+  'Ant-Man and the Wasp',
+  'Avengers: Infinity War',
+  'Avengers: Endgame',
+  // Multiverse and returning character threads
+  'Loki S1',
+  'Loki S2',
+  'Shang-Chi and the Legend of the Ten Rings',
+  'Spider-Man: No Way Home',
+  'Doctor Strange in the Multiverse of Madness',
+  'Black Panther: Wakanda Forever',
+  'Captain America: Brave New World',
+  'Deadpool & Wolverine',
+  'Thunderbolts*',
+  'The Fantastic Four: First Steps',
+  'VisionQuest',
+  // The event itself must be the final entry in its own countdown
+  'Avengers: Doomsday',
 ]);
 
 // A broader, clearly labelled editorial preparation path for Secret Wars.
