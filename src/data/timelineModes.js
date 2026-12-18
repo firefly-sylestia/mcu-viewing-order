@@ -78,7 +78,7 @@ export const DEFAULT_VIEWING_ORDER = [
   'Runaways S1 & S2 & S3 Eps 1–4',
   'The Punisher S2',
   'Jessica Jones S3',
-  'Ant-Man & the Wasp',
+  'Ant-Man and the Wasp',
   'Agents of SHIELD S5 Eps 14–18',
   'Avengers: Infinity War',
   'Agents of SHIELD S5 Eps 19–22',
@@ -89,7 +89,7 @@ export const DEFAULT_VIEWING_ORDER = [
   'Loki S1',
   'What If...? S1',
   'WandaVision S1',
-  'Shang-Chi & the Legend of the Ten Rings',
+  'Shang-Chi and the Legend of the Ten Rings',
   'The Falcon & the Winter Soldier S1',
   'Peter’s To-Do List',
   'Spider-Man: Far From Home',
@@ -97,7 +97,7 @@ export const DEFAULT_VIEWING_ORDER = [
   'She-Hulk: Attorney at Law S1',
   'Eternals',
   'Spider-Man: No Way Home',
-  'Doctor Strange: Multiverse of Madness',
+  'Doctor Strange in the Multiverse of Madness',
   'Hawkeye S1',
   'Moon Knight S1',
   'Black Panther: Wakanda Forever',
@@ -106,7 +106,7 @@ export const DEFAULT_VIEWING_ORDER = [
   'Thor: Love and Thunder',
   'Ironheart S1',
   'Werewolf by Night',
-  'Guardians Holiday Special',
+  'The Guardians of the Galaxy Holiday Special',
   'Ant-Man & the Wasp: Quantumania',
   'Guardians of the Galaxy Vol. 3',
   'Secret Invasion S1',
@@ -120,7 +120,7 @@ export const DEFAULT_VIEWING_ORDER = [
   'Daredevil: Born Again S1',
   'Captain America: Brave New World',
   'Thunderbolts*',
-  'Fantastic Four: First Steps',
+  'The Fantastic Four: First Steps',
 ];
 
 const DEFAULT_VIEWING_ORDER_RANK = new Map(DEFAULT_VIEWING_ORDER.map((title, index) => [title, index + 1]));
@@ -166,12 +166,12 @@ export const STORY_ORDER_OVERRIDES = new Map([
   ['A Funny Thing Happened on the Way to Thor\'s Hammer', 50], ['Thor', 60], ['The Consultant', 70], ['The Avengers', 80], ['Item 47', 90],
   ['Iron Man 3', 100], ['Thor: The Dark World', 110], ['Guardians of the Galaxy', 120], ['Guardians of the Galaxy Vol. 2', 130],
   ['Avengers: Age of Ultron', 140], ['Ant-Man', 150], ['Captain America: Civil War', 160], ['Black Widow', 170], ['Black Panther', 180],
-  ['Spider-Man: Homecoming', 190], ['Doctor Strange', 200], ['Thor: Ragnarok', 210], ['Ant-Man & the Wasp', 220], ['Avengers: Infinity War', 230], ['Avengers: Endgame', 240],
+  ['Spider-Man: Homecoming', 190], ['Doctor Strange', 200], ['Thor: Ragnarok', 210], ['Ant-Man and the Wasp', 220], ['Avengers: Infinity War', 230], ['Avengers: Endgame', 240],
   ['Loki S1', 250], ['WandaVision S1', 260], ['The Falcon & the Winter Soldier S1', 270], ['Spider-Man: Far From Home', 280], ['Spider-Man: No Way Home', 290],
-  ['Doctor Strange: Multiverse of Madness', 300], ['Hawkeye S1', 310], ['Moon Knight S1', 320], ['Black Panther: Wakanda Forever', 330], ['Echo S1', 340],
+  ['Doctor Strange in the Multiverse of Madness', 300], ['Hawkeye S1', 310], ['Moon Knight S1', 320], ['Black Panther: Wakanda Forever', 330], ['Echo S1', 340],
   ['Ms. Marvel S1', 350], ['Thor: Love and Thunder', 360], ['Werewolf by Night', 370], ['Guardians Holiday Special', 380], ['Ant-Man & the Wasp: Quantumania', 390],
   ['Guardians of the Galaxy Vol. 3', 400], ['Loki S2', 410], ['The Marvels', 420], ['Deadpool & Wolverine', 430], ['Agatha All Along S1', 440],
-  ['Daredevil: Born Again S1', 450], ['Captain America: Brave New World', 460], ['Thunderbolts*', 470], ['Fantastic Four: First Steps', 480], ['Avengers: Doomsday', 490], ['Avengers: Secret Wars', 500],
+  ['Daredevil: Born Again S1', 450], ['Captain America: Brave New World', 460], ['Thunderbolts*', 470], ['The Fantastic Four: First Steps', 480], ['Avengers: Doomsday', 490], ['Avengers: Secret Wars', 500],
 ]);
 
 // Disney+ Countdown to Avengers: Doomsday collection, updated November 2026.
@@ -181,8 +181,7 @@ export const STORY_ORDER_OVERRIDES = new Map([
 // team/family setup, multiverse context, the confirmed crossover leads, and Doomsday
 // itself as the finale. Keep every title identical to its catalog entry.
 export const DOOMSDAY_COUNTDOWN_TITLES = new Set([
-  // Legacy mutant universe and the core Avengers foundation
-  'X-Men',
+  // Core Avengers foundation
   'Captain America: The First Avenger',
   'The Avengers',
   'Captain America: The Winter Soldier',
@@ -215,15 +214,16 @@ export const DOOMSDAY_COUNTDOWN_TITLES = new Set([
 // A broader, clearly labelled editorial preparation path for Secret Wars.
 // Marvel has not published a separate official Secret Wars countdown playlist.
 export const SECRET_WARS_PREP_TITLES = new Set([
-  'X-Men', 'X2: X-Men United', 'X-Men: The Last Stand', 'X-Men: Days of Future Past',
-  'Spider-Man', 'Spider-Man 2', 'Spider-Man 3', 'The Amazing Spider-Man',
-  'The Amazing Spider-Man 2', 'Spider-Man: Into the Spider-Verse', 'Spider-Man: Across the Spider-Verse', 'Captain America: The First Avenger', 'Iron Man',
-  'The Avengers', 'Captain America: The Winter Soldier', 'Guardians of the Galaxy',
+  // Only titles that exist in this catalogue and meaningfully lead into Secret Wars.
+  // Legacy Fox/Sony films are not silently mapped to the new 2028 MCU X-Men reboot.
+  'Captain America: The First Avenger', 'Iron Man', 'The Avengers',
+  'Captain America: The Winter Soldier', 'Guardians of the Galaxy',
   'Avengers: Age of Ultron', 'Captain America: Civil War', 'Doctor Strange',
   'Thor: Ragnarok', 'Avengers: Infinity War', 'Avengers: Endgame', 'Loki S1',
-  'WandaVision S1', 'Spider-Man: No Way Home', 'Doctor Strange: Multiverse of Madness',
-  'Loki S2', 'Deadpool & Wolverine', 'The Marvels', 'Thunderbolts*',
-  'Fantastic Four: First Steps',
+  'WandaVision S1', 'Spider-Man: No Way Home',
+  'Doctor Strange in the Multiverse of Madness', 'Loki S2',
+  'Deadpool & Wolverine', 'The Marvels', 'Thunderbolts*',
+  'The Fantastic Four: First Steps', 'Avengers: Doomsday',
 ]);
 
 // Title-specific notes intentionally call out major prerequisite and post-credit spoilers.
