@@ -1546,7 +1546,7 @@ export default function App() {
   };
 
   const universeName = universe === 'marvel' ? 'MCU' : universe === 'xmen' ? 'X-Men' : universe === 'sony' ? 'Sony' : 'DC';
-  const universeAccent = universe === 'dc' ? '#2f80ed' : '#78945a';
+  const universeAccent = universe === 'dc' ? '#2f80ed' : universe === 'marvel' ? '#e6394f' : '#78945a';
   const selectedTitle = selected?.title || safeWatchItem?.item?.title || '';
   const profileNameCleared = (() => { try { return localStorage.getItem(`incursion-profile-name-cleared:${user?.id || 'local'}`) === '1'; } catch { return false; } })();
   const statsDisplayName = (profileName || (profileNameCleared ? 'Your profile' : user?.displayName || user?.email?.split('@')[0] || getGuestIdentity().name)).trim();
@@ -2814,7 +2814,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
   const itemRoadmap = useMemo(() => getRoadmap(item, activeItems), [activeItems, item]);
 
   return <div className="detail-overlay is-fullscreen-detail" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <article role="dialog" aria-modal="true" aria-labelledby="detail-title" style={{ '--accent': item.accent }} className="detail-modal is-fullscreen-detail-modal">
+    <article role="dialog" aria-modal="true" aria-labelledby="detail-title" style={{ '--accent': item.accent }} data-universe={item.universe || universe} className={`detail-modal is-fullscreen-detail-modal universe-${item.universe || universe}`}>
       {item.poster && <div className="detail-bg" aria-hidden="true"><img className="detail-backdrop" src={item.poster} alt="" width="300" height="450" decoding="async" /><div className="detail-backdrop-shade" /></div>}
       <div className="detail-modal-scroll" ref={modalRef}>
       <div className="detail-close-dock">
