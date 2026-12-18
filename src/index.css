@@ -7580,3 +7580,46 @@ body:has(.movie-site.page-profile .saved-panel)::-webkit-scrollbar,
   .special-capsule b { font-size: 7px; letter-spacing: .12em; }
   .special-capsule::after { font-size: 7px; margin-left: 4px; }
 }
+
+
+/* ── Avengers: Doomsday visual identity (DC intentionally excluded) ── */
+.movie-site:not(.universe-dc) {
+  --brand-accent: #819b60 !important;
+  --accent: #819b60 !important;
+  --accent-2: #536f42 !important;
+  --theme-accent: #819b60 !important;
+  --theme-accent-alt: #b58a4a !important;
+  --accent-glow: rgba(129, 155, 96, .30) !important;
+  --accent-glow-2: rgba(83, 111, 66, .24) !important;
+  --bg-card: rgba(28, 54, 39, .42) !important;
+  --surface-2: color-mix(in srgb, #203d2d 58%, #101713) !important;
+  --surface-3: color-mix(in srgb, #31523a 46%, #101713) !important;
+  --ambient-glow: rgba(77, 128, 83, .13) !important;
+  --row-top-tint: color-mix(in srgb, #819b60 25%, transparent) !important;
+  --row-top-tint-soft: color-mix(in srgb, #b58a4a 12%, transparent) !important;
+  --color-accent: #819b60 !important;
+}
+.movie-site:not(.universe-dc) .site-glow {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(70, 112, 75, .24), transparent 54%),
+    radial-gradient(ellipse at 8% 48%, rgba(30, 75, 57, .16), transparent 38%) !important;
+}
+.movie-site:not(.universe-dc) .hero-backdrop-image {
+  box-shadow: 0 0 0 1px rgba(129,155,96,.22), 0 18px 44px rgba(0,0,0,.36) !important;
+}
+.movie-site:not(.universe-dc) :is(button, a, [role="button"]):focus-visible {
+  outline-color: #a9bd7c !important;
+}
+:root[data-theme="light"] .movie-site:not(.universe-dc) {
+  --accent: #607c49 !important;
+  --accent-2: #405c35 !important;
+  --theme-accent: #607c49 !important;
+  --theme-accent-alt: #a47b40 !important;
+  --accent-glow: rgba(96,124,73,.18) !important;
+  --accent-glow-2: rgba(164,123,64,.12) !important;
+  --bg-card: rgba(224,235,218,.82) !important;
+  --surface-2: color-mix(in srgb, #e4eddf 88%, #b5c7a8) !important;
+  --surface-3: #f7faf5 !important;
+  --ambient-glow: rgba(96,124,73,.08) !important;
+  --color-accent: #607c49 !important;
+}
