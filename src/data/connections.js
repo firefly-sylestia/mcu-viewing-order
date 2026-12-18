@@ -572,6 +572,16 @@ export const CONNECTED_STORY_ARCS = [
   { id:'ironheart-wakanda', title:'Wakanda, vibranium & Ironheart', description:'Wakanda’s legacy and the technology / geopolitical threads that lead into Riri Williams’ story.', itemIds:[18,40,53,54,59] },
   { id:'vision-agatha', title:'Vision, Wanda & Agatha', description:'The connected Westview aftermath and the next chapter for the Maximoff family.', itemIds:[25,44,63] },
   { id:'secret-invasion-marvels', title:'Skrulls & the cosmic MCU', description:'The Skrull thread and the wider Carol Danvers story.', itemIds:[23,48,49] },
+
+  { id:'agent-carter', title:'Agent Carter story', description:'Peggy Carter’s one-shot and two-season story.', itemIds:[101,102,1542] },
+  { id:'what-if', title:'What If...? trilogy', description:'The Watcher’s three-season animated multiverse anthology.', itemIds:[34,35,36] },
+  { id:'wonder-man', title:'Wonder Man story', description:'The continuing Hollywood / superhero story.', itemIds:[57,64] },
+  { id:'cloak-dagger', title:'Cloak & Dagger duology', description:'Tandy Bowen and Tyrone Johnson’s two-season story.', itemIds:[134,143] },
+  { id:'runaways', title:'Runaways story', description:'The complete three-season story of the young heroes.', itemIds:[145,150] },
+  { id:'legion', title:'Legion trilogy', description:'David Haller’s three-season psychological mutant story.', itemIds:[6014,6015,6016] },
+  { id:'the-gifted', title:'The Gifted duology', description:'The two-season story of the underground mutant network.', itemIds:[6017,6018] },
+  { id:'xmen97', title:'X-Men ’97 saga', description:'The animated continuation across its catalogued seasons.', itemIds:[6019,6020,6021,6022] },
+  { id:'defenders-netflix', title:'Marvel street-level / Defenders saga', description:'Daredevil, Jessica Jones, Luke Cage, Iron Fist and Punisher converge in The Defenders before their later stories.', itemIds:[114,115,119,120,122,129,133,138,140,141,142,146,147] },
 ];
 
 // Focused Doomsday prerequisites based on characters and teams officially announced.
