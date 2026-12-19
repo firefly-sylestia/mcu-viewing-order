@@ -19948,3 +19948,11 @@
 :root .card-tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
 :root .card-tag-row .phase-badge { display: inline-flex; align-items: center; border: 0; border-radius: 999px; padding: 3px 8px; background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); color: var(--text); font-size: 10px; font-weight: 700; line-height: 1.2; }
 :root .card-tag-row .essential-tag, :root .card-tag-row .optional-tag, :root .card-tag-row .special-capsule { margin: 0; }
+
+
+/* Phase is a first-class classification chip, matching Essential / Optional. */
+:root .phase-classification-tag { display: inline-flex !important; align-items: center; justify-content: center; flex: 0 0 auto; visibility: visible !important; opacity: 1 !important; border: 0 !important; border-radius: 999px; padding: 3px 9px !important; min-height: 1.25rem; background: color-mix(in srgb, var(--fx-accent, #7e9d76) 18%, var(--fx-surface-3, #303b34)) !important; color: var(--fx-text, #e8eee8) !important; font-size: 10px !important; font-weight: 750 !important; line-height: 1 !important; white-space: nowrap; }
+:root .card-tag-row { display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+:root .card-tag-row .essential-tag, :root .card-tag-row .optional-tag, :root .card-tag-row .special-capsule { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; margin: 0; }
+:root .list-title-line .phase-classification-tag { margin: 0; }
+:root[data-theme="light"] .phase-classification-tag { background: #e8edf3 !important; color: #344154 !important; }
