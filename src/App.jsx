@@ -57,7 +57,7 @@ const NAV_TAB_META = {
   profile: { label: 'Profile', Icon: UserRound },
 };
 const NAV_VISIBLE = NAV_ORDER.filter((id) => WATCH_ENABLED || id !== 'watch');
-const SORT_LABELS = { order: 'Order', phase: 'Phase', chronological: 'Timeline', 'doomsday-countdown': 'Doomsday', 'secret-wars-prep': 'Secret Wars', rating: 'Rating', imdb: 'IMDb', tomato: 'Tomato', meta: 'Meta', popularity: 'Popular', year: 'Year', title: 'Title', essential: 'Essential' };
+const SORT_LABELS = { order: 'Narrative Order', phase: 'Phase', chronological: 'Story Chronological', release: 'Release Order', 'doomsday-countdown': 'Doomsday', 'secret-wars-prep': 'Secret Wars', rating: 'Rating', imdb: 'IMDb', tomato: 'Tomato', meta: 'Meta', popularity: 'Popular', year: 'Year', title: 'Title', essential: 'Essential' };
 const universeFullName = (value) => value === 'marvel' ? 'Marvel Cinematic Universe' : value === 'xmen' ? 'X-Men Universe' : value === 'sony' ? 'Sony Spider-Man Universe' : 'DC Universe';
 const universeShortName = (value) => value === 'marvel' ? 'MCU' : value === 'xmen' ? 'X-Men' : value === 'sony' ? 'Sony' : 'DC';
 const runtimeLabel = (minutes = 0, type = 'film') => {
@@ -898,7 +898,8 @@ export default function App() {
     const dir = sortDirection === 'asc' ? 1 : -1;
     sorted.sort((a, b) => {
       if (sortBy === 'phase') return ((Number(a.phase) || 99) - (Number(b.phase) || 99)) * dir;
-      if (sortBy === 'year' || sortBy === 'release') return ((Number(a.year) || 9999) - (Number(b.year) || 9999)) * dir || ((Number(a.order) || 0) - (Number(b.order) || 0)) * dir;
+      if (sortBy === 'release') { const releaseRank = item => item.releaseDate ? Date.parse(item.releaseDate) : (Number(item.year) || 9999) * 10000; return (releaseRank(a) - releaseRank(b)) * dir || ((Number(a.order) || 0) - (Number(b.order) || 0)) * dir; }
+      if (sortBy === 'year') return ((Number(a.year) || 9999) - (Number(b.year) || 9999)) * dir;
       if (sortBy === 'title') return a.title.localeCompare(b.title) * dir;
       if (sortBy === 'rating') return (effectiveRating(a) - effectiveRating(b)) * dir;
       if (sortBy === 'imdb') return ((Number(a.imdbRating) || 0) - (Number(b.imdbRating) || 0)) * dir;
