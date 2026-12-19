@@ -130,7 +130,20 @@ const DEFAULT_VIEWING_ORDER_RANK = new Map(DEFAULT_VIEWING_ORDER.map((title, ind
 // progress tracking are not broken, while placing the combined record at its first
 // requested position.
 const DEFAULT_TITLE_ALIASES = new Map([
-  ['Agent Carter S1 & S2', 'Agent Carter S1 & S2'],
+  // Agent Carter is stored as two season records but occupies one consecutive
+  // position in the curated Reddit order.
+  ['Agent Carter S1', 'Agent Carter S1 & S2'],
+  ['Agent Carter S2', 'Agent Carter S1 & S2'],
+
+  // Agents of S.H.I.E.L.D. episode blocks use descriptive catalogue titles.
+  // The first block is stored under the shorter series title in RAW.
+  ['Agents of SHIELD', 'Agents of SHIELD S1 Eps 1–7'],
+
+  // The Reddit sequence groups the final two seasons in one viewing slot.
+  ['Agents of SHIELD S6', 'Agents of SHIELD S6 & S7'],
+  ['Agents of SHIELD S7', 'Agents of SHIELD S6 & S7'],
+
+  // Keep existing exact-name aliases for catalogue entries that share a slot.
   ['Daredevil S1', 'Daredevil S1'],
   ['Daredevil S2', 'Daredevil S2'],
   ['Daredevil S3', 'Daredevil S3'],
