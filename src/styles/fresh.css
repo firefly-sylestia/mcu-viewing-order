@@ -19918,3 +19918,27 @@
   border-color: transparent !important;
   box-shadow: 0 5px 14px rgba(82,107,71,.10) !important;
 }
+
+
+/* Optional titles remain in the narrative path but are clearly marked as supplementary. */
+.list-title-line .optional-tag,
+.list-title-line .essential-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.25rem;
+  padding: .12rem .48rem;
+  border-radius: 999px;
+  font-size: .65rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.list-title-line .optional-tag {
+  color: var(--text-muted, #89928a);
+  background: color-mix(in srgb, var(--text-muted, #89928a) 13%, transparent);
+}
+.list-title-line .essential-tag {
+  color: var(--accent, #8fae78);
+  background: color-mix(in srgb, var(--accent, #8fae78) 15%, transparent);
+}
