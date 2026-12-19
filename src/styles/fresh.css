@@ -19942,3 +19942,9 @@
   color: var(--accent, #8fae78);
   background: color-mix(in srgb, var(--accent, #8fae78) 15%, transparent);
 }
+
+
+/* Keep the phase and content classification together as one compact tag group. */
+:root .card-tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+:root .card-tag-row .phase-badge { display: inline-flex; align-items: center; border: 0; border-radius: 999px; padding: 3px 8px; background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); color: var(--text); font-size: 10px; font-weight: 700; line-height: 1.2; }
+:root .card-tag-row .essential-tag, :root .card-tag-row .optional-tag, :root .card-tag-row .special-capsule { margin: 0; }
