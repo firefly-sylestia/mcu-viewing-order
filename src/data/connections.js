@@ -560,7 +560,7 @@ export const CONNECTED_STORY_ARCS = [
   { id:'loki', title:'Loki timeline', description:'The Avengers variant, the Endgame branch and the two-season TVA story.', itemIds:[6,24,31,33] },
   { id:'yelena', title:'Yelena Belova story', description:'Black Widow’s post-credit setup continues in Hawkeye and leads into Thunderbolts*.', itemIds:[17,24,29,55] },
   { id:'sam-bucky', title:'Sam Wilson & Bucky Barnes', description:'The Captain America legacy moves from the Avengers to the next Captain America and Thunderbolts*.', itemIds:[1,9,16,22,24,26,53,55] },
-  { id:'daredevil', title:'Defenders / Daredevil saga', description:'The street-level story into Echo and Born Again.', itemIds:[114,115,119,120,122,129,133,138,140,141,142,146,147,50,51,52,66] },
+  { id:'daredevil', title:'Defenders → Daredevil: Born Again', description:'The original street-level run: Daredevil, Jessica Jones, Luke Cage, Iron Fist, The Defenders and The Punisher, then Echo and Born Again.', itemIds:[114,115,119,120,122,129,133,138,140,141,142,146,147,50,51,52,66] },
   { id:'xmen-original', title:'Original X-Men trilogy', description:'The original team and the first major mutant conflict.', itemIds:[6001,6002,6003] },
   { id:'xmen-first-class', title:'X-Men: First Class timeline', description:'The younger Xavier and Magneto era through the altered future.', itemIds:[6005,6007,6009,6012] },
   { id:'wolverine', title:'Wolverine saga', description:'Logan’s origin, Japan chapter and final story.', itemIds:[6004,6006,6007,6010] },
@@ -572,8 +572,8 @@ export const CONNECTED_STORY_ARCS = [
 
   { id:'hulk-she-hulk', title:'Hulk & She-Hulk', description:'Bruce Banner’s MCU appearances and the Abomination thread that leads into Jen Walters’ story.', itemIds:[3,6,42,46] },
   { id:'black-widow-hawkeye', title:'Natasha & Yelena', description:'The Black Widow family story, Natasha’s sacrifice and Yelena’s Hawkeye appearance.', itemIds:[17,24,29,55] },
-  { id:'ironheart-wakanda', title:'Wakanda, vibranium & Ironheart', description:'Wakanda’s legacy and the technology / geopolitical threads that lead into Riri Williams’ story.', itemIds:[18,40,53,54,59] },
-  { id:'vision-agatha', title:'Vision, Wanda & Agatha', description:'The connected Westview aftermath and the next chapter for the Maximoff family.', itemIds:[25,44,63] },
+  { id:'ironheart-wakanda', title:'Wakanda → Ironheart', description:'Start with Black Panther, continue through Wakanda Forever where Riri Williams is introduced, then follow her directly into Ironheart.', itemIds:[18,40,54] },
+  { id:'vision-agatha', title:'Wanda, Agatha & Vision', description:'Follow WandaVision into the Darkhold fallout of Multiverse of Madness, Agatha’s Westview aftermath, and VisionQuest’s next chapter.', itemIds:[25,43,44,63] },
   { id:'secret-invasion-marvels', title:'Skrulls & the cosmic MCU', description:'The Skrull thread and the wider Carol Danvers story.', itemIds:[23,48,49] },
 
   { id:'agent-carter', title:'Agent Carter story', description:'Peggy Carter’s one-shot and two-season story.', itemIds:[101,102,1542] },
