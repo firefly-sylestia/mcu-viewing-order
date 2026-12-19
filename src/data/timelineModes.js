@@ -7,7 +7,7 @@ export const TIMELINE_MODES = [
 export const TIMELINE_MODE_IDS = new Set(TIMELINE_MODES.map((m) => m.id));
 
 // Canonical expanded MCU viewing order supplied for the app default.
-// The 131 curated placements preserve the narrative sequence and its additional-viewing inserts.
+// Curated placements preserve the narrative sequence and its additional-viewing inserts.
 // Other catalogue entries remain available and are appended after the curated sequence.
 export const DEFAULT_VIEWING_ORDER = [
   "Captain America: The First Avenger",
