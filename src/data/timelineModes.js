@@ -16,9 +16,9 @@ export const DEFAULT_VIEWING_ORDER = [
   "Iron Man",
   "The Incredible Hulk",
   "Iron Man 2",
+  "The Consultant",
   "A Funny Thing Happened on the Way to Thor's Hammer",
   "Thor",
-  "The Consultant",
   "The Avengers",
   "Item 47",
   "Agents of SHIELD S1 Eps 1–7",
@@ -289,8 +289,10 @@ export const SECRET_WARS_PREP_TITLES = new Set([
 // post-credit scene coverage (accessed 2026-09-01). Keep this map concise and actionable.
 export const SPOILER_GUIDANCE = {
   'Captain Marvel': { label: 'Post-credit spoiler', note: 'The post-credit scene takes place after Avengers: Infinity War. Watch the credits only after Infinity War if you want to avoid that spoiler.', watchAfter: 'Avengers: Infinity War' },
-  'Black Widow': { label: 'Post-credit spoiler', note: 'The post-credit scene leads directly into Hawkeye. Watch it after Hawkeye S1 if you want to avoid its setup and character reveal.', watchAfter: 'Hawkeye S1' },
-  'The Consultant': { label: 'Placement note', note: 'Best placed after The Incredible Hulk and before The Avengers; it is a short set during the early Avengers buildup.', watchAfter: 'The Incredible Hulk' },
+  'Black Widow': { label: 'Post-credit spoiler', note: 'Skip the post-credit scene when watching Black Widow. Watch it after Avengers: Endgame and immediately before Hawkeye S1; it introduces Yelena’s next story and avoids spoiling the Blip-era timeline.', watchAfter: 'Avengers: Endgame' },
+  'The Consultant': { label: 'Placement note', note: 'Watch after Iron Man 2 and before A Funny Thing Happened on the Way to Thor’s Hammer / Thor. It expands the Incredible Hulk post-credit scene and clarifies Stark’s consultant role.', watchAfter: 'Iron Man 2' },
+  'Ant-Man and the Wasp': { label: 'Post-credit spoiler', note: 'Watch the film in its narrative-order position, but skip its post-credit scene until immediately after Avengers: Infinity War. The scene reveals the Snap before the main story reaches it.', watchAfter: 'Avengers: Infinity War' },
+  'A Funny Thing Happened on the Way to Thor\'s Hammer': { label: 'Short placement', note: 'Watch after Iron Man 2 and before Thor; it leads into Coulson’s arrival at the hammer site.', watchAfter: 'Iron Man 2' },
   'Peter’s To-Do List': { label: 'Short placement', note: 'Watch after Spider-Man: Homecoming; it is a short set during Peter’s Homecoming-era story.', watchAfter: 'Spider-Man: Homecoming' },
   'Avengers: Endgame': { label: 'Saga spoiler', note: 'Watch Avengers: Infinity War immediately before this. It continues directly from the Snap cliffhanger.', watchAfter: 'Avengers: Infinity War' },
   'Avengers: Secret Wars': { label: 'Finale prerequisite', note: 'Watch Avengers: Doomsday first; Secret Wars is the concluding chapter of the two-part Avengers event.', watchAfter: 'Avengers: Doomsday' },
