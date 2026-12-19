@@ -139,6 +139,8 @@ export const DEFAULT_VIEWING_ORDER = [
   "The Punisher: One Last Kill",
   "Spider-Man: Brand New Day",
   "VisionQuest",
+  "Avengers: Doomsday",
+  "Avengers: Secret Wars",
   "Werewolf by Night",
   "Your Friendly Neighborhood Spider-Man S1",
   "Your Friendly Neighborhood Spider-Man S2",
