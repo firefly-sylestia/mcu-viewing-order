@@ -19956,3 +19956,9 @@
 :root .card-tag-row .essential-tag, :root .card-tag-row .optional-tag, :root .card-tag-row .special-capsule { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; margin: 0; }
 :root .list-title-line .phase-classification-tag { margin: 0; }
 :root[data-theme="light"] .phase-classification-tag { background: #e8edf3 !important; color: #344154 !important; }
+
+
+/* Clear status labels for undated Marvel project tracking entries. */
+.card-release-badge.development { background: rgba(104, 148, 112, .16); color: var(--accent, #6d9875); }
+.card-release-badge.rumored { background: rgba(154, 139, 110, .16); color: #b29a70; }
+.card-release-badge.uncertain { background: rgba(140, 140, 150, .16); color: var(--muted, #9296a1); }
