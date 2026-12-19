@@ -100,6 +100,8 @@ export const DEFAULT_VIEWING_ORDER = [
   "What If...? S3",
   "Ant-Man & the Wasp: Quantumania",
   "Loki S2",
+  "The Incredible Hulk (1977) S1–S5",
+  "Spider-Man and His Amazing Friends S1–S3",
   "Blade",
   "Blade II",
   "Blade: Trinity",
