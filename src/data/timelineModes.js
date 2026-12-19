@@ -7,7 +7,8 @@ export const TIMELINE_MODES = [
 export const TIMELINE_MODE_IDS = new Set(TIMELINE_MODES.map((m) => m.id));
 
 // Canonical expanded MCU viewing order supplied for the app default.
-// Entries not present in this sequence are placed afterward by Phase 1 → 6.
+// The 131 curated placements preserve the narrative sequence and its additional-viewing inserts.
+// Other catalogue entries remain available and are appended after the curated sequence.
 export const DEFAULT_VIEWING_ORDER = [
   "Captain America: The First Avenger",
   "Agent Carter (One-Shot)",
@@ -181,7 +182,7 @@ const defaultRankForItem = (item) => {
 
 // `order` is the app's existing default list ranking. Apply the new canonical order
 // only to MCU RAW entries; non-MCU universes retain their existing order untouched.
-// Unlisted MCU titles are appended after the supplied 110-item sequence by phase.
+// Unlisted MCU titles are appended after the curated sequence by phase.
 RAW.forEach((item) => {
   const rank = defaultRankForItem(item);
   if (rank) {
