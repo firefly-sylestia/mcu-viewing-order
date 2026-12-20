@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version name for a manual APK build (for example 13.1)
+        description: Version name for a manual release (for example 13.2)
         required: false
         type: string
 
@@ -58,11 +58,14 @@ jobs:
             IS_TAG=true
           else
             VERSION="${{ inputs.version }}"
-            if [[ -z "$VERSION" ]]; then
+            if [[ -n "$VERSION" ]]; then
+              TAG="v$VERSION"
+              IS_TAG=true
+            else
               VERSION=$(node -p "require('./package.json').version")
+              TAG=""
+              IS_TAG=false
             fi
-            TAG=""
-            IS_TAG=false
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
