@@ -68,9 +68,9 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "is_tag=$IS_TAG" >> "$GITHUB_OUTPUT"
           sed -i "s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" android/app/build.gradle
-          sed -i 's/versionCode [0-9]*/versionCode 22/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]*/versionCode 23/' android/app/build.gradle
           sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$VERSION\"/" capacitor.config.json
-          echo "Building Incursion $VERSION (versionCode 22)"
+          echo "Building Incursion $VERSION (versionCode 23)"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -99,10 +99,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platform-tools
-            platforms;android-36
-            build-tools;36.0.0
+          packages: platform-tools,platforms;android-36,build-tools;36.0.0
 
       - name: Sync React build into Capacitor Android
         run: npx cap sync android
