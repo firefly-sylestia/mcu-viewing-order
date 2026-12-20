@@ -7,15 +7,20 @@ on:
     tags:
       - 'v*'
     paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.js'
+      - 'capacitor.config.json'
       - 'android/**'
-      - 'scripts/export-native-data.mjs'
-      - 'src/data/**'
-      - 'public/posters/posters.json'
+      - 'scripts/**'
       - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
       version:
-        description: Version name for a manual APK build (leave blank to use app/build.gradle)
+        description: Version name for a manual APK build (for example 13.1)
         required: false
         type: string
 
@@ -24,14 +29,24 @@ permissions:
 
 env:
   JAVA_VERSION: '17'
+  NODE_VERSION: '22'
 
 jobs:
-  build-native:
-    name: Build native Kotlin APK
+  build-jsx-apk:
+    name: Build React / JSX Android APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout current Incursion source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore Capacitor Android shell
+        shell: bash
+        run: |
+          git fetch origin reserve --depth=1
+          git checkout origin/reserve -- android
+          echo "Using the Capacitor Android wrapper from reserve; the APK will package the current main-branch React build."
 
       - name: Resolve version
         id: version
@@ -44,7 +59,7 @@ jobs:
           else
             VERSION="${{ inputs.version }}"
             if [[ -z "$VERSION" ]]; then
-              VERSION=$(grep -m1 'versionName' android/app/build.gradle | cut -d "'" -f2)
+              VERSION=$(node -p "require('./package.json').version")
             fi
             TAG=""
             IS_TAG=false
@@ -52,8 +67,28 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "is_tag=$IS_TAG" >> "$GITHUB_OUTPUT"
-          sed -i "s/versionName '[^']*'/versionName '$VERSION'/" android/app/build.gradle
-          echo "Building Incursion $VERSION"
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" android/app/build.gradle
+          sed -i 's/versionCode [0-9]*/versionCode 22/' android/app/build.gradle
+          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$VERSION\"/" capacitor.config.json
+          echo "Building Incursion $VERSION (versionCode 22)"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build current React / JSX app
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Verify web build
+        run: test -s dist/index.html
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -63,26 +98,23 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
-          cmdline-tools-version: 12266719
 
-      - name: Set up Node.js for shared catalogue export
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+      - name: Sync React build into Capacitor Android
+        run: npx cap sync android
 
-      - name: Export native title catalogue
-        run: node scripts/export-native-data.mjs
-
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: native-gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*') }}
-          restore-keys: native-gradle-${{ runner.os }}-
+      - name: Patch Gradle toolchains for Java 17
+        shell: bash
+        run: |
+          find ./node_modules/@capacitor ./node_modules/@capacitor-community ./android \
+            -name "*.gradle" -type f 2>/dev/null | while read -r file; do
+            sed -i \
+              -e 's/JavaVersion.VERSION_21/JavaVersion.VERSION_17/g' \
+              -e 's/jvmTarget = "21"/jvmTarget = "17"/g' \
+              -e "s/jvmTarget = '21'/jvmTarget = '17'/g" \
+              -e 's/jvmToolchain(21)/jvmToolchain(17)/g' \
+              "$file" 2>/dev/null || true
+          done
+          chmod +x ./android/gradlew
 
       - name: Configure signing
         shell: bash
@@ -94,7 +126,7 @@ jobs:
             echo "SKIP_SIGNING=true" >> "$GITHUB_ENV"
           fi
 
-      - name: Build APK
+      - name: Build JSX-based APK
         working-directory: android
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/android/release.keystore
@@ -104,7 +136,6 @@ jobs:
         shell: bash
         run: |
           sed -i '/org.gradle.java.home/d' gradle.properties || true
-          chmod +x ./gradlew
           if [[ "$SKIP_SIGNING" == "true" ]]; then
             ./gradlew clean assembleDebug --no-daemon --stacktrace
             echo "APK_PATH=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
@@ -126,7 +157,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: incursion-android-${{ steps.version.outputs.version }}-${{ env.APK_SUFFIX }}
+          name: incursion-jsx-android-${{ steps.version.outputs.version }}-${{ env.APK_SUFFIX }}
           path: ${{ steps.apk.outputs.name }}
           if-no-files-found: error
           retention-days: 30
@@ -140,9 +171,13 @@ jobs:
           body: |
             ## Incursion v${{ steps.version.outputs.version }}
 
-            Native Android build powered by Kotlin and Jetpack Compose.
+            **A note from the developer**
 
-            The Android app is moving to a fully native interface while the Incursion website remains independently available. This release contains the current native migration build.
+            We owe you an apology. The previous Android release used the native Kotlin interface instead of the React-based Incursion experience that was intended for this release. That was our mistake, and we understand the confusion and disappointment it may have caused.
+
+            This update returns the Android app to the current React / JSX experience. The native Kotlin implementation has been preserved separately while it continues development, so it will not replace the main Android release in the meantime.
+
+            We're sorry for the mix-up, and thank you for your patience and continued support.
           draft: false
           prerelease: false
           files: ${{ steps.apk.outputs.name }}
