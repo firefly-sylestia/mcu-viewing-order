@@ -9,6 +9,7 @@ const safeReadJournal = () => {
 const titleKey = item => item?.external ? `tmdb:${item.mediaType || (item.type === 'series' ? 'tv' : 'movie')}:${item.tmdbId}` : String(item?.id);
 const yearOf = item => String(item?.releaseDate || item?.year || '').slice(0, 4);
 const mediaTypeOf = item => item?.mediaType || (item?.type === 'series' ? 'tv' : 'movie');
+const SUGGESTED_PERFORMERS = ['Robert Downey Jr.', 'Chris Evans', 'Scarlett Johansson', 'Tom Hiddleston', 'Chris Hemsworth', 'Mark Ruffalo', 'Samuel L. Jackson', 'Elizabeth Olsen'];
 
 function JourneyHeader({ watchedCount, journalCount }) {
   return <header className="journey-page-header">
@@ -36,8 +37,8 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
   const [expanded,setExpanded] = useState({});
   const [searchDone,setSearchDone] = useState(false);
 
-  const searchPeople = async () => {
-    const clean=query.trim();
+  const searchPeople = async (searchTerm = query) => {
+    const clean=searchTerm.trim();
     if(clean.length<2)return;
     setLoading(true);setError('');setPerson(null);setCredits([]);setSearchDone(true);
     try{
@@ -80,6 +81,7 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
     <form className="journey-search" onSubmit={e=>{e.preventDefault();searchPeople();}}>
       <Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search an actor or performer…" aria-label="Search an actor or performer"/><button type="submit" disabled={loading||query.trim().length<2}>{loading?'…':'Explore'}</button>
     </form>
+    {!person&&!loading&&!searchDone&&<div className="journey-suggestions"><div className="journey-suggestions-heading"><strong>Start with a familiar face</strong><span>Popular MCU performers</span></div><div className="journey-suggestion-list">{SUGGESTED_PERFORMERS.map(name=><button type="button" key={name} onClick={()=>{setQuery(name);searchPeople(name);}}>{name}<ChevronRight size={14}/></button>)}</div></div>}
     {people.length>0&&<div className="journey-people-results">{people.slice(0,6).map(p=><button key={p.id} onClick={()=>choosePerson(p)} className="journey-person-result"><span className="journey-person-avatar">{p.profile?<img src={p.profile} alt=""/>:<UserRound size={20}/>}</span><span><strong>{p.name}</strong><small>{(p.knownFor||[]).slice(0,2).join(' · ')||'Performer'}</small></span><ChevronRight size={17}/></button>)}</div>}
     {error&&<p className="journey-inline-error">{error}</p>}
     {person&&<div className="journey-person-hero">
@@ -114,13 +116,14 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
 function JournalTab({ items, journal, setJournal }) {
   const watched=useMemo(()=>items.filter(item=>item.userStatus==='watched').sort((a,b)=>String(b.year||'').localeCompare(String(a.year||''))),[items]);
   const [selectedKey,setSelectedKey]=useState('');
+  const [pickerOpen,setPickerOpen]=useState(false);
   const current=watched.find(item=>titleKey(item)===selectedKey)||watched[0]||null;
   const entry=current?(journal[titleKey(current)]||{}):{};
   const update=patch=>setJournal(old=>({...old,[titleKey(current)]:{...(old[titleKey(current)]||{}),...patch,updatedAt:new Date().toISOString()}}));
   useEffect(()=>{if(current&&!selectedKey)setSelectedKey(titleKey(current));},[current,selectedKey]);
   return <section className="journey-journal-view">
     <div className="journey-section-heading"><div><span className="journey-eyebrow">KEEP WHAT STAYED WITH YOU</span><h2>Personal movie journal</h2><p>A quiet place for the scenes, lines and feelings you want to remember.</p></div><span className="journey-heading-icon"><BookOpen size={23}/></span></div>
-    {watched.length?<><div className="journey-journal-picker"><label htmlFor="journey-title-select">WRITING ABOUT</label><select id="journey-title-select" value={current?titleKey(current):''} onChange={e=>setSelectedKey(e.target.value)}>{watched.map(item=><option key={titleKey(item)} value={titleKey(item)}>{item.title} · {item.year||'—'}</option>)}</select></div>
+    {watched.length?<><div className="journey-journal-picker"><label>WRITING ABOUT</label><div className={`journey-title-picker ${pickerOpen?'is-open':''}`}><button type="button" className="journey-title-picker-trigger" aria-haspopup="listbox" aria-expanded={pickerOpen} onClick={()=>setPickerOpen(open=>!open)}><span className="journey-title-picker-poster">{current?.poster?<img src={current.poster} alt=""/>:<Film size={17}/>}</span><span className="journey-title-picker-copy"><strong>{current?.title}</strong><small>{current?.year||'Year unknown'} · {current?.type==='series'?'Series':'Film'}</small></span><ChevronDown size={17}/></button>{pickerOpen&&<div className="journey-title-picker-menu" role="listbox" aria-label="Choose a journal title">{watched.map(item=><button type="button" role="option" aria-selected={current&&titleKey(current)===titleKey(item)} key={titleKey(item)} className={current&&titleKey(current)===titleKey(item)?'selected':''} onClick={()=>{setSelectedKey(titleKey(item));setPickerOpen(false);}}><span className="journey-title-picker-poster">{item.poster?<img src={item.poster} alt=""/>:<Film size={16}/>}</span><span className="journey-title-picker-copy"><strong>{item.title}</strong><small>{item.year||'Year unknown'} · {item.type==='series'?'Series':'Film'}</small></span>{current&&titleKey(current)===titleKey(item)&&<Check size={16}/>}</button>)}</div>}</div></div>
       <div className="journey-journal-paper">
         <div className="journey-journal-paper-head"><span>{current?.poster&&<img src={current.poster} alt=""/>}</span><div><small>{current?.type==='series'?'SERIES':'FILM'} · {current?.year||'—'}</small><h3>{current?.title}</h3></div><span className="journey-paper-mark">✦</span></div>
         <label className="journey-field-label">YOUR REACTION</label><textarea value={entry.reaction||''} onChange={e=>update({reaction:e.target.value})} placeholder="What did this story make you feel? What stayed with you?" rows={4}/>
