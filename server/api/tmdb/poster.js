@@ -1,7 +1,8 @@
+import { hasTmdbCredentials, tmdbFetch, tmdbImageUrl } from './auth.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-  const token = process.env.TMDB_READ_ACCESS_TOKEN;
-  if (!token) return res.status(503).json({ error: 'TMDB is not configured' });
+  if (!hasTmdbCredentials()) return res.status(503).json({ error: 'TMDB is not configured' });
 
   const title = (req.query.title || '').toString().trim();
   const year = (req.query.year || '').toString().trim();
@@ -11,9 +12,7 @@ export default async function handler(req, res) {
 
   let best = null;
   if (tmdbId) {
-    const detailRes = await fetch(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US`, {
-      headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
-    });
+    const detailRes = await tmdbFetch(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US`);
     if (!detailRes.ok) return res.status(detailRes.status).json({ error: 'TMDB id lookup failed' });
     const detail = await detailRes.json();
     best = { ...detail, id: detail.id, media_type: requestedMediaType };
@@ -21,9 +20,7 @@ export default async function handler(req, res) {
     const params = new URLSearchParams({ query: title, include_adult: 'false', language: 'en-US', page: '1' });
     if (year) params.set('year', year);
 
-    const r = await fetch(`https://api.themoviedb.org/3/search/multi?${params.toString()}`, {
-      headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
-    });
+    const r = await tmdbFetch(`https://api.themoviedb.org/3/search/multi?${params.toString()}`);
     if (!r.ok) return res.status(r.status).json({ error: 'TMDB request failed' });
     const data = await r.json();
     const results = (data.results || []).filter(i => i.poster_path);
@@ -49,9 +46,7 @@ export default async function handler(req, res) {
   if (req.query.details === '1') {
     try {
       const mediaType = best.media_type === 'tv' ? 'tv' : 'movie';
-      const creditsRes = await fetch(`https://api.themoviedb.org/3/${mediaType}/${best.id}/credits?language=en-US`, {
-        headers: { Authorization: `Bearer ${token}`, accept: 'application/json' },
-      });
+      const creditsRes = await tmdbFetch(`https://api.themoviedb.org/3/${mediaType}/${best.id}/credits?language=en-US`);
       if (creditsRes.ok) {
         const credits = await creditsRes.json();
         actors = (credits?.cast || []).slice(0, 5).map(c => c?.name).filter(Boolean).join(', ') || 'N/A';
@@ -68,8 +63,8 @@ export default async function handler(req, res) {
   } : null;
 
   return res.status(200).json({
-    poster: `https://image.tmdb.org/t/p/w500${best.poster_path}`,
-    backdrop: best.backdrop_path ? `https://image.tmdb.org/t/p/w780${best.backdrop_path}` : null,
+    poster: await tmdbImageUrl(best.poster_path, 'w500'),
+    backdrop: await tmdbImageUrl(best.backdrop_path, 'w780', 'backdrop'),
     source: 'tmdb',
     tmdbId: best.id,
     mediaType: best.media_type || requestedMediaType,
