@@ -1,6 +1,7 @@
+import { tmdbImageUrl } from './auth.js';
+
 const headers = token => token ? { Authorization: `Bearer ${token}`, accept: 'application/json' } : { accept: 'application/json' };
 const clean = value => String(value || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();
-const image = path => path ? `https://image.tmdb.org/t/p/w300${path}` : null;
 
 async function searchTmdbId(title, token) {
   if (!title || !token) return '';
@@ -20,12 +21,12 @@ async function fromTmdb(tmdbId, season, token) {
   const response = await fetch(`https://api.themoviedb.org/3/tv/${encodeURIComponent(tmdbId)}/season/${encodeURIComponent(season)}?language=en-US`, { headers: headers(token) });
   if (!response.ok) return [];
   const data = await response.json();
-  return (data.episodes || []).filter(ep => Number.isInteger(Number(ep.episode_number)) && Number(ep.episode_number) > 0).map(ep => ({
+  return Promise.all((data.episodes || []).filter(ep => Number.isInteger(Number(ep.episode_number)) && Number(ep.episode_number) > 0).map(async ep => ({
     episode_number: Number(ep.episode_number), episode: Number(ep.episode_number),
     name: ep.name || `Episode ${ep.episode_number}`, title: ep.name || `Episode ${ep.episode_number}`,
-    overview: ep.overview || '', still: image(ep.still_path),
+    overview: ep.overview || '', still: await tmdbImageUrl(ep.still_path, 'w300', 'still'),
     air_date: ep.air_date || null, runtime: ep.runtime || null, source: 'tmdb'
-  }));
+  })));
 }
 
 async function fromTvMaze(title, season) {
