@@ -1,6 +1,7 @@
 import { getOpenMetadata } from '../providers/open-metadata.js';
+import { tmdbImageUrl } from './auth.js';
 
-const image = (path, size = 'w185') => path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
+
 const headersFor = token => ({ Authorization: `Bearer ${token}`, accept: 'application/json' });
 const cleanTitle = value => String(value || '').replace(/\\s+S\\d+(?:\\s+Eps?\\s+\\d+(?:[–-]\\d+)?)?.*$/i, '').replace(/\\s+Season\\s+\\d+.*$/i, '').trim();
 const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -121,8 +122,8 @@ export default async function handler(req, res) {
     }));
     if (!cast.length && tvmaze?.cast?.length) cast = tvmaze.cast;
 
-    const poster = image(best.poster_path || best.still_path, 'w500') || tvmaze?.poster || commons?.url || null;
-    const backdrop = image(best.backdrop_path, 'w780') || null;
+    const poster = await tmdbImageUrl(best.poster_path || best.still_path, 'w500') || tvmaze?.poster || commons?.url || null;
+    const backdrop = await tmdbImageUrl(best.backdrop_path, 'w780', 'backdrop') || null;
     const mediaType = best.media_type === 'tv' || requestedMediaType === 'tv' ? 'tv' : 'movie';
     const runtime = mediaType === 'movie' ? best.runtime || null : best.episode_run_time?.[0] || tvmaze?.runtime || null;
     const resolvedImdbId = best.imdb_id || best.external_ids?.imdb_id || tvmaze?.imdbId || wikidata?.imdbId || imdbId || null;
