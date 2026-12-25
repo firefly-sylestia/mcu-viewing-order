@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronDown, ChevronRight, Clapperboard, Compass, Film, Lock, Medal, Search, ShieldCheck, Sparkles, Star, Trophy, UserRound, X } from 'lucide-react';
-import { apiUrl } from '../utils/apiBase';
 
 const JOURNAL_KEY = 'incursion-personal-movie-journal-v1';
 const safeReadJournal = () => {
@@ -10,6 +9,38 @@ const titleKey = item => item?.external ? `tmdb:${item.mediaType || (item.type =
 const yearOf = item => String(item?.releaseDate || item?.year || '').slice(0, 4);
 const mediaTypeOf = item => item?.mediaType || (item?.type === 'series' ? 'tv' : 'movie');
 const SUGGESTED_PERFORMERS = ['Robert Downey Jr.', 'Chris Evans', 'Scarlett Johansson', 'Tom Hiddleston', 'Chris Hemsworth', 'Mark Ruffalo', 'Samuel L. Jackson', 'Elizabeth Olsen'];
+
+const LOCAL_PERFORMERS = [
+  { name:'Robert Downey Jr.', roles:[['Iron Man','Tony Stark / Iron Man'],['Iron Man 2','Tony Stark / Iron Man'],['The Avengers','Tony Stark / Iron Man'],['Iron Man 3','Tony Stark / Iron Man'],['Avengers: Age of Ultron','Tony Stark / Iron Man'],['Captain America: Civil War','Tony Stark / Iron Man'],['Spider-Man: Homecoming','Tony Stark / Iron Man'],['Avengers: Infinity War','Tony Stark / Iron Man'],['Avengers: Endgame','Tony Stark / Iron Man']] },
+  { name:'Chris Evans', roles:[['Captain America: The First Avenger','Steve Rogers / Captain America'],['The Avengers','Steve Rogers / Captain America'],['Captain America: The Winter Soldier','Steve Rogers / Captain America'],['Avengers: Age of Ultron','Steve Rogers / Captain America'],['Captain America: Civil War','Steve Rogers / Captain America'],['Avengers: Infinity War','Steve Rogers / Captain America'],['Avengers: Endgame','Steve Rogers / Captain America']] },
+  { name:'Chris Hemsworth', roles:[['Thor','Thor'],['The Avengers','Thor'],['Thor: The Dark World','Thor'],['Avengers: Age of Ultron','Thor'],['Thor: Ragnarok','Thor'],['Avengers: Infinity War','Thor'],['Avengers: Endgame','Thor'],['Thor: Love and Thunder','Thor']] },
+  { name:'Mark Ruffalo', roles:[['The Incredible Hulk','Bruce Banner / Hulk'],['The Avengers','Bruce Banner / Hulk'],['Avengers: Age of Ultron','Bruce Banner / Hulk'],['Thor: Ragnarok','Bruce Banner / Hulk'],['Avengers: Infinity War','Bruce Banner / Hulk'],['Avengers: Endgame','Bruce Banner / Hulk'],['She-Hulk: Attorney at Law S1','Bruce Banner / Smart Hulk']] },
+  { name:'Scarlett Johansson', roles:[['Iron Man 2','Natasha Romanoff / Black Widow'],['The Avengers','Natasha Romanoff / Black Widow'],['Captain America: The Winter Soldier','Natasha Romanoff / Black Widow'],['Avengers: Age of Ultron','Natasha Romanoff / Black Widow'],['Captain America: Civil War','Natasha Romanoff / Black Widow'],['Black Widow','Natasha Romanoff / Black Widow'],['Avengers: Infinity War','Natasha Romanoff / Black Widow'],['Avengers: Endgame','Natasha Romanoff / Black Widow']] },
+  { name:'Tom Hiddleston', roles:[['Thor','Loki'],['The Avengers','Loki'],['Thor: The Dark World','Loki'],['Thor: Ragnarok','Loki'],['Avengers: Infinity War','Loki'],['Avengers: Endgame','Loki'],['Loki S1','Loki'],['Loki S2','Loki']] },
+  { name:'Samuel L. Jackson', roles:[['Iron Man','Nick Fury'],['Iron Man 2','Nick Fury'],['Thor','Nick Fury'],['The Avengers','Nick Fury'],['Captain America: The Winter Soldier','Nick Fury'],['Avengers: Age of Ultron','Nick Fury'],['Avengers: Infinity War','Nick Fury'],['Captain Marvel','Nick Fury'],['Avengers: Endgame','Nick Fury'],['Secret Invasion S1','Nick Fury']] },
+  { name:'Elizabeth Olsen', roles:[['Avengers: Age of Ultron','Wanda Maximoff / Scarlet Witch'],['Captain America: Civil War','Wanda Maximoff'],['Avengers: Infinity War','Wanda Maximoff'],['Avengers: Endgame','Wanda Maximoff'],['WandaVision','Wanda Maximoff / Scarlet Witch'],['Doctor Strange in the Multiverse of Madness','Wanda Maximoff / Scarlet Witch']] },
+  { name:'Benedict Cumberbatch', roles:[['Doctor Strange','Stephen Strange / Doctor Strange'],['Thor: Ragnarok','Stephen Strange'],['Avengers: Infinity War','Stephen Strange'],['Avengers: Endgame','Stephen Strange'],['Spider-Man: No Way Home','Stephen Strange'],['Doctor Strange in the Multiverse of Madness','Stephen Strange']] },
+  { name:'Tom Holland', roles:[['Captain America: Civil War','Peter Parker / Spider-Man'],['Spider-Man: Homecoming','Peter Parker / Spider-Man'],['Avengers: Infinity War','Peter Parker / Spider-Man'],['Avengers: Endgame','Peter Parker / Spider-Man'],['Spider-Man: Far From Home','Peter Parker / Spider-Man'],['Spider-Man: No Way Home','Peter Parker / Spider-Man']] },
+  { name:'Jeremy Renner', roles:[['Thor','Clint Barton / Hawkeye'],['The Avengers','Clint Barton / Hawkeye'],['Avengers: Age of Ultron','Clint Barton / Hawkeye'],['Captain America: Civil War','Clint Barton / Hawkeye'],['Avengers: Endgame','Clint Barton / Ronin'],['Hawkeye','Clint Barton / Hawkeye']] },
+  { name:'Anthony Mackie', roles:[['Captain America: The Winter Soldier','Sam Wilson / Falcon'],['Avengers: Age of Ultron','Sam Wilson / Falcon'],['Ant-Man','Sam Wilson / Falcon'],['Captain America: Civil War','Sam Wilson / Falcon'],['Avengers: Infinity War','Sam Wilson / Falcon'],['Avengers: Endgame','Sam Wilson / Falcon'],['The Falcon and the Winter Soldier','Sam Wilson / Captain America']] },
+  { name:'Sebastian Stan', roles:[['Captain America: The First Avenger','Bucky Barnes'],['Captain America: The Winter Soldier','Bucky Barnes / Winter Soldier'],['Captain America: Civil War','Bucky Barnes / Winter Soldier'],['Black Panther','Bucky Barnes / White Wolf'],['Avengers: Infinity War','Bucky Barnes / White Wolf'],['Avengers: Endgame','Bucky Barnes'],['The Falcon and the Winter Soldier','Bucky Barnes / Winter Soldier'],['Thunderbolts*','Bucky Barnes']] },
+  { name:'Brie Larson', roles:[['Captain Marvel','Carol Danvers / Captain Marvel'],['Avengers: Endgame','Carol Danvers / Captain Marvel'],['The Marvels','Carol Danvers / Captain Marvel']] },
+  { name:'Chris Pratt', roles:[['Guardians of the Galaxy','Peter Quill / Star-Lord'],['Guardians of the Galaxy Vol. 2','Peter Quill / Star-Lord'],['Avengers: Infinity War','Peter Quill / Star-Lord'],['Avengers: Endgame','Peter Quill / Star-Lord'],['Guardians of the Galaxy Vol. 3','Peter Quill / Star-Lord']] },
+  { name:'Paul Rudd', roles:[['Ant-Man','Scott Lang / Ant-Man'],['Captain America: Civil War','Scott Lang / Ant-Man'],['Ant-Man and the Wasp','Scott Lang / Ant-Man'],['Avengers: Endgame','Scott Lang / Ant-Man'],['Ant-Man and the Wasp: Quantumania','Scott Lang / Ant-Man']] },
+  { name:'Florence Pugh', roles:[['Black Widow','Yelena Belova'],['Hawkeye','Yelena Belova'],['Thunderbolts*','Yelena Belova']] },
+  { name:'Ryan Reynolds', roles:[['Deadpool','Wade Wilson / Deadpool'],['Deadpool 2','Wade Wilson / Deadpool'],['Deadpool & Wolverine','Wade Wilson / Deadpool']] },
+  { name:'Hugh Jackman', roles:[['X-Men','Logan / Wolverine'],['X2: X-Men United','Logan / Wolverine'],['X-Men: The Last Stand','Logan / Wolverine'],['X-Men Origins: Wolverine','Logan / Wolverine'],['The Wolverine','Logan / Wolverine'],['X-Men: Days of Future Past','Logan / Wolverine'],['Logan','Logan / Wolverine'],['Deadpool & Wolverine','Logan / Wolverine']] },
+  { name:'Patrick Stewart', roles:[['X-Men','Charles Xavier / Professor X'],['X2: X-Men United','Charles Xavier / Professor X'],['X-Men: The Last Stand','Charles Xavier / Professor X'],['X-Men: Days of Future Past','Charles Xavier / Professor X'],['Logan','Charles Xavier'],['Doctor Strange in the Multiverse of Madness','Charles Xavier / Professor X']] },
+  { name:'Ian McKellen', roles:[['X-Men','Erik Lehnsherr / Magneto'],['X2: X-Men United','Erik Lehnsherr / Magneto'],['X-Men: The Last Stand','Erik Lehnsherr / Magneto'],['X-Men: Days of Future Past','Erik Lehnsherr / Magneto']] },
+  { name:'Tobey Maguire', roles:[['Spider-Man','Peter Parker / Spider-Man'],['Spider-Man 2','Peter Parker / Spider-Man'],['Spider-Man 3','Peter Parker / Spider-Man'],['Spider-Man: No Way Home','Peter Parker / Spider-Man']] },
+  { name:'Andrew Garfield', roles:[['The Amazing Spider-Man','Peter Parker / Spider-Man'],['The Amazing Spider-Man 2','Peter Parker / Spider-Man'],['Spider-Man: No Way Home','Peter Parker / Spider-Man']] },
+  { name:'Christian Bale', roles:[['Batman Begins','Bruce Wayne / Batman'],['The Dark Knight','Bruce Wayne / Batman'],['The Dark Knight Rises','Bruce Wayne / Batman'],['Thor: Love and Thunder','Gorr the God Butcher']] },
+  { name:'Gal Gadot', roles:[['Wonder Woman','Diana Prince / Wonder Woman'],['Wonder Woman 1984','Diana Prince / Wonder Woman'],['Batman v Superman: Dawn of Justice','Diana Prince / Wonder Woman'],['Justice League','Diana Prince / Wonder Woman'],['Zack Snyder’s Justice League','Diana Prince / Wonder Woman']] },
+  { name:'Jason Momoa', roles:[['Justice League','Arthur Curry / Aquaman'],['Aquaman','Arthur Curry / Aquaman'],['Aquaman and the Lost Kingdom','Arthur Curry / Aquaman']] },
+  { name:'Margot Robbie', roles:[['Suicide Squad','Harley Quinn'],['Birds of Prey','Harley Quinn'],['The Suicide Squad','Harley Quinn']] },
+];
+const normalizeJourneyName = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+
 
 function apiErrorMessage(value, fallback) {
   if (typeof value === 'string' && value.trim()) return value.trim();
@@ -47,56 +78,43 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
   const [expanded,setExpanded] = useState({});
   const [searchDone,setSearchDone] = useState(false);
 
-  const searchPeople = async (searchTerm = query) => {
-    const clean=searchTerm.trim();
-    if(clean.length<2)return;
-    setLoading(true);setError('');setPerson(null);setCredits([]);setSearchDone(true);
-    try{
-      const response=await fetch(apiUrl(`/api/tmdb/character-journey?query=${encodeURIComponent(clean)}`), { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
-      const data=await response.json().catch(()=>null);
-      if(!response.ok || !data?.success) throw new Error(apiErrorMessage(data?.error ?? data?.message, `Performer search failed (${response.status}).`));
-      const matches=Array.isArray(data.people)?data.people:[];
-      setPeople(matches);
-      if(!matches.length)setError('No performers matched that name. Try the full name or a different spelling.');
-    }catch(e){setError(e.message||'Could not search right now.');setPeople([]);}
-    finally{setLoading(false);}
+  const resolveLocalCredit = (title, character) => {
+    const target = normalizeJourneyName(title);
+    const item = items.find(candidate => normalizeJourneyName(candidate.title) === target);
+    if (!item) return null;
+    return { key: `${item.id}-${character}`, id: item.id, title: item.title, character, mediaType: item.type === 'series' ? 'tv' : 'movie', releaseDate: item.releaseDate, year: item.year, poster: item.poster || '', backdrop: item.backdrop || '', overview: item.desc || item.overview || '', item };
   };
-  const choosePerson = async value => {
-    setPerson(value);setPeople([]);setLoading(true);setError('');setCredits([]);
-    try{
-      const response=await fetch(apiUrl(`/api/tmdb/character-journey?personId=${encodeURIComponent(value.id)}`), { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
-      const data=await response.json().catch(()=>null);
-      if(!response.ok || !data?.success) throw new Error(apiErrorMessage(data?.error ?? data?.message, `Could not load performer credits (${response.status}).`));
-      setCredits(Array.isArray(data.credits)?data.credits:[]);
-    }catch(e){setError(e.message||'Could not load appearances.');}
-    finally{setLoading(false);}
+  const searchPeople = (searchTerm = query) => {
+    const clean = normalizeJourneyName(searchTerm);
+    if (clean.length < 2) return;
+    setLoading(false); setError(''); setPerson(null); setCredits([]); setSearchDone(true);
+    const matches = LOCAL_PERFORMERS.filter(performer => normalizeJourneyName(performer.name).includes(clean) || performer.roles.some(([,character]) => normalizeJourneyName(character).includes(clean)));
+    setPeople(matches);
+    if (!matches.length) setError('No match in the local cast index. Try an actor or character from the supported collection.');
   };
-  const trackedFor = credit => items.find(item => Number(item.tmdbId)===Number(credit.id) && mediaTypeOf(item)===credit.mediaType)
-    || items.find(item => item.title?.toLowerCase()===String(credit.title||'').toLowerCase() && mediaTypeOf(item)===credit.mediaType);
+  const choosePerson = performer => {
+    const found = performer.roles.map(([title,character]) => resolveLocalCredit(title,character)).filter(Boolean);
+    const unique = [...new Map(found.map(credit => [credit.item.id,credit])).values()].sort((a,b) => Number(a.year || 0)-Number(b.year || 0) || a.title.localeCompare(b.title));
+    setPerson(performer); setPeople([]); setLoading(false); setError(''); setCredits(unique); setRoleFilter('all'); setExpanded({});
+    if (!unique.length) setError('This performer is indexed locally, but their titles are not in the current catalogue.');
+  };
+  const trackedFor = credit => items.find(item => item.id === credit.id) || credit.item;
   const visibleCredits=useMemo(()=>credits.filter(c=>roleFilter==='all'||c.character?.toLowerCase()===roleFilter.toLowerCase()),[credits,roleFilter]);
   const roles=useMemo(()=>[...new Set(credits.map(c=>c.character).filter(Boolean))].sort((a,b)=>a.localeCompare(b)),[credits]);
   const watchedCount=credits.filter(c=>trackedFor(c)?.userStatus==='watched').length;
-  const openCredit = credit => {
-    const existing=trackedFor(credit);
-    const item=existing||{id:`tmdb-${credit.mediaType}-${credit.id}`,external:true,tmdbId:credit.id,mediaType:credit.mediaType,type:credit.mediaType==='tv'?'series':'film',title:credit.title,year:yearOf(credit),releaseDate:credit.releaseDate,poster:credit.poster||'',backdrop:credit.backdrop||'',overview:credit.overview||'',desc:credit.overview||'',universe:'tmdb',category:'hollywood',accent:'#8d9bb2'};
-    onSelectItem?.(item);
-  };
-  const markWatched = credit => {
-    const existing=trackedFor(credit);
-    const item=existing||{id:`tmdb-${credit.mediaType}-${credit.id}`,external:true,tmdbId:credit.id,mediaType:credit.mediaType,type:credit.mediaType==='tv'?'series':'film',title:credit.title,year:yearOf(credit),poster:credit.poster||'',universe:'tmdb'};
-    onSetStatus?.(item,'watched');
-  };
+  const openCredit = credit => onSelectItem?.(trackedFor(credit));
+  const markWatched = credit => onSetStatus?.(trackedFor(credit),'watched');
   return <section className="journey-character-view">
-    <div className="journey-section-heading"><div><span className="journey-eyebrow">THE THREADS THAT CONNECT</span><h2>Character journey</h2><p>Trace a performer’s roles across films and series, in release order.</p></div><span className="journey-heading-icon"><Compass size={23}/></span></div>
+    <div className="journey-section-heading"><div><span className="journey-eyebrow">THE THREADS THAT CONNECT</span><h2>Character journey</h2><p>Explore the performers and roles curated into this website. Search runs entirely from the local cast index.</p></div><span className="journey-heading-icon"><Compass size={23}/></span></div>
     <form className="journey-search" onSubmit={e=>{e.preventDefault();searchPeople();}}>
-      <Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search an actor or performer…" aria-label="Search an actor or performer"/><button type="submit" disabled={loading||query.trim().length<2}>{loading?'…':'Explore'}</button>
+      <Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search an actor or character…" aria-label="Search an actor or performer"/><button type="submit" disabled={loading||query.trim().length<2}>{loading?'…':'Explore'}</button>
     </form>
-    {!person&&!loading&&!searchDone&&<div className="journey-suggestions"><div className="journey-suggestions-heading"><strong>Start with a familiar face</strong><span>Popular MCU performers</span></div><div className="journey-suggestion-list">{SUGGESTED_PERFORMERS.map(name=><button type="button" key={name} onClick={()=>{setQuery(name);searchPeople(name);}}>{name}<ChevronRight size={14}/></button>)}</div></div>}
-    {people.length>0&&<div className="journey-people-results">{people.slice(0,6).map(p=><button key={p.id} onClick={()=>choosePerson(p)} className="journey-person-result"><span className="journey-person-avatar">{p.profile?<img src={p.profile} alt=""/>:<UserRound size={20}/>}</span><span><strong>{p.name}</strong><small>{(p.knownFor||[]).slice(0,2).join(' · ')||'Performer'}</small></span><ChevronRight size={17}/></button>)}</div>}
+    {!person&&!loading&&!searchDone&&<div className="journey-suggestions"><div className="journey-suggestions-heading"><strong>Start with a familiar face</strong><span>Local cast index · no API</span></div><div className="journey-suggestion-list">{SUGGESTED_PERFORMERS.map(name=><button type="button" key={name} onClick={()=>{setQuery(name);searchPeople(name);}}>{name}<ChevronRight size={14}/></button>)}</div></div>}
+    {people.length>0&&<div className="journey-people-results">{people.slice(0,6).map(p=><button key={p.id} onClick={()=>choosePerson(p)} className="journey-person-result"><span className="journey-person-avatar">{<UserRound size={20}/>}</span><span><strong>{p.name}</strong><small>{(p.knownFor||[]).slice(0,2).join(' · ')||'Performer'}</small></span><ChevronRight size={17}/></button>)}</div>}
     {error&&<p className="journey-inline-error">{error}</p>}
     {person&&<div className="journey-person-hero">
       <button className="journey-change-person" onClick={()=>{setPerson(null);setCredits([]);setPeople([]);setSearchDone(false);}}><ArrowLeft size={15}/> Change performer</button>
-      <div className="journey-person-identity"><div className="journey-person-portrait">{person.profile?<img src={person.profile} alt=""/>:<UserRound size={32}/>}</div><div><span>FOLLOWING THE PERFORMER</span><h3>{person.name}</h3><p>{watchedCount} of {credits.length} appearances marked watched</p></div></div>
+      <div className="journey-person-identity"><div className="journey-person-portrait">{<UserRound size={32}/>}</div><div><span>LOCAL PERFORMER INDEX</span><h3>{person.name}</h3><p>{watchedCount} of {credits.length} appearances marked watched</p></div></div>
       {credits.length>0&&<div className="journey-progress"><i style={{width:`${Math.round(watchedCount/credits.length*100)}%`}}/></div>}
     </div>}
     {person&&roles.length>1&&<div className="journey-role-filters"><button className={roleFilter==='all'?'active':''} onClick={()=>setRoleFilter('all')}>All characters</button>{roles.map(role=><button key={role} className={roleFilter===role?'active':''} onClick={()=>setRoleFilter(role)}>{role}</button>)}</div>}
