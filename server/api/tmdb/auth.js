@@ -1,4 +1,6 @@
 const base = 'https://api.themoviedb.org/3';
+const TMDB_IMAGE_BASE_FALLBACK = 'https://image.tmdb.org/t/p/';
+const TMDB_CONFIG_TTL = 24 * 60 * 60 * 1000;
 
 export function hasTmdbCredentials() {
   return Boolean(process.env.TMDB_API_KEY || process.env.TMDB_KEY || process.env.TMDB_READ_ACCESS_TOKEN);
@@ -39,4 +41,51 @@ export async function tmdbFetch(url, options = {}) {
   }
 
   return response;
+}
+
+// TMDB's configuration endpoint supplies the canonical HTTPS image base URL
+// and the currently supported image sizes. Cache it for a day per warm server.
+export async function getTmdbConfiguration() {
+  const now = Date.now();
+  const cached = globalThis.__incursionTmdbImageConfig;
+  if (cached?.data && now - cached.savedAt < TMDB_CONFIG_TTL) return cached.data;
+  if (cached?.promise) return cached.promise;
+
+  const promise = (async () => {
+    const response = await tmdbFetch(`${base}/configuration`);
+    if (!response.ok) throw new Error(`TMDB configuration request failed (HTTP ${response.status})`);
+    const data = await response.json();
+    if (!data?.images?.secure_base_url || !Array.isArray(data.images.poster_sizes)) {
+      throw new Error('TMDB returned an incomplete image configuration.');
+    }
+    globalThis.__incursionTmdbImageConfig = { data, savedAt: Date.now() };
+    return data;
+  })();
+
+  globalThis.__incursionTmdbImageConfig = { promise };
+  try {
+    return await promise;
+  } catch (error) {
+    globalThis.__incursionTmdbImageConfig = null;
+    throw error;
+  }
+}
+
+/**
+ * Build a TMDB image URL using the live configuration. If configuration is
+ * temporarily unavailable, use TMDB's documented HTTPS image host and a
+ * known-valid size so poster rendering does not fail with metadata requests.
+ */
+export async function tmdbImageUrl(path, preferredSize = 'w500', imageType = 'poster') {
+  if (!path) return null;
+  try {
+    const config = await getTmdbConfiguration();
+    const sizes = config.images?.[`${imageType}_sizes`] || [];
+    const size = sizes.includes(preferredSize)
+      ? preferredSize
+      : (sizes.includes('w500') ? 'w500' : (sizes.find(value => value !== 'original') || 'original'));
+    return `${config.images.secure_base_url}${size}${path}`;
+  } catch {
+    return `${TMDB_IMAGE_BASE_FALLBACK}${preferredSize}${path}`;
+  }
 }
