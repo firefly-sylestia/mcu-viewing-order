@@ -1,4 +1,4 @@
-import { tmdbFetch, tmdbImageUrl } from './auth.js';
+import { tmdbImageUrl } from './auth.js';
 
 async function getAniListEvents(now) {
   const ymd = Number(new Date(now * 1000).toISOString().slice(0, 10).replaceAll('-', ''));
