@@ -4,6 +4,10 @@ const SEARCH_CACHE = globalThis.__incursionTmdbSearchCache || (globalThis.__incu
 const SEARCH_CACHE_TTL = 5 * 60 * 1000;
 
 export default async function handler(req, res) {
+  res.setHeader('X-Incursion-API-Route', 'tmdb-search');
+  // Keep search requests visible as Vercel Function invocations. TMDB work is
+  // still protected by the server-side five-minute result cache below.
+  res.setHeader('Cache-Control', 'private, no-store, max-age=0');
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed', results: [] });
 
   if (!hasTmdbCredentials()) return res.status(503).json({
@@ -17,9 +21,10 @@ export default async function handler(req, res) {
   const cacheKey = query.toLocaleLowerCase();
   const cached = SEARCH_CACHE.get(cacheKey);
   if (cached && Date.now() - cached.savedAt < SEARCH_CACHE_TTL) {
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+    res.setHeader('X-Incursion-Search-Cache', 'HIT');
     return res.status(200).json(cached.payload);
   }
+  res.setHeader('X-Incursion-Search-Cache', 'MISS');
 
 
   try {
@@ -49,8 +54,6 @@ export default async function handler(req, res) {
     SEARCH_CACHE.set(cacheKey, { savedAt: Date.now(), payload });
     if (SEARCH_CACHE.size > 250) SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value);
 
-    // Do not let Vercel's CDN keep an empty/unauthorized response after key rotation.
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
     return res.status(200).json(payload);
   } catch (error) {
     console.error('[tmdb] search error:', error?.message || error);
