@@ -20072,3 +20072,83 @@
     padding: 9px;
   }
 }
+
+
+/* Watch-page roadmap: keep the recommended sequence inside the watch column
+   and let cards reflow on narrow screens without affecting the player. */
+:root .watch-v2 > .rm-board {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+:root .watch-v2 > .rm-board .rm-head,
+:root .watch-v2 > .rm-board .rm-track,
+:root .watch-v2 > .rm-board .rm-step,
+:root .watch-v2 > .rm-board .rm-card,
+:root .watch-v2 > .rm-board .rm-branch {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+:root .watch-v2 > .rm-board .rm-title {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root .watch-v2 > .rm-board .rm-meter {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  :root .watch-v2 > .rm-board {
+    padding: 14px;
+    border-radius: 18px;
+  }
+  :root .watch-v2 > .rm-board .rm-head {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  :root .watch-v2 > .rm-board .rm-meter {
+    width: 100%;
+  }
+  :root .watch-v2 > .rm-board .rm-step {
+    padding-left: 34px;
+  }
+  :root .watch-v2 > .rm-board .rm-track::before {
+    left: 12px;
+  }
+  :root .watch-v2 > .rm-board .rm-node {
+    top: 12px;
+    width: 26px;
+    height: 26px;
+    font-size: 9px;
+  }
+  :root .watch-v2 > .rm-board .rm-card {
+    grid-template-columns: 42px minmax(0, 1fr);
+    gap: 9px;
+    padding: 8px;
+  }
+  :root .watch-v2 > .rm-board .rm-poster {
+    width: 42px;
+    height: 60px;
+  }
+  :root .watch-v2 > .rm-board .rm-arrow {
+    display: none;
+  }
+  :root .watch-v2 > .rm-board .rm-copy {
+    min-width: 0;
+    overflow: hidden;
+  }
+  :root .watch-v2 > .rm-board .rm-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  :root .watch-v2 > .rm-board .rm-branch {
+    padding: 9px;
+  }
+}
