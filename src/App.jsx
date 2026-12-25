@@ -211,6 +211,25 @@ const enhance = (item, universe) => ({
   accent: universe === 'dc' ? dcPalette[(item.phase - 1) % dcPalette.length] : universe === 'xmen' ? xmenPalette[(item.phase - 1) % xmenPalette.length] : universe === 'sony' ? sonyPalette[(item.phase - 1) % sonyPalette.length] : marvelPalette[(item.phase - 1) % marvelPalette.length],
 });
 
+class JourneyChunkBoundary extends React.Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed) {
+      return <section role="alert" className="journey-empty">
+        <strong>Story Journey could not load.</strong>
+        <span>The app shell is still available. Reload once to fetch the latest module.</span>
+        <button type="button" onClick={() => window.location.reload()}>Reload Incursion</button>
+      </section>;
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const saved = useMemo(readSavedState, []);
   const initialListParams = useMemo(() => new URLSearchParams(window.location.hash.includes('?') ? window.location.hash.slice(window.location.hash.indexOf('?') + 1) : ''), []);
@@ -1754,7 +1773,7 @@ export default function App() {
 
       {section === 'online-streaming' && <OnlineStreaming onBack={() => navigateSection('watch')} onPlay={result => onPlayExternal(result)} />}
       {section === 'upcoming' && <UpcomingRail items={allItems} fullPage onNavigate={() => navigateSection('home')} onSelect={selectItem} />}
-      {section === 'journey' && <Suspense fallback={null}><CharacterJourney items={journeyItems} onSelectItem={selectItem} onSetStatus={setStatus} /></Suspense>}
+      {section === 'journey' && <JourneyChunkBoundary><Suspense fallback={<div className="journey-loading">Loading Story Journey…</div>}><CharacterJourney items={journeyItems} onSelectItem={selectItem} onSetStatus={setStatus} /></Suspense></JourneyChunkBoundary>}
       {section === 'list' && <ListSection items={activeItems} sortBy={sortBy} sortDirection={sortDirection} sortKey={`${sortBy}-${sortDirection}`} externalResults={externalSearchResults} externalLoading={externalSearchLoading} query="" setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} onPlayExternal={onPlayExternal} onWarning={showWarningToast} />}
       {section === 'analytics' && <><AnalyticsPanel stats={stats} large onOpenJourney={() => navigateSection('journey')}><WatchTogetherStats user={user} /></AnalyticsPanel>{[['Watching','watching'],['Watched','watched'],['Dropped','dropped']].map(([label,status]) => { const items = analyticsItems.filter(item => item.userStatus === status); return items.length ? <MovieRail key={status} title={label} items={items} setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} /> : null; })}</>}
             {section === 'profile' && <ProfilePage pageHeader={<ProfileHeader universe={universe} stats={stats} profileName={profileName} profileAvatar={profileAvatar} setProfileAvatar={setProfileAvatar} watchingItem={profileWatchingItem} nextUp={profileNextUpItem} onSelectItem={selectItem} setProfileName={setProfileName} user={user} configured={configured} onLogin={() => setAuthOpen(true)} onLogout={async () => { await pushBeforeLogout(); authLogout(); setWatchItem(null); }} lastSynced={lastSynced} syncing={syncing} onSync={pushToCloud} />} activeTab={profileTab} setActiveTab={(tab) => { hapticTap(); setProfileTab(tab); setQuery(''); }} installApp={installApp} installAvailable={!!installPromptEvent} appInstalled={appInstalled} stats={profileStats} activeItems={profileItems} universe="all" query={query} setSelected={selectItem} setStatus={setStatus} toggleBookmark={toggleBookmark} profileName={profileName} setProfileName={setProfileName} user={user} configured={configured} onLogin={() => setAuthOpen(true)} onLogout={async () => { await pushBeforeLogout(); authLogout(); setWatchItem(null); }} lastSynced={lastSynced} syncing={syncing} onSync={pushToCloud} conflict={conflict} onResolveRemote={resolveUseRemote} onResolveLocal={resolveKeepLocal} onResolveMerge={resolveMerge} syncToast={toast} quietBrowsingOn={quietBrowsingOn} setQuietBrowsingOn={setQuietBrowsingOn} />}
