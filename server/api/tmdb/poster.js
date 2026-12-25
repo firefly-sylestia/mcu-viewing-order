@@ -1,5 +1,8 @@
 import { hasTmdbCredentials, tmdbFetch, tmdbImageUrl } from './auth.js';
 
+const POSTER_CACHE = globalThis.__incursionTmdbPosterCache || (globalThis.__incursionTmdbPosterCache = new Map());
+const POSTER_CACHE_TTL = 12 * 60 * 60 * 1000;
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
   if (!hasTmdbCredentials()) return res.status(503).json({ error: 'TMDB is not configured' });
@@ -8,6 +11,12 @@ export default async function handler(req, res) {
   const year = (req.query.year || '').toString().trim();
   const tmdbId = (req.query.tmdbId || '').toString().trim();
   const requestedMediaType = (req.query.mediaType || '').toString().trim() === 'tv' ? 'tv' : 'movie';
+  const cacheKey = tmdbId ? `${requestedMediaType}:${tmdbId}:${req.query.details === '1' ? 'details' : 'poster'}` : `${requestedMediaType}:${title.toLowerCase()}:${year}:${req.query.details === '1' ? 'details' : 'poster'}`;
+  const cached = POSTER_CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.savedAt < POSTER_CACHE_TTL) {
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=43200, stale-while-revalidate=86400');
+    return res.status(200).json(cached.payload);
+  }
   if (!title && !tmdbId) return res.status(400).json({ error: 'Missing title or tmdbId' });
 
   let best = null;
@@ -62,7 +71,7 @@ export default async function handler(req, res) {
     Actors: actors,
   } : null;
 
-  return res.status(200).json({
+  const payload = {
     poster: await tmdbImageUrl(best.poster_path, 'w500'),
     backdrop: await tmdbImageUrl(best.backdrop_path, 'w780', 'backdrop'),
     source: 'tmdb',
@@ -72,5 +81,9 @@ export default async function handler(req, res) {
     releaseDate: best.release_date || best.first_air_date || null,
     overview: best.overview || null,
     details,
-  });
+  };
+  POSTER_CACHE.set(cacheKey, { savedAt: Date.now(), payload });
+  if (POSTER_CACHE.size > 500) POSTER_CACHE.delete(POSTER_CACHE.keys().next().value);
+  res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=43200, stale-while-revalidate=86400');
+  return res.status(200).json(payload);
 }
