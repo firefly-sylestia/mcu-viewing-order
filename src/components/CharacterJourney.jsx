@@ -7,7 +7,6 @@ const safeReadJournal = () => {
 };
 const titleKey = item => item?.external ? `tmdb:${item.mediaType || (item.type === 'series' ? 'tv' : 'movie')}:${item.tmdbId}` : String(item?.id);
 const yearOf = item => String(item?.releaseDate || item?.year || '').slice(0, 4);
-const mediaTypeOf = item => item?.mediaType || (item?.type === 'series' ? 'tv' : 'movie');
 const SUGGESTED_PERFORMERS = ['Robert Downey Jr.', 'Chris Evans', 'Scarlett Johansson', 'Tom Hiddleston', 'Chris Hemsworth', 'Mark Ruffalo', 'Samuel L. Jackson', 'Elizabeth Olsen'];
 
 const LOCAL_PERFORMERS = [
@@ -41,16 +40,6 @@ const LOCAL_PERFORMERS = [
 ];
 const normalizeJourneyName = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
-
-function apiErrorMessage(value, fallback) {
-  if (typeof value === 'string' && value.trim()) return value.trim();
-  if (value && typeof value === 'object') {
-    const message = value.message || value.error_description || value.detail || value.error;
-    if (typeof message === 'string' && message.trim()) return message.trim();
-    if (message && typeof message === 'object') return apiErrorMessage(message, fallback);
-  }
-  return fallback;
-}
 
 function JourneyHeader({ watchedCount, journalCount }) {
   return <header className="journey-page-header">
@@ -107,14 +96,14 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
   return <section className="journey-character-view">
     <div className="journey-section-heading"><div><span className="journey-eyebrow">THE THREADS THAT CONNECT</span><h2>Character journey</h2><p>Explore the performers and roles curated into this website. Search runs entirely from the local cast index.</p></div><span className="journey-heading-icon"><Compass size={23}/></span></div>
     <form className="journey-search" onSubmit={e=>{e.preventDefault();searchPeople();}}>
-      <Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search an actor or character…" aria-label="Search an actor or performer"/><button type="submit" disabled={loading||query.trim().length<2}>{loading?'…':'Explore'}</button>
+      <Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search an actor or character…" aria-label="Search an actor or character"/><button type="submit" disabled={loading||query.trim().length<2}>{loading?'…':'Explore'}</button>
     </form>
     {!person&&!loading&&!searchDone&&<div className="journey-suggestions"><div className="journey-suggestions-heading"><strong>Start with a familiar face</strong><span>Local cast index · no API</span></div><div className="journey-suggestion-list">{SUGGESTED_PERFORMERS.map(name=><button type="button" key={name} onClick={()=>{setQuery(name);searchPeople(name);}}>{name}<ChevronRight size={14}/></button>)}</div></div>}
-    {people.length>0&&<div className="journey-people-results">{people.slice(0,6).map(p=><button key={p.id} onClick={()=>choosePerson(p)} className="journey-person-result"><span className="journey-person-avatar">{<UserRound size={20}/>}</span><span><strong>{p.name}</strong><small>{(p.knownFor||[]).slice(0,2).join(' · ')||'Performer'}</small></span><ChevronRight size={17}/></button>)}</div>}
+    {people.length>0&&<div className="journey-people-results">{people.slice(0,6).map(p=><button key={p.name} onClick={()=>choosePerson(p)} className="journey-person-result"><span className="journey-person-avatar" ><UserRound size={20}/></span><span><strong>{p.name}</strong><small>{p.roles.slice(0,2).map(role=>role[1]).join(' · ')||'Performer'}</small></span><ChevronRight size={17}/></button>)}</div>}
     {error&&<p className="journey-inline-error">{error}</p>}
     {person&&<div className="journey-person-hero">
       <button className="journey-change-person" onClick={()=>{setPerson(null);setCredits([]);setPeople([]);setSearchDone(false);}}><ArrowLeft size={15}/> Change performer</button>
-      <div className="journey-person-identity"><div className="journey-person-portrait">{<UserRound size={32}/>}</div><div><span>LOCAL PERFORMER INDEX</span><h3>{person.name}</h3><p>{watchedCount} of {credits.length} appearances marked watched</p></div></div>
+      <div className="journey-person-identity"><div className="journey-person-portrait" ><UserRound size={32}/></div><div><span>LOCAL PERFORMER INDEX</span><h3>{person.name}</h3><p>{watchedCount} of {credits.length} appearances marked watched</p></div></div>
       {credits.length>0&&<div className="journey-progress"><i style={{width:`${Math.round(watchedCount/credits.length*100)}%`}}/></div>}
     </div>}
     {person&&roles.length>1&&<div className="journey-role-filters"><button className={roleFilter==='all'?'active':''} onClick={()=>setRoleFilter('all')}>All characters</button>{roles.map(role=><button key={role} className={roleFilter===role?'active':''} onClick={()=>setRoleFilter(role)}>{role}</button>)}</div>}
