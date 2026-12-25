@@ -1,14 +1,14 @@
+import { hasTmdbCredentials, tmdbFetch } from './auth.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-  const token = process.env.TMDB_READ_ACCESS_TOKEN;
-  if (!token) return res.status(503).json({ success: false, error: 'TMDB is not configured' });
+  if (!hasTmdbCredentials()) return res.status(503).json({ success: false, error: 'TMDB is not configured' });
   const query = String(req.query.query || '').trim().slice(0, 100);
   const personId = String(req.query.personId || '').trim();
-  const headers = { Authorization: `Bearer ${token}`, accept: 'application/json' };
   try {
     if (personId) {
       if (!/^\d+$/.test(personId)) return res.status(400).json({ success: false, error: 'Invalid person id' });
-      const response = await fetch(`https://api.themoviedb.org/3/person/${personId}/combined_credits?language=en-US`, { headers });
+      const response = await tmdbFetch(`https://api.themoviedb.org/3/person/${personId}/combined_credits?language=en-US`);
       if (!response.ok) return res.status(response.status).json({ success: false, error: 'Could not load performer credits' });
       const data = await response.json();
       const credits = (data.cast || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv')
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
     }
     if (query.length < 2) return res.status(400).json({ success: false, error: 'Enter at least two characters' });
     const params = new URLSearchParams({ query, include_adult: 'false', language: 'en-US', page: '1' });
-    const response = await fetch(`https://api.themoviedb.org/3/search/person?${params.toString()}`, { headers });
+    const response = await tmdbFetch(`https://api.themoviedb.org/3/search/person?${params.toString()}`);
     if (!response.ok) return res.status(response.status).json({ success: false, error: 'Performer search failed' });
     const data = await response.json();
     const people = (data.results || []).slice(0, 8).map(person => ({
