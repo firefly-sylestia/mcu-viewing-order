@@ -113,13 +113,13 @@ export default async function handler(req, res) {
       const credits = await requestTmdb(`https://api.themoviedb.org/3/${requestedMediaType}/${best.id}/credits?language=en-US`);
       tmdbCast = credits?.cast || [];
     }
-    let cast = tmdbCast.slice(0, 24).map(person => ({
+    let cast = await Promise.all(tmdbCast.slice(0, 24).map(async person => ({
       id: person.id,
       name: person.name,
       character: person.character || '',
-      profile: image(person.profile_path),
+      profile: await tmdbImageUrl(person.profile_path, 'w185', 'profile'),
       source: 'tmdb',
-    }));
+    })));
     if (!cast.length && tvmaze?.cast?.length) cast = tvmaze.cast;
 
     const poster = await tmdbImageUrl(best.poster_path || best.still_path, 'w500') || tvmaze?.poster || commons?.url || null;
