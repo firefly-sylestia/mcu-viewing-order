@@ -14,9 +14,6 @@ export default async function handler(req, res) {
   const query = String(req.query.q || '').trim();
   if (query.length < 2) return res.status(400).json({ error: 'Query too short', results: [] });
 
-  const useBearer = !apiKey && Boolean(readToken);
-  const headers = { accept: 'application/json', ...(useBearer ? { Authorization: `Bearer ${credential}` } : {}) };
-  const authQuery = useBearer ? '' : `&api_key=${encodeURIComponent(credential)}`;
 
   try {
     const params = new URLSearchParams({ query, include_adult: 'false', language: 'en-US', page: '1' });
@@ -41,7 +38,7 @@ export default async function handler(req, res) {
       let detail = item;
       try {
         const detailParams = new URLSearchParams({ language: 'en-US' });
-        const detailResponse = await fetch(
+        const detailResponse = await tmdbFetch(
           `https://api.themoviedb.org/3/${item.media_type}/${item.id}?${detailParams}`
         );
         if (detailResponse.ok) detail = { ...item, ...(await detailResponse.json()) };
