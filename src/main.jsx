@@ -90,7 +90,7 @@ const nativePlatform = window.Capacitor?.isNativePlatform?.() || window.Capacito
 if (nativePlatform) document.documentElement.classList.add('is-native');
 if (!nativePlatform && 'serviceWorker' in navigator && window.isSecureContext) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(error => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(registration => registration.update()).catch(error => {
       console.warn('Offline cache registration failed:', error);
     });
   }, { once: true });
