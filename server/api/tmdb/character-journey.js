@@ -11,8 +11,8 @@ export default async function handler(req, res) {
       const response = await tmdbFetch(`https://api.themoviedb.org/3/person/${personId}/combined_credits?language=en-US`);
       if (!response.ok) return res.status(response.status).json({ success: false, error: 'Could not load performer credits' });
       const data = await response.json();
-      const credits = (data.cast || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv')
-        .map(item => {
+      const credits = await Promise.all((data.cast || []).filter(item => item.media_type === 'movie' || item.media_type === 'tv')
+        .map(async item => {
           const releaseDate = item.release_date || item.first_air_date || '';
           const mediaType = item.media_type;
           return {
@@ -26,8 +26,8 @@ export default async function handler(req, res) {
             overview: item.overview || '',
             key: `${mediaType}-${item.id}-${item.character || ''}`,
           };
-        })
-        .sort((a, b) => (a.releaseDate || '9999').localeCompare(b.releaseDate || '9999'));
+        }));
+      credits.sort((a, b) => (a.releaseDate || '9999').localeCompare(b.releaseDate || '9999'));
       return res.status(200).json({ success: true, credits });
     }
     if (query.length < 2) return res.status(400).json({ success: false, error: 'Enter at least two characters' });
@@ -35,12 +35,12 @@ export default async function handler(req, res) {
     const response = await tmdbFetch(`https://api.themoviedb.org/3/search/person?${params.toString()}`);
     if (!response.ok) return res.status(response.status).json({ success: false, error: 'Performer search failed' });
     const data = await response.json();
-    const people = (data.results || []).slice(0, 8).map(person => ({
+    const people = await Promise.all((data.results || []).slice(0, 8).map(async person => ({
       id: person.id,
       name: person.name,
       profile: await tmdbImageUrl(person.profile_path, 'w185', 'profile'),
       knownFor: (person.known_for || []).map(item => item.title || item.name).filter(Boolean).slice(0, 3),
-    }));
+    })));
     return res.status(200).json({ success: true, people });
   } catch (error) {
     console.error('[character-journey] TMDB request failed:', error);
