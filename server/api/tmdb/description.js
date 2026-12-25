@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     // Keep TMDB as the primary source, then enrich/fill gaps with keyless providers.
     if (!best && (tvmaze || wikidata)) {
       best = {
-        id: tvmaze?.id || wikidata?.id || null,
+        id: null, // These provider IDs are not TMDB IDs; never expose them as tmdbId.
         title: tvmaze?.title || wikidata?.title || resolvedTitle,
         name: tvmaze?.title || wikidata?.title || resolvedTitle,
         overview: tvmaze?.overview || wikidata?.description || '',
