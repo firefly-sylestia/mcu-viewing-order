@@ -1,6 +1,5 @@
-import { hasTmdbCredentials, tmdbFetch } from './auth.js';
+import { hasTmdbCredentials, tmdbFetch, tmdbImageUrl } from './auth.js';
 
-const image = path => path ? `https://image.tmdb.org/t/p/w500${path}` : null;
 const COMPANY_FILTERS = {
   marvel: { with_companies: '420|38679', label: 'Marvel' },
   dc: { with_companies: '128064|9993', label: 'DC' },
@@ -48,23 +47,23 @@ export default async function handler(req, res) {
         throw new Error(`TMDB ${type} catalogue request failed (${response.status}) ${detail.slice(0, 300)}`);
       }
       const data = await response.json();
-      return (data.results || [])
+      return Promise.all((data.results || [])
         .filter(item => ['movie', 'tv'].includes(type === 'mixed' ? item.media_type : type))
-        .map(item => {
+        .map(async item => {
           const mediaType = type === 'mixed' ? item.media_type : type;
           return {
             id: item.id,
             type: mediaType,
             title: mediaType === 'tv' ? item.name : item.title,
             year: String((mediaType === 'tv' ? item.first_air_date : item.release_date) || '').slice(0, 4),
-            poster: image(item.poster_path),
-            backdrop: image(item.backdrop_path),
+            poster: await tmdbImageUrl(item.poster_path, 'w500'),
+            backdrop: await tmdbImageUrl(item.backdrop_path, 'w780', 'backdrop'),
             rating: item.vote_average ? Number(item.vote_average).toFixed(1) : null,
             overview: item.overview || '',
             voteCount: item.vote_count || 0,
             popularity: item.popularity || 0,
           };
-        });
+        }));
     }));
 
     // Keep titles even when TMDB has no poster; the UI can render its fallback art.
