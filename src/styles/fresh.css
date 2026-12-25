@@ -19996,3 +19996,79 @@
  .journey-suggestions-heading{align-items:flex-start;flex-direction:column;gap:3px}
  .journey-title-picker-menu{max-height:42vh}
 }
+
+
+/* Character-independent detail roadmap: prevent the sequence cards from being clipped on narrow screens. */
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-head,
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-track,
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-step,
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-card,
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-branch {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+:root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (max-width: 600px) {
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap {
+    padding: 14px !important;
+    border-radius: 18px !important;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-head {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-meter {
+    width: 100%;
+    min-width: 0;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-step {
+    padding-left: 34px;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-track::before {
+    left: 12px;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-node {
+    width: 26px;
+    height: 26px;
+    top: 12px;
+    font-size: 9px;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-card {
+    grid-template-columns: 42px minmax(0, 1fr) !important;
+    gap: 9px !important;
+    padding: 8px !important;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-poster {
+    width: 42px;
+    height: 60px;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-arrow {
+    display: none;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-copy {
+    min-width: 0;
+    overflow: hidden;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-title {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-branch {
+    padding: 9px;
+  }
+}
