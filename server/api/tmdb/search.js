@@ -1,6 +1,8 @@
 import { hasTmdbCredentials, tmdbFetch } from './auth.js';
 
 const image = (path, size) => path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
+const SEARCH_CACHE = globalThis.__incursionTmdbSearchCache || (globalThis.__incursionTmdbSearchCache = new Map());
+const SEARCH_CACHE_TTL = 5 * 60 * 1000;
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed', results: [] });
@@ -13,6 +15,12 @@ export default async function handler(req, res) {
 
   const query = String(req.query.q || '').trim();
   if (query.length < 2) return res.status(400).json({ error: 'Query too short', results: [] });
+  const cacheKey = query.toLocaleLowerCase();
+  const cached = SEARCH_CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.savedAt < SEARCH_CACHE_TTL) {
+    res.setHeader('Cache-Control', 'private, max-age=60, stale-while-revalidate=240');
+    return res.status(200).json(cached.payload);
+  }
 
 
   try {
@@ -30,49 +38,21 @@ export default async function handler(req, res) {
     }
 
     const data = await response.json();
-    const matches = (data.results || [])
-      .filter(item => ['movie', 'tv'].includes(item.media_type))
-      .slice(0, 10);
-
-    const results = await Promise.all(matches.map(async item => {
-      let detail = item;
-      try {
-        const detailParams = new URLSearchParams({ language: 'en-US' });
-        const detailResponse = await tmdbFetch(
-          `https://api.themoviedb.org/3/${item.media_type}/${item.id}?${detailParams}`
-        );
-        if (detailResponse.ok) detail = { ...item, ...(await detailResponse.json()) };
-      } catch (error) {
-        console.warn('[tmdb] detail enrichment failed:', item.id, error?.message || error);
-      }
-
-      const date = item.media_type === 'tv'
-        ? (item.first_air_date || detail.first_air_date || '')
-        : (item.release_date || detail.release_date || '');
-      const runtime = item.media_type === 'tv'
-        ? detail.episode_run_time?.[0]
-        : detail.runtime;
-
-      return {
-        id: item.id,
-        title: item.media_type === 'tv' ? item.name : item.title,
-        type: item.media_type,
-        poster: image(item.poster_path || detail.poster_path, 'w342'),
-        backdrop: image(item.backdrop_path || detail.backdrop_path, 'w780'),
-        year: String(date).slice(0, 4),
-        rating: item.vote_average ? Number(item.vote_average).toFixed(1) : null,
-        voteCount: item.vote_count || 0,
-        overview: item.overview || detail.overview || null,
-        runtime: runtime || null,
-        genres: (detail.genres || []).map(genre => genre.name),
-        numberOfSeasons: detail.number_of_seasons || null,
-        numberOfEpisodes: detail.number_of_episodes || null,
-      };
+    const results = (data.results || []).filter(item => ['movie', 'tv'].includes(item.media_type)).slice(0, 20).map(item => ({
+      id: item.id, title: item.media_type === 'tv' ? item.name : item.title, type: item.media_type,
+      poster: image(item.poster_path, 'w342'), backdrop: image(item.backdrop_path, 'w780'),
+      year: String((item.media_type === 'tv' ? item.first_air_date : item.release_date) || '').slice(0, 4),
+      rating: item.vote_average ? Number(item.vote_average).toFixed(1) : null,
+      voteCount: item.vote_count || 0, overview: item.overview || '', runtime: null, genres: [],
+      numberOfSeasons: null, numberOfEpisodes: null,
     }));
+    const payload = { results, page: data.page || 1, totalPages: data.total_pages || 1, totalResults: data.total_results || results.length };
+    SEARCH_CACHE.set(cacheKey, { savedAt: Date.now(), payload });
+    if (SEARCH_CACHE.size > 250) SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value);
 
     // Do not let Vercel's CDN keep an empty/unauthorized response after key rotation.
-    res.setHeader('Cache-Control', 'private, no-store, max-age=0');
-    return res.status(200).json({ results, page: data.page || 1, totalPages: data.total_pages || 1, totalResults: data.total_results || results.length });
+    res.setHeader('Cache-Control', 'private, max-age=60, stale-while-revalidate=240');
+    return res.status(200).json(payload);
   } catch (error) {
     console.error('[tmdb] search error:', error?.message || error);
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
