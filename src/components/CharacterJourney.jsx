@@ -11,6 +11,16 @@ const yearOf = item => String(item?.releaseDate || item?.year || '').slice(0, 4)
 const mediaTypeOf = item => item?.mediaType || (item?.type === 'series' ? 'tv' : 'movie');
 const SUGGESTED_PERFORMERS = ['Robert Downey Jr.', 'Chris Evans', 'Scarlett Johansson', 'Tom Hiddleston', 'Chris Hemsworth', 'Mark Ruffalo', 'Samuel L. Jackson', 'Elizabeth Olsen'];
 
+function apiErrorMessage(value, fallback) {
+  if (typeof value === 'string' && value.trim()) return value.trim();
+  if (value && typeof value === 'object') {
+    const message = value.message || value.error_description || value.detail || value.error;
+    if (typeof message === 'string' && message.trim()) return message.trim();
+    if (message && typeof message === 'object') return apiErrorMessage(message, fallback);
+  }
+  return fallback;
+}
+
 function JourneyHeader({ watchedCount, journalCount }) {
   return <header className="journey-page-header">
     <div className="journey-page-heading">
@@ -44,7 +54,7 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
     try{
       const response=await fetch(apiUrl(`/api/tmdb/character-journey?query=${encodeURIComponent(clean)}`), { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
       const data=await response.json().catch(()=>null);
-      if(!response.ok || !data?.success) throw new Error(data?.error || `Performer search failed (${response.status}).`);
+      if(!response.ok || !data?.success) throw new Error(apiErrorMessage(data?.error ?? data?.message, `Performer search failed (${response.status}).`));
       const matches=Array.isArray(data.people)?data.people:[];
       setPeople(matches);
       if(!matches.length)setError('No performers matched that name. Try the full name or a different spelling.');
@@ -56,7 +66,7 @@ function CharacterTab({ items, onSelectItem, onSetStatus }) {
     try{
       const response=await fetch(apiUrl(`/api/tmdb/character-journey?personId=${encodeURIComponent(value.id)}`), { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
       const data=await response.json().catch(()=>null);
-      if(!response.ok || !data?.success) throw new Error(data?.error || `Could not load performer credits (${response.status}).`);
+      if(!response.ok || !data?.success) throw new Error(apiErrorMessage(data?.error ?? data?.message, `Could not load performer credits (${response.status}).`));
       setCredits(Array.isArray(data.credits)?data.credits:[]);
     }catch(e){setError(e.message||'Could not load appearances.');}
     finally{setLoading(false);}
