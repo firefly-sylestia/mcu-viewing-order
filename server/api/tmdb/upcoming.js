@@ -78,7 +78,7 @@ async function getTmdbEvents(now, token, category) {
         popularity:item.popularity || 0,
         genres:(item.genre_ids || []).map(id => ({12:'Adventure',14:'Fantasy',16:'Animation',18:'Drama',27:'Horror',28:'Action',35:'Comedy',36:'History',53:'Thriller',9648:'Mystery',10749:'Romance',878:'Sci-Fi'}[id])).filter(Boolean),
       };
-    });
+    }));
   }));
   const events = [];
   settled.forEach((result,index) => {
