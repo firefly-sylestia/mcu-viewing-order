@@ -820,7 +820,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetch(assetUrl('posters/posters.json?v=20261225-agent-carter-s1'), { cache: 'reload' })
+    fetch(assetUrl('posters/posters.json?v=20261225-legacy-marvel-series-posters'), { cache: 'reload' })
       .then(response => response.ok ? response.json() : {})
       .then(data => setPosterMap(data || {}))
       .catch(() => setPosterMap({}));
