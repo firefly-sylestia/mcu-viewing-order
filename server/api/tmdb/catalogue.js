@@ -1,3 +1,5 @@
+import { hasTmdbCredentials, tmdbFetch } from './auth.js';
+
 const image = path => path ? `https://image.tmdb.org/t/p/w500${path}` : null;
 const COMPANY_FILTERS = {
   marvel: { with_companies: '420|38679', label: 'Marvel' },
@@ -7,13 +9,8 @@ const COMPANY_FILTERS = {
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed', results: [] });
 
-  // Prefer TMDB_API_KEY when both variables are configured so a rotated v3
-  // key is not silently shadowed by an older read-access token.
-  const apiKey = process.env.TMDB_API_KEY || process.env.TMDB_KEY;
-  const readToken = process.env.TMDB_READ_ACCESS_TOKEN;
-  const credential = apiKey || readToken;
-  if (!credential) return res.status(503).json({
-    error: 'TMDB credentials are missing. Add TMDB_API_KEY (v3 key) or TMDB_READ_ACCESS_TOKEN (API Read Access Token) in Vercel.',
+  if (!hasTmdbCredentials()) return res.status(503).json({
+    error: 'TMDB credentials are missing. Add TMDB_API_KEY or TMDB_READ_ACCESS_TOKEN in Vercel.',
     code: 'TMDB_NOT_CONFIGURED',
     results: [],
   });
@@ -48,7 +45,7 @@ export default async function handler(req, res) {
   try {
     const batches = await Promise.all(requests.map(async ([type, endpoint, extra = common]) => {
       const params = new URLSearchParams(extra);
-      const response = await fetch(`${endpoint}?${params}${authQuery}`, { headers });
+      const response = await tmdbFetch(`${endpoint}?${params}`);
       if (!response.ok) {
         const detail = await response.text().catch(() => '');
         throw new Error(`TMDB ${type} catalogue request failed (${response.status}) ${detail.slice(0, 300)}`);
@@ -84,6 +81,6 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error('[tmdb] catalogue error:', error?.message || error);
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
-    return res.status(502).json({ error: error?.message || 'Could not load the catalogue', code: 'TMDB_CATALOGUE_FAILED', results: [] });
+    return res.status(error?.status || 502).json({ error: error?.message || 'Could not load the catalogue', code: error?.status === 503 ? 'TMDB_NOT_CONFIGURED' : 'TMDB_CATALOGUE_FAILED', results: [] });
   }
 }
