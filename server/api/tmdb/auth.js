@@ -10,11 +10,11 @@ export function hasTmdbCredentials() {
  */
 export async function tmdbFetch(url, options = {}) {
   const candidates = [];
-  const apiKey = process.env.TMDB_API_KEY || process.env.TMDB_KEY;
+  const apiKeys = [process.env.TMDB_API_KEY, process.env.TMDB_KEY].filter(Boolean);
   const readToken = process.env.TMDB_READ_ACCESS_TOKEN;
 
-  if (apiKey) candidates.push({ kind: 'key', value: apiKey });
-  if (readToken && readToken !== apiKey) candidates.push({ kind: 'token', value: readToken });
+  for (const value of [...new Set(apiKeys)]) candidates.push({ kind: 'key', value });
+  if (readToken && !candidates.some(candidate => candidate.value === readToken)) candidates.push({ kind: 'token', value: readToken });
 
   if (!candidates.length) {
     const error = new Error('TMDB credentials are missing. Add TMDB_API_KEY or TMDB_READ_ACCESS_TOKEN in Vercel.');
