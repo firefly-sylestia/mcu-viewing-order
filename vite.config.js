@@ -38,6 +38,9 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tmdbSearchDevRoute()],
     base: './',
+    resolve: {
+      dedupe: ['react', 'react-dom'],
+    },
     build: {
       sourcemap: false,
       target: 'es2020',
