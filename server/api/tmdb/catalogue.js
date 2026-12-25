@@ -17,9 +17,6 @@ export default async function handler(req, res) {
 
   const category = String(req.query.category || 'trending').toLowerCase();
   const page = Math.min(500, Math.max(1, Number(req.query.page) || 1));
-  const useBearer = !apiKey && Boolean(readToken);
-  const headers = { accept: 'application/json', ...(useBearer ? { Authorization: `Bearer ${credential}` } : {}) };
-  const authQuery = useBearer ? '' : `&api_key=${encodeURIComponent(credential)}`;
   const base = 'https://api.themoviedb.org/3';
   const common = { language: 'en-US', page: String(page), include_adult: 'false' };
   const requests = [];
