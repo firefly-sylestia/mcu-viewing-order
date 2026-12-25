@@ -2530,13 +2530,13 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     let cancelled = false;
     const mediaType = item.mediaType || (item.type === 'series' || item.type === 'tv' ? 'tv' : 'movie');
     const normalizedTitle = String(item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const detailKey = `detail:${mediaType}:${item.tmdbId || `${normalizedTitle}:${String(item.year || '').slice(0, 4)}`}`;
+    const detailKey = `detail:v2:${mediaType}:${item.tmdbId || `${normalizedTitle}:${String(item.year || '').slice(0, 4)}`}`;
     const cachedDetail = getFromCache(detailKey);
     const legacyCacheKey = metadataCacheKey({ tmdbId: item.tmdbId, season: item.season });
     const legacyCached = legacyCacheKey ? getFromCache(legacyCacheKey) : null;
     setExternalDetails(cachedDetail || (legacyCached ? { ...legacyCached, cast: legacyCached.cast || [] } : null));
     setExternalDetailsLoading(!cachedDetail);
-    if (cachedDetail?.cast?.some(person => person.character) || legacyCached?.cast?.some(person => person.character)) {
+    if (cachedDetail?.cast?.some(person => person.character)) {
       setExternalDetailsLoading(false);
       return undefined;
     }
