@@ -1,16 +1,12 @@
+import { hasTmdbCredentials, tmdbFetch } from './auth.js';
+
 const image = (path, size) => path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed', results: [] });
 
-  // Prefer the explicitly named v3 API key when both credentials exist.
-  // This prevents a stale TMDB_READ_ACCESS_TOKEN from shadowing a newly
-  // rotated TMDB_API_KEY in Vercel.
-  const apiKey = process.env.TMDB_API_KEY || process.env.TMDB_KEY;
-  const readToken = process.env.TMDB_READ_ACCESS_TOKEN;
-  const credential = apiKey || readToken;
-  if (!credential) return res.status(503).json({
-    error: 'TMDB credentials are missing. Add TMDB_API_KEY (v3 key) or TMDB_READ_ACCESS_TOKEN (API Read Access Token) in Vercel.',
+  if (!hasTmdbCredentials()) return res.status(503).json({
+    error: 'TMDB credentials are missing. Add TMDB_API_KEY or TMDB_READ_ACCESS_TOKEN in Vercel.',
     code: 'TMDB_NOT_CONFIGURED',
     results: [],
   });
@@ -24,7 +20,7 @@ export default async function handler(req, res) {
 
   try {
     const params = new URLSearchParams({ query, include_adult: 'false', language: 'en-US', page: '1' });
-    const response = await fetch(`https://api.themoviedb.org/3/search/multi?${params}${authQuery}`, { headers });
+    const response = await tmdbFetch(`https://api.themoviedb.org/3/search/multi?${params}`);
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
       console.error('[tmdb] search upstream error:', response.status, detail.slice(0, 500));
@@ -46,8 +42,7 @@ export default async function handler(req, res) {
       try {
         const detailParams = new URLSearchParams({ language: 'en-US' });
         const detailResponse = await fetch(
-          `https://api.themoviedb.org/3/${item.media_type}/${item.id}?${detailParams}${authQuery}`,
-          { headers }
+          `https://api.themoviedb.org/3/${item.media_type}/${item.id}?${detailParams}`
         );
         if (detailResponse.ok) detail = { ...item, ...(await detailResponse.json()) };
       } catch (error) {
@@ -84,6 +79,6 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error('[tmdb] search error:', error?.message || error);
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
-    return res.status(502).json({ error: error?.message || 'TMDB search request failed.', code: 'TMDB_SEARCH_FAILED', results: [] });
+    return res.status(error?.status || 502).json({ error: error?.message || 'TMDB search request failed.', code: error?.status === 503 ? 'TMDB_NOT_CONFIGURED' : 'TMDB_SEARCH_FAILED', results: [] });
   }
 }
