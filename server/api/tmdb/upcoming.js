@@ -67,12 +67,12 @@ async function getTmdbEvents(now, token, category) {
     const response = await fetch(url,{headers});
     if (!response.ok) throw new Error(`TMDB ${category} ${type} failed (${response.status})`);
     const data = await response.json();
-    return (data.results || []).filter(item => item.poster_path && item.original_language === (isAnime ? 'ja' : 'en')).map(item => {
+    return Promise.all((data.results || []).filter(item => item.poster_path && item.original_language === (isAnime ? 'ja' : 'en')).map(async item => {
       const date = type === 'movie' ? item.release_date : item.first_air_date;
       return {
         id:`tmdb-${category}-${type}-${item.id}`, source:'tmdb', tmdbId:item.id, mediaType:type, kind:type === 'movie' ? 'movie' : 'series',
         category, title:type === 'movie' ? item.title : item.name, date, overview:item.overview||'', rating:item.vote_average||null,
-        poster:`https://image.tmdb.org/t/p/w500${item.poster_path}`,
+        poster: await tmdbImageUrl(item.poster_path, 'w500'),
         label:type === 'movie' ? (isAnime ? 'Anime film release' : 'Theatrical release') : (isAnime ? 'Anime series premiere' : 'Series premiere'),
         url:type === 'movie' ? `https://www.themoviedb.org/movie/${item.id}` : `https://www.themoviedb.org/tv/${item.id}`,
         popularity:item.popularity || 0,
