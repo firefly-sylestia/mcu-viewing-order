@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   const cacheKey = query.toLocaleLowerCase();
   const cached = SEARCH_CACHE.get(cacheKey);
   if (cached && Date.now() - cached.savedAt < SEARCH_CACHE_TTL) {
-    res.setHeader('Cache-Control', 'private, max-age=60, stale-while-revalidate=240');
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
     return res.status(200).json(cached.payload);
   }
 
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
     if (SEARCH_CACHE.size > 250) SEARCH_CACHE.delete(SEARCH_CACHE.keys().next().value);
 
     // Do not let Vercel's CDN keep an empty/unauthorized response after key rotation.
-    res.setHeader('Cache-Control', 'private, max-age=60, stale-while-revalidate=240');
+    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
     return res.status(200).json(payload);
   } catch (error) {
     console.error('[tmdb] search error:', error?.message || error);
