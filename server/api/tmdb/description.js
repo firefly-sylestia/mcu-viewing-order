@@ -117,7 +117,7 @@ export default async function handler(req, res) {
       id: person.id,
       name: person.name,
       character: person.character || '',
-      profile: await tmdbImageUrl(person.profile_path, 'w185', 'profile'),
+      profile: await tmdbImageUrl(person.profile_path, 'w342', 'profile'),
       source: 'tmdb',
     })));
     if (!cast.length && tvmaze?.cast?.length) cast = tvmaze.cast;
