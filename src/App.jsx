@@ -3535,7 +3535,14 @@ const saveServerPref = (tmdbId, server) => {
     const episodeCacheKey = `series-episodes:v1:${seriesKey}:${season}`;
     const cachedEpisodes = getFromCache(episodeCacheKey);
     const cachedList = Array.isArray(cachedEpisodes) ? cachedEpisodes : [];
-    setEpisodes(cachedList);
+    const filterEpisodeRange = rows => {
+      const isOriginalRoadmapSeason = season === Number(currentItem.season || 1);
+      return rows.filter(ep =>
+        !(isOriginalRoadmapSeason && currentItem.epStart) ||
+        (ep.episode >= (currentItem.epStart || 1) && ep.episode <= (currentItem.epEnd || 999))
+      );
+    };
+    setEpisodes(filterEpisodeRange(cachedList));
     setEpisodeLoading(!cachedList.length);
     fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}&season=${season}`), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
@@ -3544,11 +3551,7 @@ const saveServerPref = (tmdbId, server) => {
         const rows = Array.isArray(data?.episodes) ? data.episodes : [];
         if (rows.length) setCache(episodeCacheKey, rows);
         if (rows.length || !cachedList.length) {
-          const isOriginalRoadmapSeason = season === Number(currentItem.season || 1);
-          const filtered = rows.filter(ep =>
-            !(isOriginalRoadmapSeason && currentItem.epStart) ||
-            (ep.episode >= (currentItem.epStart || 1) && ep.episode <= (currentItem.epEnd || 999))
-          );
+          const filtered = filterEpisodeRange(rows);
           setEpisodes(filtered);
           if (filtered.length) setSelectedEpisode(prev => filtered.find(e => e.episode === prev) ? prev : filtered[0].episode);
         }
