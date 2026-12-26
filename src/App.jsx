@@ -2594,10 +2594,8 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     }
     const params = new URLSearchParams({ mediaType });
     if (item.tmdbId) params.set('tmdbId', String(item.tmdbId));
-    else {
-      params.set('title', item.title || '');
-      if (item.year) params.set('year', String(item.year).slice(0, 4));
-    }
+    params.set('title', item.title || '');
+    if (item.year) params.set('year', String(item.year).slice(0, 4));
     fetch(apiUrl(`/api/tmdb/description?${params.toString()}`), { cache: 'force-cache' })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
