@@ -3,7 +3,7 @@ import { tmdbImageUrl } from './auth.js';
 
 
 const headersFor = token => ({ Authorization: `Bearer ${token}`, accept: 'application/json' });
-const cleanTitle = value => String(value || '').replace(/\\s+S\\d+(?:\\s+Eps?\\s+\\d+(?:[–-]\\d+)?)?.*$/i, '').replace(/\\s+Season\\s+\\d+.*$/i, '').trim();
+const cleanTitle = value => String(value || '').replace(/\s+S\d+(?:\s+Eps?\s+\d+(?:[–-]\d+)?)?.*$/i, '').replace(/\s+Season\s+\d+.*$/i, '').trim();
 const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 async function tmdbJson(url, headers, apiKey = '') {
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
   try {
     let best = null;
     if (credential) {
-      if (tmdbId && /^\\d+$/.test(tmdbId)) {
+      if (tmdbId && /^\d+$/.test(tmdbId)) {
         best = await requestTmdb(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US&append_to_response=credits,external_ids`);
         if (best) best = { ...best, media_type: requestedMediaType };
       }
