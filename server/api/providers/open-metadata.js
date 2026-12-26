@@ -1,9 +1,9 @@
 const USER_AGENT = 'IncursionViewingOrder/2.0 (metadata enrichment; contact via project repository)';
 
 const cleanTitle = value => String(value || '')
-  .replace(/\\s+S\\d+(?:\\s+Eps?\\s+\\d+(?:[–-]\\d+)?)?.*$/i, '')
-  .replace(/\\s+Season\\s+\\d+.*$/i, '')
-  .replace(/\\s*\\(?(?:19|20)\\d{2}\\)?$/, '')
+  .replace(/\s+S\d+(?:\s+Eps?\s+\d+(?:[–-]\d+)?)?.*$/i, '')
+  .replace(/\s+Season\s+\d+.*$/i, '')
+  .replace(/\s*\(?(?:19|20)\d{2}\)?$/, '')
   .trim();
 const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
@@ -28,7 +28,7 @@ function claimValue(claims, property) {
 
 function wikidataYear(claims) {
   const raw = claimValue(claims, 'P577') || claimValue(claims, 'P580') || '';
-  const match = String(raw).match(/[+-]?(\\d{4})/);
+  const match = String(raw).match(/[+-]?(\d{4})/);
   return match?.[1] || '';
 }
 
@@ -107,7 +107,7 @@ async function searchCommonsImage(title) {
     const meta = info?.extmetadata || {};
     const license = meta.LicenseShortName?.value || '';
     const allowed = /CC0|CC BY|Creative Commons|public domain|Public domain/i.test(license);
-    const name = page.title.replace(/^File:/, '').replace(/\\.[^.]+$/, '');
+    const name = page.title.replace(/^File:/, '').replace(/\.[^.]+$/, '');
     const exact = norm(name).includes(normalized) ? 1 : 0;
     return { page, info, meta, license, allowed, score: exact * 10 };
   }).filter(item => item.info?.thumburl && item.allowed).sort((a, b) => b.score - a.score);
@@ -153,7 +153,7 @@ async function getTvmazeShow(title, year) {
   return {
     id: detail.id,
     title: detail.name || candidate.name,
-    overview: String(detail.summary || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim(),
+    overview: String(detail.summary || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
     poster: detail.image?.original || detail.image?.medium || null,
     year: String(detail.premiered || '').slice(0, 4),
     releaseDate: detail.premiered || null,

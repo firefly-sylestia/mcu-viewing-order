@@ -1,33 +1,40 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
-function tmdbSearchDevRoute() {
+function tmdbDevRoutes() {
+  const routes = {
+    '/api/tmdb/search': () => import('./server/api/tmdb/search.js'),
+    '/api/tmdb/description': () => import('./server/api/tmdb/description.js'),
+  }
+
   return {
-    name: 'tmdb-search-dev-route',
+    name: 'tmdb-dev-routes',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/api/tmdb/search', async (req, res, next) => {
-        try {
-          const { default: handler } = await import('./server/api/tmdb/search.js')
-          const requestUrl = new URL(req.url || '/', 'http://localhost')
-          req.query = Object.fromEntries(requestUrl.searchParams.entries())
-          const response = {
-            setHeader: (name, value) => res.setHeader(name, value),
-            status(statusCode) {
-              res.statusCode = statusCode
-              return this
-            },
-            json(payload) {
-              res.setHeader('Content-Type', 'application/json; charset=utf-8')
-              res.end(JSON.stringify(payload))
-              return this
-            },
+      for (const [path, loadHandler] of Object.entries(routes)) {
+        server.middlewares.use(path, async (req, res, next) => {
+          try {
+            const { default: handler } = await loadHandler()
+            const requestUrl = new URL(req.url || '/', 'http://localhost')
+            req.query = Object.fromEntries(requestUrl.searchParams.entries())
+            const response = {
+              setHeader: (name, value) => res.setHeader(name, value),
+              status(statusCode) {
+                res.statusCode = statusCode
+                return this
+              },
+              json(payload) {
+                res.setHeader('Content-Type', 'application/json; charset=utf-8')
+                res.end(JSON.stringify(payload))
+                return this
+              },
+            }
+            await handler(req, response)
+          } catch (error) {
+            next(error)
           }
-          await handler(req, response)
-        } catch (error) {
-          next(error)
-        }
-      })
+        })
+      }
     },
   }
 }
@@ -36,7 +43,7 @@ function tmdbSearchDevRoute() {
 export default defineConfig(({ mode }) => {
   Object.assign(process.env, loadEnv(mode, process.cwd(), ''))
   return {
-    plugins: [react(), tmdbSearchDevRoute()],
+    plugins: [react(), tmdbDevRoutes()],
     base: './',
     resolve: {
       dedupe: ['react', 'react-dom'],
