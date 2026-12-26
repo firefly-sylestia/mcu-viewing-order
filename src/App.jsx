@@ -1248,7 +1248,46 @@ export default function App() {
   // Fetch OMDb ratings (IMDb, Rotten Tomatoes, Metacritic) for ALL items
   // Items visible on screen are prioritised so the ratings users see populate first.
   const omdbFetchedRef = useRef(new Set());
+  const omdbInFlightRef = useRef(new Map());
+  const fetchOmdbForItem = useCallback(async (item) => {
+    const ck = metadataCacheKey(item) || `omdb:${item.id}`;
+    const cached = getFromCache(ck) || {};
+    if (cached.imdbRating || cached.tomatoRating || cached.metaRating) return cached;
+    if (omdbFetchedRef.current.has(ck)) return cached;
+    if (omdbInFlightRef.current.has(ck)) return omdbInFlightRef.current.get(ck);
+
+    const request = (async () => {
+      try {
+        const omdbParams = new URLSearchParams({ title: item.title, year: String(item.year || '') });
+        if (cached.imdbId) omdbParams.set('imdbId', cached.imdbId);
+        const response = await fetch(apiUrl(`/api/omdb/rating?${omdbParams.toString()}`));
+        // Avoid repeating empty/rate-limited responses during this session.
+        omdbFetchedRef.current.add(ck);
+        if (!response.ok) return cached;
+        const omdb = await response.json();
+        if (!(omdb.rating || omdb.tomatoRating || omdb.metaRating)) return cached;
+        const next = {
+          ...getFromCache(ck),
+          imdbRating: omdb.rating || cached.imdbRating,
+          tomatoRating: omdb.tomatoRating || cached.tomatoRating,
+          metaRating: omdb.metaRating ? String(parseInt(omdb.metaRating)) : (cached.metaRating || ''),
+        };
+        setCache(ck, next);
+        setOmdbVersion(v => v + 1);
+        return next;
+      } catch {
+        return cached;
+      } finally {
+        omdbInFlightRef.current.delete(ck);
+      }
+    })();
+    omdbInFlightRef.current.set(ck, request);
+    return request;
+  }, []);
   useEffect(() => {
+    // A detail view always wins. Its dedicated effect below requests that title
+    // immediately; background catalogue work resumes when the detail view closes.
+    if (selected) return;
     // Build a priority-ordered list: items likely on screen come first so they get
     // their ratings before off-screen items further down the timeline.
     const seen = new Set();
@@ -1291,31 +1330,12 @@ export default function App() {
       // A little more parallelism makes visible ratings populate quickly without
       // flooding the OMDb proxy with one request per title at once.
       const batch = needRatings.slice(idx, idx + 6);
-      await Promise.allSettled(batch.map(async (item) => {
-        const ck = metadataCacheKey(item) || `omdb:${item.id}`;
-        try {
-          // Use cached IMDb ID for more reliable OMDb lookup if available
-          const cached = getFromCache(ck) || {};
-          const omdbParams = new URLSearchParams({ title: item.title, year: String(item.year || '') });
-          if (cached.imdbId) omdbParams.set('imdbId', cached.imdbId);
-          const r = await fetch(apiUrl(`/api/omdb/rating?${omdbParams.toString()}`));
-          // Mark as fetched immediately so rate-limited or empty responses don't cause
-          // infinite retry loops within the same session. The next page load resets
-          // omdbFetchedRef so un-cached items will be retried automatically.
-          omdbFetchedRef.current.add(ck);
-          if (!r.ok) return;
-          const omdb = await r.json();
-          if (omdb.rating || omdb.tomatoRating || omdb.metaRating) {
-            const cur = getFromCache(ck) || {};
-            setCache(ck, { ...cur, imdbRating: omdb.rating || cur.imdbRating, tomatoRating: omdb.tomatoRating || cur.tomatoRating, metaRating: omdb.metaRating ? String(parseInt(omdb.metaRating)) : (cur.metaRating || '') });
-          }
-        } catch {}
-      }));
+      await Promise.allSettled(batch.map(item => fetchOmdbForItem(item)));
       if (!cancelled) fetchOmdbBatch(idx + 6);
     };
     fetchOmdbBatch(0);
     return () => { cancelled = true; };
-  }, [activeItems, section, heroItems]);
+  }, [activeItems, section, heroItems, selected, fetchOmdbForItem]);
   const genres = ['All', ...Array.from(new Set(enrichedItems.flatMap(item => item.genres || []))).sort((a, b) => a.localeCompare(b))];
   const profileItems = useMemo(() => allItems.map(enrichItem), [allItems, enrichItem]);
   const profileWatchingItem = profileItems.find(item => item.userStatus === 'watching');
@@ -1431,7 +1451,16 @@ export default function App() {
     setSelected(null);
     if (parseHash().section === 'detail') window.history.replaceState(null, '', `#${section}`);
   }, [section]);
-  const selectedItem = selected ? (activeItems.find(item => item.id === selected.id) || { ...selected, userStatus: actions[mediaKey(selected)]?.status || selected.userStatus || 'unwatched', bookmarked: actions[mediaKey(selected)]?.bookmarked ?? selected.bookmarked ?? false }) : null;
+  const selectedItem = selected ? (activeItems.find(item => item.id === selected.id) || enrichItem(selected)) : null;
+  useEffect(() => {
+    if (!selectedItem) return;
+    const ck = metadataCacheKey(selectedItem) || `omdb:${selectedItem.id}`;
+    const cached = getFromCache(ck) || {};
+    if (cached.imdbRating || cached.tomatoRating || cached.metaRating) return;
+    // The detail view is the highest-priority rating request; cached values render
+    // immediately through enrichItem while this request fills any missing ratings.
+    fetchOmdbForItem(selectedItem);
+  }, [selectedItem?.id, selectedItem?.tmdbId, selectedItem?.year, selectedItem?.title, fetchOmdbForItem]);
   const journeyItems = useMemo(() => {
     const merged = new Map();
     allItems.map(enrichItem).forEach(item => merged.set(mediaKey(item), item));
