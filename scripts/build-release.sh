@@ -19,7 +19,7 @@ required_env_vars=(
 for var_name in "${required_env_vars[@]}"; do
   if [ -z "${!var_name:-}" ]; then
     echo "❌ Missing required environment variable: $var_name"
-    echo "Set all required values before running build-release.sh"
+    echo "Set all required values before running scripts/build-release.sh"
     exit 1
   fi
 done

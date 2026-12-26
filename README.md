@@ -80,6 +80,26 @@ so refreshing the page keeps your watch state on the same device/browser.
 
 ---
 
+## Repository layout
+
+- `src/` — web application source
+- `android/` — Android application
+- `public/` — web assets served by Vite
+- `scripts/` — build, release, data export, and maintenance scripts
+- `docs/` — screenshots, migration notes, and project guides
+- `assets/` — source branding and reference images
+
+Project guides:
+- [Adding MCU titles](docs/guides/adding-titles.md)
+- [Keystore and release signing](docs/guides/keystore-setup.md)
+- [OpenVidu setup](docs/guides/openvidu-setup.md)
+- [Product recommendations](docs/guides/product-recommendations.md)
+- [Supabase setup](docs/guides/supabase-setup.md)
+- [Title ID list](docs/guides/title-id-list.md)
+- [UI improvements roadmap](docs/guides/ui-improvements-roadmap.md)
+
+---
+
 ## Development
 
 ```bash

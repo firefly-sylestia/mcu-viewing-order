@@ -15,8 +15,9 @@ const iconSizes = [
   { name: 'xxxhdpi', size: 192, dir: 'mipmap-xxxhdpi' },
 ];
 
-const sourceIcon = path.join(__dirname, 'mcu-icon-final.jpg');
-const resDir = path.join(__dirname, 'android/app/src/main/res');
+const repoRoot = path.resolve(__dirname, '..');
+const sourceIcon = path.join(repoRoot, 'assets/branding/mcu-app-icon.png');
+const resDir = path.join(repoRoot, 'android/app/src/main/res');
 
 // Also update drawable directory with high-res version
 const appIconPath = path.join(resDir, 'drawable', 'app_icon.png');

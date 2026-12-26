@@ -1,7 +1,9 @@
 
 #!/bin/bash
 
-FILE=android/app/build.gradle
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+FILE="$REPO_ROOT/android/app/build.gradle"
 
 # increment versionCode
 CODE=$(grep versionCode $FILE | awk '{print $2}')
@@ -18,4 +20,3 @@ sed -i "s/versionCode $CODE/versionCode $NEW_CODE/" $FILE
 sed -i "s/versionName \"$NAME\"/versionName \"$NEW_NAME\"/" $FILE
 
 echo "Updated to versionCode=$NEW_CODE, versionName=$NEW_NAME"
-chmod +x bump-version.sh
