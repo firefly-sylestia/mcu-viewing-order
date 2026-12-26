@@ -104,7 +104,7 @@ export default async function handler(req, res) {
     }
 
     if (!best) {
-      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Cache-Control', 'public, s-maxage=43200, stale-while-revalidate=604800');
       return res.status(404).json({ error: 'No matching title found in configured metadata providers', providers: openMetadata.sources });
     }
 
@@ -172,7 +172,7 @@ export default async function handler(req, res) {
         wikimediaCommons: Boolean(commons),
       },
     };
-    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=21600');
+    res.setHeader('Cache-Control', 'public, s-maxage=43200, stale-while-revalidate=604800');
     return res.status(200).json(payload);
   } catch (error) {
     console.error('[metadata] description error:', error);

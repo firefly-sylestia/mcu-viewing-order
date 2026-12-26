@@ -5,9 +5,6 @@ function tmdbDevRoutes() {
   const routes = {
     '/api/tmdb/search': () => import('./server/api/tmdb/search.js'),
     '/api/tmdb/description': () => import('./server/api/tmdb/description.js'),
-    '/api/tmdb/episodes': () => import('./server/api/tmdb/episodes.js'),
-    '/api/tmdb/seasons': () => import('./server/api/tmdb/seasons.js'),
-    '/api/tmdb/character-journey': () => import('./server/api/tmdb/character-journey.js'),
   }
 
   return {

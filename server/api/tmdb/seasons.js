@@ -53,9 +53,7 @@ export default async function handler(req, res) {
       try { seasons = await fromTmdbSearch(title, token); } catch {}
     }
     if (!seasons.length && title) seasons = await fromTvMaze(title);
-    // Empty lookups are not cached, so a temporary provider failure cannot
-    // make every later visit appear to have no seasons.
-    res.setHeader('Cache-Control', seasons.length ? 'public, s-maxage=21600, stale-while-revalidate=86400' : 'no-store');
-    return res.status(200).json({ success: true, tmdbId: tmdbId || null, title: title || null, source: seasons[0]?.source || null, seasons });
+    res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
+    return res.status(200).json({ tmdbId: tmdbId || null, title: title || null, source: seasons[0]?.source || null, seasons });
   } catch { return res.status(500).json({ error: 'Failed to fetch available seasons.', seasons: [] }); }
 }

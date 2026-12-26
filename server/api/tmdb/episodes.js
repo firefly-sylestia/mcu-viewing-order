@@ -73,9 +73,7 @@ export default async function handler(req, res) {
     if (!episodes.length && title) {
       try { episodes = await fromTvMaze(title, season); if (episodes.length) source = 'tvmaze'; } catch {}
     }
-    // Never let an empty/failed lookup poison the CDN cache. Successful season
-    // data is stable and can be reused safely for a while.
-    res.setHeader('Cache-Control', episodes.length ? 'public, s-maxage=21600, stale-while-revalidate=86400' : 'no-store');
-    return res.status(200).json({ success: true, tmdbId: tmdbId || null, title: title || null, season: Number(season), source: source || null, episodes });
+    res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
+    return res.status(200).json({ tmdbId: tmdbId || null, title: title || null, season: Number(season), source: source || null, episodes });
   } catch { return res.status(500).json({ error: 'Failed to fetch season episodes.', episodes: [] }); }
 }
