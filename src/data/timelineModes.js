@@ -360,18 +360,9 @@ function resolveGuidanceTitles(prereq) {
 export function getTitleGuidance(item) {
   if (!item) return null;
   const specific = SPOILER_GUIDANCE[item.title];
-  if (specific) {
-    const watchTitles = specific.watchTitles || (specific.watchAfter ? [specific.watchAfter] : []);
-    return { ...specific, watchTitles };
-  }
-  const watchTitles = resolveGuidanceTitles(item.prereq);
-  if (!watchTitles.length) return null;
-  return {
-    label: 'Watch before this',
-    note: `For the intended story context, watch ${watchTitles.join(', ')} first.`,
-    watchTitles,
-    watchAfter: watchTitles.join(', '),
-  };
+  if (!specific) return null;
+  const watchTitles = specific.watchTitles || (specific.watchAfter ? [specific.watchAfter] : []);
+  return watchTitles.length ? { ...specific, label: 'Watch before this', watchTitles } : null;
 }
 export const MULTIVERSE_BRANCH_TAGS = { main: ['MCU Sacred Timeline'], whatif: ['What If Branch'], legacy: ['Legacy Universe Branch'] };
 
