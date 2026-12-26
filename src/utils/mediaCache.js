@@ -19,6 +19,10 @@ export const cacheKey = (id) => {
  */
 const isCacheValid = (cached) => {
   if (!cached || !cached.timestamp) return false;
+  // Successful ratings are treated as permanent: OMDb data changes infrequently,
+  // and retaining it avoids repeat API calls across sessions and devices.
+  const data = cached.data || {};
+  if (data.imdbRating || data.tomatoRating || data.metaRating) return true;
   const age = Date.now() - cached.timestamp;
   return age < EXPIRY_MS;
 };
