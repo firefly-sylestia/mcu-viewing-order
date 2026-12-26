@@ -2609,13 +2609,12 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
   const prerequisiteEntries = useMemo(() => {
     if (!guidance) return [];
     const source = Array.isArray(connectedItems) && connectedItems.length ? connectedItems : activeItems;
-    const titles = guidance.watchTitles || (guidance.watchAfter ? [guidance.watchAfter] : []);
+    const titles = guidance.watchTitles || [];
     return titles.map(title => {
       const key = String(title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       return source?.find(entry => entry?.id !== item.id && String(entry?.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() === key) || null;
-    });
+    }).filter(entry => entry && entry.userStatus !== 'watched');
   }, [guidance, connectedItems, activeItems, item.id]);
-  const prereqWatched = prerequisiteEntries.length > 0 && prerequisiteEntries.every(entry => entry?.userStatus === 'watched');
   const showTrailer = () => {
     const match = getTrailerByTitle(item.title);
     const id = match?.primary?.youtubeId || match?.youtubeId;
@@ -2860,12 +2859,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
           )}
           <div className="detail-kicker"><span>{item.external ? universeLabel : universeFullName(item.universe)}</span><span>{item.external ? (item.source==='anilist'?'ANILIST':'TMDB') : `#${String(item.order || item.id).padStart(2, '0')}`}</span></div>
           <h1 id="detail-title">{item.title} {!item.external&&<span className="phase-badge">Phase {item.phase || '—'}</span>}</h1>
-          {guidance && (prereqWatched
-            ? <details className="detail-spoiler-warning is-caught-up">
-                <summary><Check size={16} /><span>{guidance.label} · ready</span><ChevronDown size={14} className="spoiler-chevron" /></summary>
-                <p>{guidance.note}</p>
-              </details>
-            : <div className="detail-spoiler-warning"><ShieldAlert size={18} /><div><strong>{guidance.label}</strong><p>Watch first: {(guidance.watchTitles || [guidance.watchAfter]).filter(Boolean).join(' · ')}</p></div></div>)}
+          {prerequisiteEntries.length > 0 && <div className="detail-spoiler-warning"><ShieldAlert size={18} /><div><strong>Watch before this</strong><p>Watch first: {prerequisiteEntries.map(entry => entry.title).join(' · ')}</p></div></div>}
           <div className="detail-chips"><RatingChips item={item} />{(item.genres || []).slice(0,3).map(g => <span key={g}>{g}</span>)}</div>
           {item.userStatus==='watched'?<p className="detail-description">{externalDetails?.overview || item.desc || `Discover ${item.title} and its release details.`}</p>:<div className="detail-spoiler-locked"><ShieldAlert size={19}/><div><strong>Story details are protected</strong><p>Mark this title as watched to reveal its synopsis and characters.</p></div><button onClick={()=>setStatus(item,'watched')}>I’ve watched it</button></div>}
           <section className="external-cast-section detail-characters-section"><div className="external-cast-heading"><div><span className="detail-section-eyebrow">THE FACES OF THIS STORY</span><h2>Characters & cast</h2>{externalDetails?.castSource==='tvmaze'&&<small>TV data: <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVmaze</a></small>}</div>{externalDetailsLoading&&<small>Loading…</small>}</div>{item.userStatus==='watched'?(externalDetails?.cast?.length?<div className="external-cast-grid">{externalDetails.cast.slice(0,24).map(person=><div className="external-cast-person" key={`${person.id}-${person.character}`}><div className="external-cast-photo">{person.profile&&<img src={person.profile} alt="" loading="lazy"/>}</div><span><strong>{person.character||'Character'}</strong><small>{person.name}</small></span></div>)}</div>:!externalDetailsLoading&&<p className="external-cast-empty">Character information is not available for this title yet.</p>):<div className="detail-cast-locked"><ShieldAlert size={18}/><span>Character appearances are hidden until you mark this title as watched.</span></div>}</section>
