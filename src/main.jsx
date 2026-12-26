@@ -88,7 +88,12 @@ themeColorObserver.observe(document.documentElement, { attributes: true, attribu
 // where env(safe-area-inset-top) comes back as zero.
 const nativePlatform = window.Capacitor?.isNativePlatform?.() || window.Capacitor?.platform === 'android' || window.Capacitor?.platform === 'ios';
 if (nativePlatform) document.documentElement.classList.add('is-native');
-if (!nativePlatform && 'serviceWorker' in navigator && window.isSecureContext) {
+if (import.meta.env.DEV && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(registrations => {
+    registrations.forEach(registration => registration.unregister());
+  }).catch(() => {});
+}
+if (!nativePlatform && import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(registration => registration.update()).catch(error => {
       console.warn('Offline cache registration failed:', error);

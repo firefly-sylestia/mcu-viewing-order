@@ -124,7 +124,7 @@ export KEY_PASSWORD="your_key_password"
 Then run:
 
 ```bash
-./build-release.sh
+./scripts/build-release.sh
 ```
 
 ### What this script does

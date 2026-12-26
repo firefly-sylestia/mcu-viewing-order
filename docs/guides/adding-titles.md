@@ -3,7 +3,7 @@
 1. Open `src/data/mcuData.js`.
 2. Add a new object in `ESSENTIAL_LIST` or `ADDITIONAL_LIST` (or keep in `UPCOMING_PLACEHOLDERS` as hidden).
 3. Set:
-   - `id`: next free integer (check `TITLE_ID_LIST.md`).
+   - `id`: next free integer (check [`title-id-list.md`](title-id-list.md)).
    - `order`: normally same as `id` unless custom ordering needed.
    - `phase`: editable (1-6).
    - `title`, `year`, `type`, `desc`.
