@@ -2582,9 +2582,10 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     const cachedDetail = getFromCache(detailKey);
     const legacyCacheKey = metadataCacheKey({ tmdbId: item.tmdbId, season: item.season });
     const legacyCached = legacyCacheKey ? getFromCache(legacyCacheKey) : null;
+    const usableCachedCast = Array.isArray(cachedDetail?.cast) && cachedDetail.cast.some(person => person.character);
     setExternalDetails(cachedDetail || (legacyCached ? { ...legacyCached, cast: legacyCached.cast || [] } : null));
-    setExternalDetailsLoading(!cachedDetail);
-    if (cachedDetail?.cast?.some(person => person.character)) {
+    setExternalDetailsLoading(!usableCachedCast);
+    if (usableCachedCast) {
       setExternalDetailsLoading(false);
       return undefined;
     }
@@ -2596,7 +2597,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     if (item.tmdbId) params.set('tmdbId', String(item.tmdbId));
     params.set('title', item.title || '');
     if (item.year) params.set('year', String(item.year).slice(0, 4));
-    fetch(apiUrl(`/api/tmdb/description?${params.toString()}`), { cache: 'force-cache' })
+    fetch(apiUrl(`/api/tmdb/description?${params.toString()}`), { cache: 'no-store' })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (cancelled || !data?.success) return;
@@ -2617,19 +2618,26 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
       return undefined;
     }
     let cancelled = false;
-    setEpisodesLoading(true);
-    const season = item.season || 1;
-    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(item.tmdbId || '')}&title=${encodeURIComponent(item.title || '')}&season=${season}`), { cache: 'force-cache' })
+    const season = Number(item.season || 1);
+    const seriesKey = item.tmdbId || String(item.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const episodeCacheKey = `series-episodes:v1:${seriesKey}:${season}`;
+    const cachedEpisodes = getFromCache(episodeCacheKey);
+    const cachedList = Array.isArray(cachedEpisodes) ? cachedEpisodes : [];
+    const filterRange = rows => (rows || []).filter(episode =>
+      (!item.epStart || Number(episode.episode) >= item.epStart) &&
+      (!item.epEnd || Number(episode.episode) <= item.epEnd)
+    );
+    setDetailEpisodes(filterRange(cachedList));
+    setEpisodesLoading(!cachedList.length);
+    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(item.tmdbId || '')}&title=${encodeURIComponent(item.title || '')}&season=${season}`), { cache: 'no-store' })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (cancelled) return;
-        const available = (data?.episodes || []).filter(episode =>
-          (!item.epStart || episode.episode >= item.epStart) &&
-          (!item.epEnd || episode.episode <= item.epEnd)
-        );
-        setDetailEpisodes(available);
+        const rows = Array.isArray(data?.episodes) ? data.episodes : [];
+        if (rows.length) setCache(episodeCacheKey, rows);
+        if (rows.length || !cachedList.length) setDetailEpisodes(filterRange(rows));
       })
-      .catch(() => { if (!cancelled) setDetailEpisodes([]); })
+      .catch(() => { if (!cancelled && !cachedList.length) setDetailEpisodes([]); })
       .finally(() => { if (!cancelled) setEpisodesLoading(false); });
     return () => { cancelled = true; };
   }, [item.id, item.tmdbId, item.type, item.season, item.epStart, item.epEnd]);
@@ -3500,37 +3508,55 @@ const saveServerPref = (tmdbId, server) => {
   useEffect(() => {
     if (!isSeries) { setAvailableSeasons([]); setEpisodes([]); return; }
     let cancelled = false;
-    setSeasonsLoading(true);
-    fetch(apiUrl(`/api/tmdb/seasons?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}`), { cache: 'force-cache' })
-      .then(r => r.ok ? r.json() : null)
-      .then(data => { if (!cancelled) setAvailableSeasons(Array.isArray(data?.seasons) ? data.seasons : []); })
-      .catch(() => { if (!cancelled) setAvailableSeasons([]); })
-      .finally(() => { if (!cancelled) setSeasonsLoading(false); });
-    return () => { cancelled = true; };
-  }, [seriesTmdbId, isSeries]);
-
-  useEffect(() => {
-    if (!isSeries) { setEpisodes([]); return; }
-    setEpisodeLoading(true);
-    let cancelled = false;
-    const season = selectedSeason;
-    setEpisodes([]);
-    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}&season=${season}`), { cache: 'force-cache' })
+    const seriesKey = seriesTmdbId || String(currentItem.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const seasonsCacheKey = `series-seasons:v1:${seriesKey}`;
+    const cachedSeasons = getFromCache(seasonsCacheKey);
+    const cachedList = Array.isArray(cachedSeasons) ? cachedSeasons : [];
+    setAvailableSeasons(cachedList);
+    setSeasonsLoading(!cachedList.length);
+    fetch(apiUrl(`/api/tmdb/seasons?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}`), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (cancelled) return;
-        const isOriginalRoadmapSeason = season === Number(currentItem.season || 1);
-        const filtered = (data?.episodes || []).filter(ep =>
-          !(isOriginalRoadmapSeason && currentItem.epStart) ||
-          (ep.episode >= (currentItem.epStart || 1) && ep.episode <= (currentItem.epEnd || 999))
-        );
-        setEpisodes(filtered);
-        if (filtered.length) setSelectedEpisode(prev => filtered.find(e => e.episode === prev) ? prev : filtered[0].episode);
-        setEpisodeLoading(false);
+        const rows = Array.isArray(data?.seasons) ? data.seasons : [];
+        if (rows.length) setCache(seasonsCacheKey, rows);
+        if (rows.length || !cachedList.length) setAvailableSeasons(rows);
       })
-      .catch(() => { if (!cancelled) setEpisodeLoading(false); });
+      .catch(() => { if (!cancelled && !cachedList.length) setAvailableSeasons([]); })
+      .finally(() => { if (!cancelled) setSeasonsLoading(false); });
     return () => { cancelled = true; };
-  }, [seriesTmdbId, selectedSeason, currentItem.season, currentItem.epStart, currentItem.epEnd, isSeries]);
+  }, [seriesTmdbId, isSeries, currentItem.title]);
+
+  useEffect(() => {
+    if (!isSeries) { setEpisodes([]); return; }
+    let cancelled = false;
+    const season = Number(selectedSeason);
+    const seriesKey = seriesTmdbId || String(currentItem.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const episodeCacheKey = `series-episodes:v1:${seriesKey}:${season}`;
+    const cachedEpisodes = getFromCache(episodeCacheKey);
+    const cachedList = Array.isArray(cachedEpisodes) ? cachedEpisodes : [];
+    setEpisodes(cachedList);
+    setEpisodeLoading(!cachedList.length);
+    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}&season=${season}`), { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (cancelled) return;
+        const rows = Array.isArray(data?.episodes) ? data.episodes : [];
+        if (rows.length) setCache(episodeCacheKey, rows);
+        if (rows.length || !cachedList.length) {
+          const isOriginalRoadmapSeason = season === Number(currentItem.season || 1);
+          const filtered = rows.filter(ep =>
+            !(isOriginalRoadmapSeason && currentItem.epStart) ||
+            (ep.episode >= (currentItem.epStart || 1) && ep.episode <= (currentItem.epEnd || 999))
+          );
+          setEpisodes(filtered);
+          if (filtered.length) setSelectedEpisode(prev => filtered.find(e => e.episode === prev) ? prev : filtered[0].episode);
+        }
+      })
+      .catch(() => { if (!cancelled && !cachedList.length) setEpisodes([]); })
+      .finally(() => { if (!cancelled) setEpisodeLoading(false); });
+    return () => { cancelled = true; };
+  }, [seriesTmdbId, selectedSeason, currentItem.title, currentItem.season, currentItem.epStart, currentItem.epEnd, isSeries]);
 
   const initProgressRef = useRef(Math.floor((currentItem.watchedDuration || 0) / 1000));
   const playerUrl = useMemo(() => buildPlayerUrl({
