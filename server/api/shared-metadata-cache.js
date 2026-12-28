@@ -33,7 +33,7 @@ async function readSharedCache(config, cacheKey) {
 
 async function writeSharedCache(config, cacheKey, payload, ttlSeconds) {
   const serialized = JSON.stringify(payload);
-  if (Buffer.byteLength(serialized, 'utf8') > MAX_PAYLOAD_BYTES) return;
+  if (Buffer.byteLength(serialized, 'utf8') > MAX_PAYLOAD_BYTES) return { stored: false, reason: 'PAYLOAD_TOO_LARGE' };
   const response = await fetch(`${config.url}/rest/v1/${TABLE}?on_conflict=cache_key`, {
     method: 'POST',
     headers: {
@@ -51,6 +51,7 @@ async function writeSharedCache(config, cacheKey, payload, ttlSeconds) {
     signal: AbortSignal.timeout(2500),
   });
   if (!response.ok) throw new Error('Metadata cache write failed');
+  return { stored: true };
 }
 
 function sendJson(res, statusCode, payload) {
@@ -111,8 +112,11 @@ export async function withSharedMetadataCache(req, res, namespace, config, handl
 
   if (supabase && cacheable) {
     try {
-      await writeSharedCache(supabase, cacheKey, payload, ttlSeconds);
-      responseHeaders['X-Metadata-Cache-Store'] = 'STORED';
+      const writeResult = await writeSharedCache(supabase, cacheKey, payload, ttlSeconds);
+      responseHeaders['X-Metadata-Cache-Store'] = writeResult?.stored ? 'STORED' : 'SKIPPED';
+      if (!writeResult?.stored && writeResult?.reason === 'PAYLOAD_TOO_LARGE') {
+        console.warn('[shared-metadata-cache] Supabase write skipped: payload exceeds MAX_PAYLOAD_BYTES');
+      }
     } catch (error) {
       // Keep provider responses available, but make persistence failures visible
       // in Vercel function logs and response headers instead of silently hiding them.
