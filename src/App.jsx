@@ -2874,9 +2874,12 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
   }, [isTrailerExpanded]);
 
   const itemRoadmap = useMemo(() => getRoadmap(item, activeItems), [activeItems, item]);
+  // DetailView is rendered in a portal and has no access to App's universe state.
+  // Derive the styling scope from the selected item, with a safe fallback.
+  const detailUniverse = item.universe || 'marvel';
 
   return <div className="detail-overlay is-fullscreen-detail" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <article role="dialog" aria-modal="true" aria-labelledby="detail-title" style={{ '--accent': item.accent }} data-universe={item.universe || universe} className={`detail-modal is-fullscreen-detail-modal universe-${item.universe || universe}`}>
+    <article role="dialog" aria-modal="true" aria-labelledby="detail-title" style={{ '--accent': item.accent }} data-universe={detailUniverse} className={`detail-modal is-fullscreen-detail-modal universe-${detailUniverse}`}>
       {item.poster && <div className="detail-bg" aria-hidden="true"><img className="detail-backdrop" src={item.poster} alt="" width="300" height="450" decoding="async" /><div className="detail-backdrop-shade" /></div>}
       <div className="detail-modal-scroll" ref={modalRef}>
       <div className="detail-close-dock">
