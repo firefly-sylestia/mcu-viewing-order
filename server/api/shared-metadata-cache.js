@@ -72,7 +72,8 @@ export async function withSharedMetadataCache(req, res, namespace, config, handl
   const edgeTtl = Math.min(ttlSeconds, 21_600);
   const responseHeaders = {
     'Cache-Control': `public, s-maxage=${edgeTtl}, stale-while-revalidate=86400`,
-    'X-Metadata-Cache': 'BYPASS',
+    'X-Metadata-Cache': supabase ? 'MISS' : 'DISABLED',
+    'X-Metadata-Cache-Store': supabase ? 'PENDING' : 'MISSING_SERVER_CREDENTIALS',
   };
 
   if (supabase) {
@@ -110,10 +111,17 @@ export async function withSharedMetadataCache(req, res, namespace, config, handl
   if (supabase && cacheable) {
     try {
       await writeSharedCache(supabase, cacheKey, payload, ttlSeconds);
-    } catch {
-      // A failed cache write must not turn a successful metadata response into an error.
+      responseHeaders['X-Metadata-Cache-Store'] = 'STORED';
+    } catch (error) {
+      // Keep provider responses available, but make persistence failures visible
+      // in Vercel function logs and response headers instead of silently hiding them.
+      responseHeaders['X-Metadata-Cache-Store'] = 'FAILED';
+      console.error('[shared-metadata-cache] Supabase write failed:', error?.message || error);
     }
+  } else if (supabase) {
+    responseHeaders['X-Metadata-Cache-Store'] = cacheable ? 'SKIPPED' : 'NOT_CACHEABLE';
   }
 
+  for (const [name, value] of Object.entries(responseHeaders)) res.setHeader(name, value);
   return sendJson(res, captured.statusCode, payload ?? {});
 }
