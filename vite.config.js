@@ -1,5 +1,15 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { withSharedMetadataCache } from './server/api/shared-metadata-cache.js'
+
+const metadataCache = {
+  '/api/omdb/rating': { fields: ['imdbId', 'title', 'year'], ttlSeconds: 86400 },
+  '/api/tmdb/description': { fields: ['tmdbId', 'imdbId', 'title', 'year', 'mediaType'], ttlSeconds: 2592000 },
+  '/api/tmdb/episodes': { fields: ['tmdbId', 'title', 'season'], ttlSeconds: 2592000 },
+  '/api/tmdb/seasons': { fields: ['tmdbId', 'title'], ttlSeconds: 2592000 },
+  '/api/tmdb/character-journey': { fields: ['personId', 'query'], ttlSeconds: 2592000 },
+  '/api/tmdb/poster': { fields: ['tmdbId', 'title', 'year', 'mediaType'], ttlSeconds: 2592000 },
+}
 
 function tmdbDevRoutes() {
   const routes = {
@@ -7,6 +17,9 @@ function tmdbDevRoutes() {
     '/api/tmdb/description': () => import('./server/api/tmdb/description.js'),
     '/api/tmdb/episodes': () => import('./server/api/tmdb/episodes.js'),
     '/api/tmdb/seasons': () => import('./server/api/tmdb/seasons.js'),
+    '/api/tmdb/character-journey': () => import('./server/api/tmdb/character-journey.js'),
+    '/api/tmdb/poster': () => import('./server/api/tmdb/poster.js'),
+    '/api/omdb/rating': () => import('./server/api/omdb/rating.js'),
   }
 
   return {
@@ -31,7 +44,9 @@ function tmdbDevRoutes() {
                 return this
               },
             }
-            await handler(req, response)
+            const cacheConfig = metadataCache[path]
+            if (cacheConfig) await withSharedMetadataCache(req, response, path.slice('/api/'.length), cacheConfig, handler)
+            else await handler(req, response)
           } catch (error) {
             next(error)
           }

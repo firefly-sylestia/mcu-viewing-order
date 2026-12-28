@@ -12,6 +12,16 @@ import tmdbSeasons from '../server/api/tmdb/seasons.js';
 import tmdbUpcoming from '../server/api/tmdb/upcoming.js';
 import torrentSearch from '../server/api/torrent/search.js';
 import watchRoomShare from '../server/api/watch-room-share.js';
+import { withSharedMetadataCache } from '../server/api/shared-metadata-cache.js';
+
+const metadataCache = {
+  'omdb/rating': { fields: ['imdbId', 'title', 'year'], ttlSeconds: 86400 },
+  'tmdb/description': { fields: ['tmdbId', 'imdbId', 'title', 'year', 'mediaType'], ttlSeconds: 2592000 },
+  'tmdb/episodes': { fields: ['tmdbId', 'title', 'season'], ttlSeconds: 2592000 },
+  'tmdb/seasons': { fields: ['tmdbId', 'title'], ttlSeconds: 2592000 },
+  'tmdb/character-journey': { fields: ['personId', 'query'], ttlSeconds: 2592000 },
+  'tmdb/poster': { fields: ['tmdbId', 'title', 'year', 'mediaType'], ttlSeconds: 2592000 },
+};
 
 const routes = {
   'kinocheck/trailer': kinocheckTrailer,
@@ -46,5 +56,7 @@ export default async function handler(req, res) {
   const route = routes[queryRoute] ? queryRoute : pathRoute;
   const endpoint = routes[route];
   if (!endpoint) return res.status(404).json({ success: false, error: 'API endpoint not found' });
+  const cacheConfig = metadataCache[route];
+  if (cacheConfig) return withSharedMetadataCache(req, res, route, cacheConfig, endpoint);
   return endpoint(req, res);
 }

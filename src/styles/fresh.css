@@ -20152,3 +20152,23 @@
     padding: 9px;
   }
 }
+
+
+/* Character portraits: keep the full vertical profile visible instead of
+   cropping faces to the old landscape-ish card box. */
+.detail-characters-section .external-cast-photo {
+  height: auto;
+  aspect-ratio: 2 / 3;
+  min-height: 0;
+  background: color-mix(in srgb,var(--fx-surface-3) 82%,transparent);
+}
+.detail-characters-section .external-cast-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+}
+@media(max-width:700px) {
+  .detail-characters-section .external-cast-photo { height: auto; aspect-ratio: 2 / 3; }
+}

@@ -3,7 +3,7 @@ import { tmdbImageUrl } from './auth.js';
 
 
 const headersFor = token => ({ Authorization: `Bearer ${token}`, accept: 'application/json' });
-const cleanTitle = value => String(value || '').replace(/\\s+S\\d+(?:\\s+Eps?\\s+\\d+(?:[–-]\\d+)?)?.*$/i, '').replace(/\\s+Season\\s+\\d+.*$/i, '').trim();
+const cleanTitle = value => String(value || '').replace(/\s+S\d+(?:\s+Eps?\s+\d+(?:[–-]\d+)?)?.*$/i, '').replace(/\s+Season\s+\d+.*$/i, '').trim();
 const norm = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 async function tmdbJson(url, headers, apiKey = '') {
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
   try {
     let best = null;
     if (credential) {
-      if (tmdbId && /^\\d+$/.test(tmdbId)) {
+      if (tmdbId && /^\d+$/.test(tmdbId)) {
         best = await requestTmdb(`https://api.themoviedb.org/3/${requestedMediaType}/${tmdbId}?language=en-US&append_to_response=credits,external_ids`);
         if (best) best = { ...best, media_type: requestedMediaType };
       }
@@ -104,7 +104,7 @@ export default async function handler(req, res) {
     }
 
     if (!best) {
-      res.setHeader('Cache-Control', 'public, s-maxage=43200, stale-while-revalidate=604800');
+      res.setHeader('Cache-Control', 'no-store');
       return res.status(404).json({ error: 'No matching title found in configured metadata providers', providers: openMetadata.sources });
     }
 
@@ -117,7 +117,7 @@ export default async function handler(req, res) {
       id: person.id,
       name: person.name,
       character: person.character || '',
-      profile: await tmdbImageUrl(person.profile_path, 'w185', 'profile'),
+      profile: await tmdbImageUrl(person.profile_path, 'w342', 'profile'),
       source: 'tmdb',
     })));
     if (!cast.length && tvmaze?.cast?.length) cast = tvmaze.cast;
@@ -172,7 +172,7 @@ export default async function handler(req, res) {
         wikimediaCommons: Boolean(commons),
       },
     };
-    res.setHeader('Cache-Control', 'public, s-maxage=43200, stale-while-revalidate=604800');
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json(payload);
   } catch (error) {
     console.error('[metadata] description error:', error);
