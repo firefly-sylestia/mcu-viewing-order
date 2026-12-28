@@ -30,7 +30,13 @@ import './styles/dark-header-fix.css';
 const STORAGE_KEY = 'cinematic-viewing-ui-state-v2';
 const VALID_HASHES = ['home', 'list', 'analytics', 'watch', 'journey', 'watch-together', 'online-streaming', 'upcoming', 'profile', 'detail'];
 const parseHash = () => {
-  const raw = window.location.hash.replace('#', '');
+  const raw = window.location.hash.replace(/^#/, '');
+  // Keep detail hashes CSS-selector-safe: the v0 preview runtime observes the
+  // fragment as a selector, and an unescaped slash makes #detail/slug invalid.
+  if (raw.startsWith('detail--')) {
+    return { section: 'detail', slug: raw.slice('detail--'.length).split('?')[0] || null };
+  }
+  // Continue accepting legacy deep links already shared with #detail/slug.
   const slash = raw.indexOf('/');
   const section = slash > -1 ? raw.slice(0, slash) : raw;
   const cleanSection = section.split('?')[0];
@@ -1435,7 +1441,7 @@ export default function App() {
   const selectItem = useCallback((item) => {
     if (item) {
       setSelected(item);
-      const nextHash = `#detail/${slugifyPosterName(item.title)}`;
+      const nextHash = `#detail--${slugifyPosterName(item.title)}`;
       if (window.location.hash !== nextHash) {
         window.history.pushState({ detail: true, detailItem: item, returnHash: window.location.hash || `#${section}` }, '', nextHash);
       } else {
