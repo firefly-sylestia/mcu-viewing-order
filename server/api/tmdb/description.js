@@ -172,7 +172,7 @@ export default async function handler(req, res) {
         wikimediaCommons: Boolean(commons),
       },
     };
-    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=21600');
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json(payload);
   } catch (error) {
     console.error('[metadata] description error:', error);
