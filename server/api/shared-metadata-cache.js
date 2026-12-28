@@ -81,6 +81,7 @@ export async function withSharedMetadataCache(req, res, namespace, config, handl
       const cached = await readSharedCache(supabase, cacheKey);
       if (cached) {
         responseHeaders['X-Metadata-Cache'] = 'HIT';
+        responseHeaders['X-Metadata-Cache-Store'] = 'READ';
         for (const [name, value] of Object.entries(responseHeaders)) res.setHeader(name, value);
         return sendJson(res, 200, cached);
       }
