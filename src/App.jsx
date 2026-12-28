@@ -897,8 +897,7 @@ export default function App() {
   const profileSettingsSearch = section === 'profile' && profileTab === 'settings';
   const activeItems = useMemo(() => {
     const activeQuery = section === 'list' ? query : '';
-    const normalizedQuery = activeQuery.trim().toLowerCase();
-    const genreLower = genre.toLowerCase();
+    const normalizedQuery = activeQuery.trim().toLowerCase();    const genreLower = genre.toLowerCase();
     const effectiveRating = (item) => Number(item.rating) || Number(item.imdbRating) || 0;
     const sourceItems = sortBy === 'doomsday-countdown' || sortBy === 'secret-wars-prep' ? allEnrichedItems : enrichedItems;
     const sorted = sourceItems.filter(item => {
@@ -1797,8 +1796,7 @@ export default function App() {
           </section>
         )}
         {externalSearchLoading && (
-          <p className="empty-state">Searching TMDB…</p>
-        )}
+          <p className="empty-state">Searching TMDB…</p>        )}
         <section className="home-watch-party-cta">
           <div className="home-watch-party-copy"><span>MAKE IT A GROUP NIGHT</span><h2>Good stories are better together.</h2><p>Host a Watch Party, invite your friends and keep everyone watching in sync.</p></div>
           <button type="button" onClick={() => { try { sessionStorage.setItem('mcu-watch-together-return', '#home'); } catch {} navigateSection('watch-together'); }}><Users size={17}/><span>Try Watch Party</span><ChevronRight size={16}/></button>
@@ -2567,6 +2565,8 @@ function AnalyticsPanel({ stats, large = false, children, onOpenJourney }) {
 }
 
 function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, onOpenItem, activeItems, connectedItems }) {
+  // Keep the selected title's universe in local scope; this portal is outside App's state tree.
+  const universe = item?.universe || 'marvel';
   const universeLabel = item.external
     ? ({ anime: 'Anime', hollywood: 'Hollywood', marvel: 'Marvel', dc: 'DC', sony: 'Sony', xmen: 'X-Men' }[item.category] || 'Upcoming release')
     : universeFullName(item.universe);
@@ -2697,8 +2697,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
               image.onload = () => resolve(image);
               image.onerror = () => resolve(null);
               image.src = posterUrl;
-            });
-          }
+            });          }
         } catch { /* Cross-origin artwork is optional; the card still renders. */ }
       }
 
@@ -3597,8 +3596,7 @@ const saveServerPref = (tmdbId, server) => {
     : (() => {
         // Smart suggestions: items after current in timeline order first, then upcoming
         const after = activeItems.filter(i => i.order > currentItem.order && i.id !== currentItem.id && i.userStatus !== 'watched' && i.userStatus !== 'dropped');
-        const upcoming = activeItems.filter(i => i.id !== currentItem.id && i.userStatus !== 'watched' && i.userStatus !== 'dropped');
-        // Deduplicate: prefer items after current, fill with upcoming
+        const upcoming = activeItems.filter(i => i.id !== currentItem.id && i.userStatus !== 'watched' && i.userStatus !== 'dropped');        // Deduplicate: prefer items after current, fill with upcoming
         const seen = new Set();
         const result = [];
         for (const i of after) { if (!seen.has(i.id) && i.userStatus !== 'dropped') { seen.add(i.id); result.push(i); } }
