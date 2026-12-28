@@ -2,7 +2,7 @@
 
 This folder has **one canonical SQL file**: [setup.sql](./setup.sql).
 
-It contains the database setup for the website's existing account viewing-data sync **and** Watch Together (screening rooms, guest participants, room presence, chat, playback sync, host/operator/viewer roles, access/skip requests, guest renaming, per-account Watch Together history, and fast playback-state polling). Keep using this same file when the project adds or updates database features. Do not run old feature-specific SQL files.
+It contains the database setup for the website's account viewing-data sync, a shared cache for public provider metadata (ratings, title details, seasons, episodes, and performer credits), and Watch Together. Keep using this same file when the project adds or updates database features. Do not run old feature-specific SQL files.
 
 ## First-time setup
 
@@ -52,11 +52,12 @@ A few important distinctions:
 
 Enable **pg_cron** in Supabase Dashboard → Database → Extensions to run the daily room cleanup at 03:17 UTC. The master SQL file schedules or refreshes the job automatically when pg_cron is available. If you leave pg_cron disabled, cleanup runs when someone creates or joins a room, but not on a guaranteed daily schedule.
 
-The website still needs its existing Supabase project URL and public/anon key configured in its deployment environment. Do not put a service-role key in browser code or public repository files.
+The account-sync features still need the Supabase project URL and public/anon key configured in the deployment environment. The shared metadata cache also needs a server-only `SUPABASE_URL` (or the existing `VITE_SUPABASE_URL`) and `SUPABASE_SERVICE_ROLE_KEY`; never put the service-role key in browser code or public repository files. If those server variables are absent, metadata requests continue to work through the provider APIs and Vercel's shared CDN cache, but Supabase will not persist the shared metadata cache.
 
 ## Current database objects
 
 - public.user_data — authenticated users' synced viewing data.
+- public.shared_metadata_cache — provider metadata shared across visitors; only the server-side service role can read or write entries.
 - public.watch_rooms — screening room and media/playback state.
 - public.watch_room_participants — signed-in and guest room identities.
 - public.watch_room_messages — room chat.
