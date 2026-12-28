@@ -36,7 +36,7 @@ export default function SeoHead({ section = 'home', selectedTitle }) {
     const meta = pageMeta[section] || pageMeta.home
     const title = selectedTitle ? `${selectedTitle} | ${SITE_NAME}` : meta.title
     const description = selectedTitle ? `Explore ${selectedTitle} in the superhero viewing order, with timeline placement, ratings, and watch progress.` : meta.description
-    const canonical = `${SITE_URL}${selectedTitle ? `/#detail/${encodeURIComponent(selectedTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}` : `/#${section}`}`
+    const canonical = `${SITE_URL}${selectedTitle ? `/#detail--${encodeURIComponent(selectedTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}` : `/#${section}`}`
     document.title = title
     upsertMeta('name', 'description', description)
     upsertMeta('property', 'og:title', title)

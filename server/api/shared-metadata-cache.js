@@ -33,7 +33,7 @@ async function readSharedCache(config, cacheKey) {
 
 async function writeSharedCache(config, cacheKey, payload, ttlSeconds) {
   const serialized = JSON.stringify(payload);
-  if (Buffer.byteLength(serialized, 'utf8') > MAX_PAYLOAD_BYTES) return;
+  if (Buffer.byteLength(serialized, 'utf8') > MAX_PAYLOAD_BYTES) return { stored: false, reason: 'PAYLOAD_TOO_LARGE' };
   const response = await fetch(`${config.url}/rest/v1/${TABLE}?on_conflict=cache_key`, {
     method: 'POST',
     headers: {
@@ -51,6 +51,7 @@ async function writeSharedCache(config, cacheKey, payload, ttlSeconds) {
     signal: AbortSignal.timeout(2500),
   });
   if (!response.ok) throw new Error('Metadata cache write failed');
+  return { stored: true };
 }
 
 function sendJson(res, statusCode, payload) {
@@ -72,7 +73,8 @@ export async function withSharedMetadataCache(req, res, namespace, config, handl
   const edgeTtl = Math.min(ttlSeconds, 21_600);
   const responseHeaders = {
     'Cache-Control': `public, s-maxage=${edgeTtl}, stale-while-revalidate=86400`,
-    'X-Metadata-Cache': 'BYPASS',
+    'X-Metadata-Cache': supabase ? 'MISS' : 'DISABLED',
+    'X-Metadata-Cache-Store': supabase ? 'PENDING' : 'MISSING_SERVER_CREDENTIALS',
   };
 
   if (supabase) {
@@ -80,6 +82,7 @@ export async function withSharedMetadataCache(req, res, namespace, config, handl
       const cached = await readSharedCache(supabase, cacheKey);
       if (cached) {
         responseHeaders['X-Metadata-Cache'] = 'HIT';
+        responseHeaders['X-Metadata-Cache-Store'] = 'READ';
         for (const [name, value] of Object.entries(responseHeaders)) res.setHeader(name, value);
         return sendJson(res, 200, cached);
       }
@@ -109,11 +112,21 @@ export async function withSharedMetadataCache(req, res, namespace, config, handl
 
   if (supabase && cacheable) {
     try {
-      await writeSharedCache(supabase, cacheKey, payload, ttlSeconds);
-    } catch {
-      // A failed cache write must not turn a successful metadata response into an error.
+      const writeResult = await writeSharedCache(supabase, cacheKey, payload, ttlSeconds);
+      responseHeaders['X-Metadata-Cache-Store'] = writeResult?.stored ? 'STORED' : 'SKIPPED';
+      if (!writeResult?.stored && writeResult?.reason === 'PAYLOAD_TOO_LARGE') {
+        console.warn('[shared-metadata-cache] Supabase write skipped: payload exceeds MAX_PAYLOAD_BYTES');
+      }
+    } catch (error) {
+      // Keep provider responses available, but make persistence failures visible
+      // in Vercel function logs and response headers instead of silently hiding them.
+      responseHeaders['X-Metadata-Cache-Store'] = 'FAILED';
+      console.error('[shared-metadata-cache] Supabase write failed:', error?.message || error);
     }
+  } else if (supabase) {
+    responseHeaders['X-Metadata-Cache-Store'] = cacheable ? 'SKIPPED' : 'NOT_CACHEABLE';
   }
 
+  for (const [name, value] of Object.entries(responseHeaders)) res.setHeader(name, value);
   return sendJson(res, captured.statusCode, payload ?? {});
 }
