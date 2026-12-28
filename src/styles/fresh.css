@@ -19648,9 +19648,10 @@
 /* The detail roadmap is a compact horizontal timeline, not a tall stack of cards. */
 .movie-site .detail-roadmap { padding: 0; }
 .movie-site .detail-roadmap .rm-head { margin-bottom: 10px; }
-.movie-site .detail-roadmap .rm-track { display: flex; align-items: flex-start; gap: 8px; overflow-x: auto; margin: 0; padding: 4px 1px 12px; list-style: none; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-.movie-site .detail-roadmap .rm-step { display: flex; flex: 0 0 154px; flex-direction: column; min-width: 0; margin: 0; padding: 0; }
-.movie-site .detail-roadmap .rm-node { position: static; display: grid; width: 19px; height: 19px; margin: 0 0 5px 4px; place-items: center; border-radius: 50%; font-size: 8px; }
+.movie-site .detail-roadmap .rm-track { position: relative; isolation: isolate; display: flex; align-items: flex-start; gap: 8px; overflow-x: auto; margin: 0; padding: 4px 1px 12px; list-style: none; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.movie-site .detail-roadmap .rm-track::before { left: 10px; right: 10px; top: 28px; bottom: auto; width: auto; height: 2px; z-index: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--brand-accent, #da1e37) 55%, transparent), var(--brand-accent, #da1e37), color-mix(in srgb, var(--brand-accent, #da1e37) 55%, transparent)); }
+.movie-site .detail-roadmap .rm-step { position: relative; z-index: 1; display: flex; flex: 0 0 154px; flex-direction: column; min-width: 0; margin: 0; padding: 0; }
+.movie-site .detail-roadmap .rm-node { position: relative; z-index: 1; display: grid; width: 19px; height: 19px; margin: 0 auto 14px; place-items: center; border-radius: 50%; font-size: 8px; }
 .movie-site .detail-roadmap .rm-card { display: flex; width: 100%; min-height: 58px; align-items: center; gap: 7px; padding: 4px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; text-align: left; }
 .movie-site .detail-roadmap .rm-card:hover,
 .movie-site .detail-roadmap .rm-step.is-active .rm-card { background: color-mix(in srgb, var(--accent, #829d68) 13%, transparent); box-shadow: none; }
