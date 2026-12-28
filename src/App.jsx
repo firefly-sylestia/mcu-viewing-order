@@ -2613,7 +2613,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     return () => { cancelled = true; };
   }, [item.id, item.external, item.tmdbId, item.mediaType, item.type, item.title, item.year, item.season]);
   useEffect(() => {
-    if (item.external || (item.type !== 'series' && item.type !== 'tv')) {
+    if (item.type !== 'series' && item.type !== 'tv') {
       setDetailEpisodes([]);
       return undefined;
     }
@@ -2629,7 +2629,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     );
     setDetailEpisodes(filterRange(cachedList));
     setEpisodesLoading(!cachedList.length);
-    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(item.tmdbId || '')}&title=${encodeURIComponent(item.title || '')}&season=${season}`), { cache: 'no-store' })
+    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(item.tmdbId || '')}&title=${encodeURIComponent(item.title || '')}&season=${season}&expectedEpisodes=${encodeURIComponent(item.episodes || '')}`), { cache: 'no-store' })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (cancelled) return;
@@ -2900,7 +2900,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
           <section className="external-cast-section detail-characters-section"><div className="external-cast-heading"><div><span className="detail-section-eyebrow">THE FACES OF THIS STORY</span><h2>Characters & cast</h2>{externalDetails?.castSource==='tvmaze'&&<small>TV data: <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVmaze</a></small>}</div>{externalDetailsLoading&&<small>Loading…</small>}</div>{item.userStatus==='watched'?(externalDetails?.cast?.length?<div className="external-cast-grid">{externalDetails.cast.slice(0,24).map(person=><div className="external-cast-person" key={`${person.id}-${person.character}`}><div className="external-cast-photo">{person.profile&&<img src={person.profile} alt="" loading="lazy"/>}</div><span><strong>{person.character||'Character'}</strong><small>{person.name}</small></span></div>)}</div>:!externalDetailsLoading&&<p className="external-cast-empty">Character information is not available for this title yet.</p>):<div className="detail-cast-locked"><ShieldAlert size={18}/><span>Character appearances are hidden until you mark this title as watched.</span></div>}</section>
           {(item.external||externalDetails?.tmdbUrl||externalDetails?.tvmazeUrl||externalDetails?.wikidataUrl||externalDetails?.imageAttribution)&&<div className="external-source-links"><span>Metadata & image sources</span>{(externalDetails?.homepage||item.externalSourceUrl)&&<a href={externalDetails?.homepage||item.externalSourceUrl} target="_blank" rel="noopener noreferrer">Official source <ExternalLink size={14}/></a>}{externalDetails?.tmdbUrl&&<a href={externalDetails.tmdbUrl} target="_blank" rel="noopener noreferrer">TMDB <ExternalLink size={14}/></a>}{externalDetails?.tvmazeUrl&&<a href={externalDetails.tvmazeUrl} target="_blank" rel="noopener noreferrer">TVmaze <ExternalLink size={14}/></a>}{externalDetails?.wikidataUrl&&<a href={externalDetails.wikidataUrl} target="_blank" rel="noopener noreferrer">Wikidata <ExternalLink size={14}/></a>}{externalDetails?.wikipediaUrl&&<a href={externalDetails.wikipediaUrl} target="_blank" rel="noopener noreferrer">Wikipedia <ExternalLink size={14}/></a>}{externalDetails?.imdbUrl&&<a href={externalDetails.imdbUrl} target="_blank" rel="noopener noreferrer">IMDb <ExternalLink size={14}/></a>}{externalDetails?.imageAttribution&&<a href={externalDetails.imageAttribution.filePage} target="_blank" rel="noopener noreferrer">Image: Wikimedia Commons · {externalDetails.imageAttribution.license}{externalDetails.imageAttribution.artist?` · ${externalDetails.imageAttribution.artist}`:``} <ExternalLink size={14}/></a>}</div>}
           <div className="detail-facts"><div><Calendar size={18} /><span>{item.external?'Release date':'Release year'}</span><strong>{item.external&&item.releaseDate?new Date(`${item.releaseDate}T12:00:00`).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):item.year}</strong></div><div><Timer size={18} /><span>Runtime</span><strong>{runtimeLabel(externalDetails?.runtime||item.runtime, item.type)}</strong></div><div><Sparkles size={18} /><span>Format</span><strong>{item.type}</strong></div>{item.userStatus === 'watching' && item.watchedDuration > 30000 && <div><Clock size={18} /><span>Watched</span><strong>{watchTimeLabel(item)}</strong></div>}</div>
-          {!item.external&&item.type === 'series' && item.userStatus==='watched' && (
+          {(item.type === 'series' || item.type === 'tv') && item.userStatus==='watched' && (
              <section className="detail-episodes" aria-label="Episodes">
                <div className="detail-episodes-heading">
                  <div><span className="detail-section-eyebrow">Season {item.season || 1}</span><h3>Episodes</h3></div>
@@ -3544,7 +3544,7 @@ const saveServerPref = (tmdbId, server) => {
     };
     setEpisodes(filterEpisodeRange(cachedList));
     setEpisodeLoading(!cachedList.length);
-    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}&season=${season}`), { cache: 'no-store' })
+    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}&season=${season}&expectedEpisodes=${encodeURIComponent(currentItem.episodes || '')}`), { cache: 'no-store' })
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (cancelled) return;
