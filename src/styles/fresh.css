@@ -19863,11 +19863,13 @@
 }
 :root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-track::before {
   left: 14px !important;
+  right: 14px !important;
   top: 18px !important;
-  bottom: 18px !important;
-  width: 3px !important;
+  bottom: auto !important;
+  width: auto !important;
+  height: 3px !important;
   border-radius: 999px !important;
-  background: linear-gradient(180deg, rgba(143,174,120,.30), rgba(143,174,120,.78) 48%, rgba(143,174,120,.30)) !important;
+  background: linear-gradient(90deg, rgba(143,174,120,.30), rgba(143,174,120,.78) 48%, rgba(143,174,120,.30)) !important;
   z-index: 0 !important;
 }
 :root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-step {
@@ -19875,8 +19877,10 @@
   z-index: 1 !important;
 }
 :root:has(.movie-site.universe-marvel) .detail-modal.universe-marvel .detail-roadmap .rm-node {
-  left: -1px !important;
-  top: 50% !important;
+  position: relative !important;
+  left: auto !important;
+  top: 4px !important;
+  margin: 0 auto 14px !important;
   width: 30px !important;
   height: 30px !important;
   display: grid !important;
