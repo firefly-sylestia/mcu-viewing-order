@@ -2985,11 +2985,12 @@ function SearchLinksDialog({ item, onClose, onWatchNow }) {
 function RoadmapBoard({ segments = [], complete = 0, total = 0, title = 'Viewing roadmap', eyebrow = 'Recommended sequence', onPlay, footer }) {
   const steps = useMemo(() => {
     const list = [];
-    segments.forEach((seg) => {
-      if (seg.type === 'part') {
+    (Array.isArray(segments) ? segments : []).forEach((seg) => {
+      if (seg?.type === 'part' && seg.item?.id != null) {
         list.push({ part: seg.item, isActive: Boolean(seg.isActive), branches: [] });
-      } else if (list.length) {
-        list[list.length - 1].branches.push(seg.items);
+      } else if (seg?.type === 'interstitials' && list.length) {
+        const branch = Array.isArray(seg.items) ? seg.items.filter(entry => entry?.id != null) : [];
+        if (branch.length) list[list.length - 1].branches.push(branch);
       }
     });
     return list;
