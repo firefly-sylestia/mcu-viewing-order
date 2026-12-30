@@ -20415,3 +20415,44 @@
     flex-basis: 100%;
   }
 }
+
+/* Final detail-view spacing and alignment corrections (2026-12-30). */
+/* Keep the connected-story section close to the controls above it; its own
+   content already has internal spacing and should not create a large void. */
+:root .movie-site .detail-modal.is-fullscreen-detail-modal .compact-story-explorer {
+  margin-top: 2px !important;
+}
+:root .movie-site .detail-modal.is-fullscreen-detail-modal .compact-story-explorer .story-path-content {
+  padding-top: 0 !important;
+}
+:root .movie-site .detail-modal.is-fullscreen-detail-modal .compact-story-explorer .rm-head {
+  margin-bottom: 4px !important;
+}
+
+/* In the horizontal detail roadmap, the rail must pass through the centre
+   of each numbered node. The previous 28px offset missed the 19px nodes. */
+:root .movie-site .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-track::before {
+  top: 13px !important;
+}
+:root .movie-site .detail-modal.is-fullscreen-detail-modal .detail-roadmap .rm-node {
+  position: relative !important;
+  top: auto !important;
+  transform: none !important;
+}
+
+/* Keep the last controls reachable on short detail pages (including upcoming
+   titles with little metadata) above Android's fixed bottom navigation. */
+:root .detail-modal.is-fullscreen-detail-modal .detail-modal-scroll {
+  scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+}
+:root .detail-modal.is-fullscreen-detail-modal .detail-layout {
+  padding-bottom: max(120px, calc(96px + env(safe-area-inset-bottom, 0px))) !important;
+}
+@media (max-width: 760px) {
+  :root .detail-modal.is-fullscreen-detail-modal .detail-layout {
+    padding-bottom: max(132px, calc(108px + env(safe-area-inset-bottom, 0px))) !important;
+  }
+  :root .detail-modal.is-fullscreen-detail-modal .detail-content {
+    padding-bottom: 24px !important;
+  }
+}
