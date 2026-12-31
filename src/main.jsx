@@ -95,7 +95,7 @@ if (import.meta.env.DEV && 'serviceWorker' in navigator) {
 }
 if (!nativePlatform && import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(registration => registration.update()).catch(error => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(error => {
       console.warn('Offline cache registration failed:', error);
     });
   }, { once: true });
