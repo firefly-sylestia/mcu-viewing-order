@@ -826,7 +826,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    fetch(assetUrl('posters/posters.json?v=20261225-legacy-marvel-series-posters'), { cache: 'reload' })
+    fetch(assetUrl('posters/posters.json?v=20261225-legacy-marvel-series-posters'))
       .then(response => response.ok ? response.json() : {})
       .then(data => setPosterMap(data || {}))
       .catch(() => setPosterMap({}));
@@ -2605,7 +2605,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     if (item.tmdbId) params.set('tmdbId', String(item.tmdbId));
     params.set('title', item.title || '');
     if (item.year) params.set('year', String(item.year).slice(0, 4));
-    fetch(apiUrl(`/api/tmdb/description?${params.toString()}`), { cache: 'no-store' })
+    fetch(apiUrl(`/api/tmdb/description?${params.toString()}`))
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (cancelled || !data?.success) return;
@@ -2637,7 +2637,7 @@ function DetailView({ item, onClose, setStatus, toggleBookmark, onStartWatch, on
     );
     setDetailEpisodes(filterRange(cachedList));
     setEpisodesLoading(!cachedList.length);
-    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(item.tmdbId || '')}&title=${encodeURIComponent(item.title || '')}&season=${season}&expectedEpisodes=${encodeURIComponent(item.episodes || '')}`), { cache: 'no-store' })
+    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(item.tmdbId || '')}&title=${encodeURIComponent(item.title || '')}&season=${season}&expectedEpisodes=${encodeURIComponent(item.episodes || '')}`))
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (cancelled) return;
@@ -3525,7 +3525,7 @@ const saveServerPref = (tmdbId, server) => {
     const cachedList = Array.isArray(cachedSeasons) ? cachedSeasons : [];
     setAvailableSeasons(cachedList);
     setSeasonsLoading(!cachedList.length);
-    fetch(apiUrl(`/api/tmdb/seasons?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}`), { cache: 'no-store' })
+    fetch(apiUrl(`/api/tmdb/seasons?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}`))
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (cancelled) return;
@@ -3555,7 +3555,7 @@ const saveServerPref = (tmdbId, server) => {
     };
     setEpisodes(filterEpisodeRange(cachedList));
     setEpisodeLoading(!cachedList.length);
-    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}&season=${season}&expectedEpisodes=${encodeURIComponent(currentItem.episodes || '')}`), { cache: 'no-store' })
+    fetch(apiUrl(`/api/tmdb/episodes?tmdbId=${encodeURIComponent(seriesTmdbId || '')}&title=${encodeURIComponent(currentItem.title || '')}&season=${season}&expectedEpisodes=${encodeURIComponent(currentItem.episodes || '')}`))
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (cancelled) return;
@@ -4096,7 +4096,7 @@ function UpcomingRail({items=[],onNavigate,onSelect,fullPage=false}){
     const controller=new AbortController();
     const load=async()=>{
       try{
-        const response=await fetch(apiUrl('/api/tmdb/upcoming'),{signal:controller.signal,cache:'no-store'});
+        const response=await fetch(apiUrl('/api/tmdb/upcoming'),{signal:controller.signal});
         const data=await response.json().catch(()=>null);
         if(!response.ok||!Array.isArray(data?.events))throw new Error(data?.error||'Release feed request failed');
         const next=data.events;
