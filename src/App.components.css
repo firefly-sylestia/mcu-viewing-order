@@ -3415,3 +3415,12 @@ body { background: var(--app-shell-gradient); }
 .wt-episode-transition-actions .wt-episode-finish{background:transparent;border-color:var(--theme-border);color:var(--theme-text-secondary)}
 .wt-episode-transition-actions .wt-episode-go{background:var(--theme-accent);border-color:var(--theme-accent);color:#fff}
 @media(max-width:560px){.wt-episode-transition{padding:12px;gap:11px}.wt-episode-transition-actions{display:grid;grid-template-columns:1fr 1fr;justify-content:stretch}.wt-episode-transition-actions button{justify-content:center;width:100%;min-height:40px}}
+
+
+/* Armor Wars memorial entry */
+.card-release-badge.cancelled { color: #c7b9a0; background: rgba(160, 139, 105, .13); border: 1px solid rgba(160, 139, 105, .2); }
+.armor-wars-memorial { display:flex; align-items:flex-start; gap:14px; margin:18px 0 14px; padding:16px 17px; border:1px solid rgba(174,151,111,.24); border-radius:16px; background:linear-gradient(135deg,rgba(150,128,91,.12),rgba(90,83,70,.06)); color:var(--text-primary); }
+.armor-wars-memorial-mark { flex:0 0 auto; color:#b6a17b; font-size:23px; line-height:1.1; }
+.armor-wars-memorial-kicker { display:block; margin-bottom:5px; color:#b6a17b; font-size:10px; font-weight:750; letter-spacing:.16em; }
+.armor-wars-memorial strong { display:block; font-size:14px; letter-spacing:.01em; }
+.armor-wars-memorial p { margin:5px 0 0; color:var(--text-secondary); font-size:12px; line-height:1.55; }
